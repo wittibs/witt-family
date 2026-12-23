@@ -1,13 +1,15 @@
 # The Witt Family Website
 
-A GitHub Pages site for Dad, Nolan, Lilly, and Ivy.
+A GitHub Pages site for Dad, Mom, Nolan, Lilly, and Ivy.
 
 ## Structure
 
 - `index.html` — relaxing, serene family home page
 - `dad/index.html` — Dad's section (empty for now)
-- `nolan/index.html` — Nolan's section (empty for now)
-- `lilly/index.html` — Lilly's section (empty for now)
+- `mom/index.html` — Mom's section, with `mom/pokewordle.html`, a Wordle-style
+  game guessing first-generation Pokémon
+- `nolan/index.html` — Nolan's section, with his games
+- `lilly/index.html` — Lilly's section, with her game
 - `ivy/index.html` — Ivy's section (empty for now)
 
 Each kid's vibe-coded game can be added as its own HTML file in their folder,
