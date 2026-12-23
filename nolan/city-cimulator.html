@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CIty CImulator</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+      background: #38bdf8;
+      color: #ffffff;
+    }
+    #cityCanvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+    }
+    .hud {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      background: rgba(15, 23, 42, 0.84);
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.45;
+      max-width: 500px;
+    }
+    .crosshair {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 10px;
+      height: 10px;
+      transform: translate(-50%, -50%);
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .panel {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(15, 23, 42, 0.95);
+      border: 2px solid #94a3b8;
+      border-radius: 10px;
+      padding: 16px 20px;
+      min-width: 320px;
+      z-index: 20;
+    }
+    .panel.open {
+      display: block;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+      gap: 12px;
+    }
+    .btn {
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .btn.equipped, .btn.taken {
+      background: #16a34a;
+    }
+    #titleOverlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(180deg, #0f172a 0%, #1e3a8a 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      z-index: 50;
+      padding: 20px;
+      text-align: center;
+    }
+    #titleOverlay.hidden {
+      display: none;
+    }
+    .gameTitle {
+      font-size: 46px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      margin: 0;
+    }
+    .menuBox {
+      background: rgba(15, 23, 42, 0.9);
+      border: 2px solid #64748b;
+      border-radius: 12px;
+      padding: 22px 26px;
+      min-width: 340px;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .menuBtn {
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .menuBtn:hover {
+      filter: brightness(1.12);
+    }
+    .choiceGroup {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+    .choiceBtn {
+      background: #334155;
+      color: #ffffff;
+      border: 2px solid transparent;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .choiceBtn.selected {
+      background: #16a34a;
+      border-color: #bbf7d0;
+    }
+    .sectionLabel {
+      font-size: 14px;
+      font-weight: bold;
+      color: #cbd5e1;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div id="titleOverlay">
+    <h1 class="gameTitle">CIty CImulator</h1>
+
+    <div id="mainMenu" class="menuBox">
+      <button id="newGameBtn" class="menuBtn">New Game</button>
+      <button id="continueBtn" class="menuBtn" style="display: none;">Continue</button>
+    </div>
+
+    <div id="setupMenu" class="menuBox" style="display: none;">
+      <div class="sectionLabel">Choose Time of Day</div>
+      <div id="dayChoices" class="choiceGroup">
+        <button type="button" class="choiceBtn selected" data-day="Day">Day</button>
+        <button type="button" class="choiceBtn" data-day="Night">Night</button>
+      </div>
+
+      <div class="sectionLabel">Choose Weather</div>
+      <div id="weatherChoices" class="choiceGroup">
+        <button type="button" class="choiceBtn selected" data-weather="Clear">Clear</button>
+        <button type="button" class="choiceBtn" data-weather="Sun">Sun</button>
+        <button type="button" class="choiceBtn" data-weather="Cloud">Cloud</button>
+        <button type="button" class="choiceBtn" data-weather="Rain">Rain</button>
+        <button type="button" class="choiceBtn" data-weather="Storm">Storm</button>
+      </div>
+
+      <button id="startSetupBtn" class="menuBtn">Start With This Time &amp; Weather</button>
+    </div>
+  </div>
+
+  <canvas id="cityCanvas"></canvas>
+  <div class="crosshair"></div>
+  <div class="hud">
+    <strong>CIty CImulator</strong> | <strong id="dayLabel">Day</strong> - <strong id="weatherLabel">Clear</strong> (<strong>V</strong>)<br />
+    Move: <strong>W A S D</strong> | Look: Click screen | Fly: Hold <strong>SPACE</strong> (with Jetpack)<br />
+    Talk / Pick Up: <strong>Q</strong> | Inventory: <strong>E</strong> | Water Gun: Hold <strong>T</strong> | Lightsaver: Hold <strong>U</strong>
+  </div>
+
+  <div id="invPanel" class="panel">
+    <strong>Inventory</strong> (Press <strong>E</strong> to close)<br /><br />
+    <div id="invList"></div>
+  </div>
+
+  <div id="shopPanel" class="panel">
+    <strong>Shop Counter</strong> (Press <strong>Q</strong> or <strong>Esc</strong> to close)<br /><br />
+    <div id="shopList"></div>
+  </div>
+
+  <script>
+    (function () {
+      const SAVE_KEY = "city_cimulator_played_v1";
+
+      const canvas = document.getElementById("cityCanvas");
+      const ctx = canvas.getContext("2d");
+      const titleOverlay = document.getElementById("titleOverlay");
+      const mainMenu = document.getElementById("mainMenu");
+      const setupMenu = document.getElementById("setupMenu");
+      const newGameBtn = document.getElementById("newGameBtn");
+      const continueBtn = document.getElementById("continueBtn");
+      const startSetupBtn = document.getElementById("startSetupBtn");
+      const dayLabel = document.getElementById("dayLabel");
+      const weatherLabel = document.getElementById("weatherLabel");
+      const invPanel = document.getElementById("invPanel");
+      const invList = document.getElementById("invList");
+      const shopPanel = document.getElementById("shopPanel");
+      const shopList = document.getElementById("shopList");
+
+      const WEATHERS = ["Clear", "Sun", "Cloud", "Rain", "Storm"];
+      let selectedDay = "Day";
+      let selectedWeather = "Clear";
+      let weatherIdx = 0;
+      let weatherTimer = 0;
+      let flashAlpha = 0;
+      let gameStarted = false;
+      let inventoryOpen = false;
+      let shopOpen = false;
+
+      if (localStorage.getItem(SAVE_KEY) === "1") {
+        continueBtn.style.display = "block";
+      }
+
+      document.querySelectorAll("#dayChoices .choiceBtn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll("#dayChoices .choiceBtn").forEach(function (b) {
+            b.classList.remove("selected");
+          });
+          btn.classList.add("selected");
+          selectedDay = btn.getAttribute("data-day");
+        });
+      });
+
+      document.querySelectorAll("#weatherChoices .choiceBtn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll("#weatherChoices .choiceBtn").forEach(function (b) {
+            b.classList.remove("selected");
+          });
+          btn.classList.add("selected");
+          selectedWeather = btn.getAttribute("data-weather");
+        });
+      });
+
+      function syncHudEnvironment() {
+        dayLabel.textContent = selectedDay;
+        weatherLabel.textContent = selectedWeather;
+      }
+
+      function beginGame(dayMode, weatherMode) {
+        selectedDay = dayMode;
+        selectedWeather = weatherMode;
+        weatherIdx = Math.max(0, WEATHERS.indexOf(weatherMode));
+        weatherTimer = 0;
+        syncHudEnvironment();
+        localStorage.setItem(SAVE_KEY, "1");
+        titleOverlay.classList.add("hidden");
+        gameStarted = true;
+        if (canvas.requestPointerLock) {
+          canvas.requestPointerLock();
+        }
+      }
+
+      newGameBtn.addEventListener("click", function () {
+        mainMenu.style.display = "none";
+        setupMenu.style.display = "flex";
+      });
+
+      continueBtn.addEventListener("click", function () {
+        beginGame("Day", "Clear");
+      });
+
+      startSetupBtn.addEventListener("click", function () {
+        beginGame(selectedDay, selectedWeather);
+      });
+
+      const rainDrops = [];
+      for (let i = 0; i < 160; i++) {
+        rainDrops.push({
+          x: Math.random(),
+          y: Math.random(),
+          speed: 0.9 + Math.random() * 0.7
+        });
+      }
+
+      const waterStreams = [];
+      const saberMarks = [];
+
+      const ROAD_MIN_Z = -680;
+      const ROAD_MAX_Z = 560;
+      const CITY_BOUND_X = 460;
+      const CROSS_ROAD_ZS = [-360, -140, 12, 190, 380];
+
+      const baseEyeHeight = 1.75;
+      const player = {
+        x: -13,
+        z: -60,
+        yaw: 0,
+        pitch: 0,
+        groundY: 0,
+        yOffset: 0,
+        vy: 0,
+        eyeHeight: baseEyeHeight,
+        speed: 14.0,
+        bag: [],
+        equippedJetpack: false,
+        equippedWaterGun: false,
+        equippedLightsaver: false,
+        equippedSpeedBoots: false
+      };
+
+      const keys = {};
+      let lastTime = performance.now();
+
+      const solidBuildings = [
+        { x: 32, z: -560, w: 26, d: 26, h: 52, color: "#475569" },
+        { x: -32, z: -480, w: 26, d: 26, h: 42, color: "#52525b" },
+        { x: 32, z: -260, w: 26, d: 26, h: 48, color: "#475569" },
+        { x: -32, z: -230, w: 26, d: 26, h: 38, color: "#52525b" },
+        { x: 32, z: -60, w: 26, d: 26, h: 46, color: "#475569" },
+        { x: -32, z: -60, w: 26, d: 26, h: 34, color: "#57534e" },
+        { x: 32, z: 95, w: 26, d: 26, h: 42, color: "#334155" },
+        { x: -32, z: 105, w: 26, d: 26, h: 30, color: "#4b5563" },
+        { x: 32, z: 280, w: 26, d: 26, h: 44, color: "#52525b" },
+        { x: -32, z: 280, w: 26, d: 26, h: 36, color: "#475569" },
+        { x: -110, z: -240, w: 26, d: 26, h: 36, color: "#475569" },
+        { x: 110, z: -240, w: 26, d: 26, h: 42, color: "#52525b" },
+        { x: -110, z: -50, w: 26, d: 26, h: 34, color: "#475569" },
+        { x: 110, z: -50, w: 26, d: 26, h: 40, color: "#52525b" },
+        { x: 110, z: 100, w: 26, d: 26, h: 38, color: "#3f3f46" },
+        { x: -110, z: 100, w: 26, d: 26, h: 32, color: "#4b5563" },
+        { x: -220, z: -80, w: 28, d: 28, h: 40, color: "#475569" },
+        { x: 220, z: -80, w: 28, d: 28, h: 46, color: "#52525b" },
+        { x: 220, z: 120, w: 28, d: 28, h: 36, color: "#3f3f46" }
+      ];
+
+      const enterableBuildings = [
+        {
+          x0: -40, x1: -16, z0: -98, z1: -76, h: 7,
+          doorX0: -20.0, doorX1: -16.5, doorHeight: 3.5,
+          stairX0: -24.0, stairX1: -19.0, stairZ0: -95.0, stairZ1: -79.0,
+          wallColor: "#9a3412", floorColor: "#d97706", roofColor: "#94a3b8",
+          rugColor: "#dc2626", propColor: "#78350f"
+        },
+        {
+          id: "shop",
+          x0: -40, x1: -16, z0: 32, z1: 54, h: 7,
+          doorX0: -20.0, doorX1: -16.5, doorHeight: 3.5,
+          stairX0: -24.0, stairX1: -19.0, stairZ0: 35.0, stairZ1: 51.0,
+          wallColor: "#065f46", floorColor: "#059669", roofColor: "#6ee7b7",
+          rugColor: "#f59e0b", propColor: "#064e3b"
+        },
+        {
+          x0: 16, x1: 40, z0: -38, z1: -16, h: 7,
+          doorX0: 16.5, doorX1: 20.0, doorHeight: 3.5,
+          stairX0: 19.0, stairX1: 24.0, stairZ0: -35.0, stairZ1: -19.0,
+          wallColor: "#1e3a8a", floorColor: "#1d4ed8", roofColor: "#93c5fd",
+          rugColor: "#eab308", propColor: "#0f172a"
+        }
+      ];
+
+      const attendant = {
+        x: -26.5,
+        z: 42.5,
+        shirt: "#0f766e",
+        pants: "#1e293b",
+        head: "#fed7aa"
+      };
+
+      const worldItems = [
+        { id: "jetpack", name: "Jetpack", x: -25, z: 39, color: "#f97316", pickedUp: false, inShop: true },
+        { id: "watergun", name: "Super Water Gun", x: -29, z: 38, color: "#06b6d4", pickedUp: false, inShop: true },
+        { id: "lightsaver", name: "Lightsaver", x: -32, z: 40, color: "#22c55e", pickedUp: false, inShop: true },
+        { id: "speedboots", name: "Speed Boots", x: -21, z: 41, color: "#eab308", pickedUp: false, inShop: true },
+        { id: "coffee", name: "Coffee Cup", x: -8.5, z: -40, color: "#d97706", pickedUp: false, inShop: false },
+        { id: "backpack", name: "School Backpack", x: 8.5, z: -22, color: "#2563eb", pickedUp: false, inShop: false },
+        { id: "umbrella", name: "Umbrella", x: -8.5, z: 18, color: "#ef4444", pickedUp: false, inShop: false },
+        { id: "towel", name: "Beach Towel", x: -120, z: 75, color: "#ec4899", pickedUp: false, inShop: false },
+        { id: "sunglasses", name: "Sunglasses", x: -170, z: 92, color: "#1e293b", pickedUp: false, inShop: false },
+        { id: "briefcase", name: "Briefcase", x: 8.5, z: 85, color: "#78350f", pickedUp: false, inShop: false }
+      ];
+
+      const busStops = [
+        { x: -8.2, z: -348 },
+        { x: 8.2, z: -128 },
+        { x: 8.2, z: 24 },
+        { x: -8.2, z: 202 },
+        { x: 8.2, z: 392 }
+      ];
+
+      const people = [
+        { x: -8.5, z: -65, vx: 0, vz: 2.2, minZ: -450, maxZ: 300, shirt: "#f43f5e", pants: "#1e293b", head: "#fed7aa" },
+        { x: 8.5, z: 15, vx: 0, vz: -2.0, minZ: -400, maxZ: 380, shirt: "#38bdf8", pants: "#334155", head: "#fde68a" },
+        { x: -8.0, z: -10.0, vx: 0.7, vz: 0, minX: -9.5, maxX: -7.0, shirt: "#facc15", pants: "#1e293b", head: "#fed7aa" },
+        { x: 8.0, z: 30.0, vx: -0.7, vz: 0, minX: 7.0, maxX: 9.5, shirt: "#a855f7", pants: "#0f172a", head: "#d6d3d1" },
+        { x: -110, z: 12.0, vx: 2.2, vz: 0, minX: -280, maxX: 280, shirt: "#fb923c", pants: "#0284c7", head: "#fed7aa" },
+        { x: -150, z: -140.0, vx: -1.8, vz: 0, minX: -280, maxX: 280, shirt: "#22d3ee", pants: "#1e293b", head: "#fde68a" }
+      ];
+
+      const cars = [
+        { x: -3.2, z: -360, dir: 1, speed: 14.0, bodyColor: "#ef4444", roofColor: "#fecaca" },
+        { x: 3.2, z: -120, dir: -1, speed: 15.0, bodyColor: "#3b82f6", roofColor: "#bfdbfe" },
+        { x: -3.2, z: 110, dir: 1, speed: 13.5, bodyColor: "#eab308", roofColor: "#fef08a" },
+        { x: 3.2, z: 320, dir: -1, speed: 14.5, bodyColor: "#10b981", roofColor: "#a7f3d0" }
+      ];
+
+      function renderInventoryUI() {
+        if (player.bag.length === 0) {
+          invList.innerHTML = "Your bag is empty. Visit the Shop attendant or walk near an item and press <strong>Q</strong>.";
+          return;
+        }
+        invList.innerHTML = "";
+        player.bag.forEach(function (item) {
+          const isEquipped =
+            (item.id === "jetpack" && player.equippedJetpack) ||
+            (item.id === "watergun" && player.equippedWaterGun) ||
+            (item.id === "lightsaver" && player.equippedLightsaver) ||
+            (item.id === "speedboots" && player.equippedSpeedBoots);
+          const row = document.createElement("div");
+          row.className = "row";
+
+          const label = document.createElement("span");
+          label.textContent = item.name;
+
+          const btn = document.createElement("button");
+          btn.className = "btn" + (isEquipped ? " equipped" : "");
+          btn.textContent = isEquipped ? "Equipped" : "Equip";
+          btn.addEventListener("mouseenter", function () {
+            btn.style.filter = "brightness(1.12)";
+          });
+          btn.addEventListener("mouseleave", function () {
+            btn.style.filter = "";
+          });
+          btn.addEventListener("click", function () {
+            if (item.id === "jetpack") player.equippedJetpack = !player.equippedJetpack;
+            if (item.id === "watergun") player.equippedWaterGun = !player.equippedWaterGun;
+            if (item.id === "lightsaver") player.equippedLightsaver = !player.equippedLightsaver;
+            if (item.id === "speedboots") player.equippedSpeedBoots = !player.equippedSpeedBoots;
+            renderInventoryUI();
+          });
+
+          row.appendChild(label);
+          row.appendChild(btn);
+          invList.appendChild(row);
+        });
+      }
+
+      function renderShopUI() {
+        shopList.innerHTML = "";
+        worldItems.filter(function (it) { return it.inShop; }).forEach(function (item) {
+          const row = document.createElement("div");
+          row.className = "row";
+
+          const label = document.createElement("span");
+          label.textContent = item.name;
+
+          const btn = document.createElement("button");
+          btn.className = "btn" + (item.pickedUp ? " taken" : "");
+          btn.textContent = item.pickedUp ? "In Bag" : "Take Free";
+          btn.addEventListener("mouseenter", function () {
+            btn.style.filter = "brightness(1.12)";
+          });
+          btn.addEventListener("mouseleave", function () {
+            btn.style.filter = "";
+          });
+          btn.addEventListener("click", function () {
+            if (!item.pickedUp) {
+              item.pickedUp = true;
+              player.bag.push(item);
+              renderShopUI();
+            }
+          });
+
+          row.appendChild(label);
+          row.appendChild(btn);
+          shopList.appendChild(row);
+        });
+      }
+
+      function closeAllPanels() {
+        inventoryOpen = false;
+        shopOpen = false;
+        invPanel.classList.remove("open");
+        shopPanel.classList.remove("open");
+        if (gameStarted && canvas.requestPointerLock) {
+          canvas.requestPointerLock();
+        }
+      }
+
+      function toggleInventory() {
+        if (!gameStarted) return;
+        if (inventoryOpen) {
+          closeAllPanels();
+        } else {
+          closeAllPanels();
+          inventoryOpen = true;
+          invPanel.classList.add("open");
+          renderInventoryUI();
+          if (document.exitPointerLock) document.exitPointerLock();
+        }
+      }
+
+      function toggleShop() {
+        if (!gameStarted) return;
+        if (shopOpen) {
+          closeAllPanels();
+        } else {
+          closeAllPanels();
+          shopOpen = true;
+          shopPanel.classList.add("open");
+          renderShopUI();
+          if (document.exitPointerLock) document.exitPointerLock();
+        }
+      }
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+
+      window.addEventListener("resize", resize);
+      resize();
+
+      canvas.addEventListener("click", function () {
+        if (gameStarted && !inventoryOpen && !shopOpen && document.pointerLockElement !== canvas && canvas.requestPointerLock) {
+          canvas.requestPointerLock();
+        }
+      });
+
+      document.addEventListener("mousemove", function (e) {
+        if (!gameStarted || inventoryOpen || shopOpen || document.pointerLockElement !== canvas) return;
+        player.yaw -= e.movementX * 0.0024;
+        player.pitch += e.movementY * 0.0022;
+        const maxPitch = Math.PI * 0.44;
+        player.pitch = Math.max(-maxPitch, Math.min(maxPitch, player.pitch));
+      });
+
+      window.addEventListener("keydown", function (e) {
+        if (!gameStarted) return;
+        const k = e.key.toLowerCase();
+        if (e.code === "Space") {
+          keys["space"] = true;
+          e.preventDefault();
+        }
+        keys[k] = true;
+
+        if (k === "e") {
+          toggleInventory();
+        } else if (k === "q") {
+          if (shopOpen) {
+            closeAllPanels();
+          } else if (!inventoryOpen) {
+            handleQAction();
+          }
+        } else if (k === "escape" && (inventoryOpen || shopOpen)) {
+          closeAllPanels();
+        } else if (k === "v") {
+          weatherIdx = (weatherIdx + 1) % WEATHERS.length;
+          selectedWeather = WEATHERS[weatherIdx];
+          weatherTimer = 0;
+          syncHudEnvironment();
+        }
+      });
+
+      window.addEventListener("keyup", function (e) {
+        if (e.code === "Space") {
+          keys["space"] = false;
+        }
+        keys[e.key.toLowerCase()] = false;
+      });
+
+      function handleQAction() {
+        if (Math.hypot(player.x - attendant.x, player.z - attendant.z) < 4.5) {
+          toggleShop();
+          return;
+        }
+        for (let i = 0; i < worldItems.length; i++) {
+          const it = worldItems[i];
+          if (!it.pickedUp && Math.hypot(player.x - it.x, player.z - it.z) < 3.6) {
+            it.pickedUp = true;
+            player.bag.push(it);
+            break;
+          }
+        }
+      }
+
+      function worldToCamera(wx, wy, wz) {
+        const dx = wx - player.x;
+        const dy = wy - player.eyeHeight;
+        const dz = wz - player.z;
+
+        const cosY = Math.cos(-player.yaw);
+        const sinY = Math.sin(-player.yaw);
+        const rx = dx * cosY - dz * sinY;
+        const rz1 = dx * sinY + dz * cosY;
+
+        const cosP = Math.cos(-player.pitch);
+        const sinP = Math.sin(-player.pitch);
+        const ry = dy * cosP - rz1 * sinP;
+        const rz = dy * sinP + rz1 * cosP;
+
+        return { x: rx, y: ry, z: rz };
+      }
+
+      function projectPoint(camPt) {
+        const focal = Math.min(canvas.width, canvas.height) * 0.85;
+        return {
+          x: canvas.width * 0.5 + (camPt.x / camPt.z) * focal,
+          y: canvas.height * 0.5 - (camPt.y / camPt.z) * focal,
+          z: camPt.z
+        };
+      }
+
+      function clipSegmentNearPlane(a, b, nearZ) {
+        const aIn = a.z >= nearZ;
+        const bIn = b.z >= nearZ;
+        if (!aIn && !bIn) return null;
+        if (aIn && bIn) return [a, b];
+        const t = (nearZ - a.z) / (b.z - a.z);
+        const cut = {
+          x: a.x + (b.x - a.x) * t,
+          y: a.y + (b.y - a.y) * t,
+          z: nearZ
+        };
+        return aIn ? [a, cut] : [cut, b];
+      }
+
+      function drawPoly3D(worldPts, fillStyle, strokeStyle) {
+        const camPts = worldPts.map(function (p) {
+          return worldToCamera(p[0], p[1], p[2]);
+        });
+
+        const clipped = [];
+        for (let i = 0; i < camPts.length; i++) {
+          const p1 = camPts[i];
+          const p2 = camPts[(i + 1) % camPts.length];
+          const seg = clipSegmentNearPlane(p1, p2, 0.25);
+          if (seg) {
+            if (clipped.length === 0) {
+              clipped.push(seg[0], seg[1]);
+            } else {
+              const last = clipped[clipped.length - 1];
+              if (Math.abs(last.x - seg[0].x) > 1e-4 || Math.abs(last.y - seg[0].y) > 1e-4 || Math.abs(last.z - seg[0].z) > 1e-4) {
+                clipped.push(seg[0]);
+              }
+              clipped.push(seg[1]);
+            }
+          }
+        }
+
+        if (clipped.length < 3) return;
+
+        ctx.beginPath();
+        clipped.forEach(function (pt, idx) {
+          const proj = projectPoint(pt);
+          if (idx === 0) ctx.moveTo(proj.x, proj.y);
+          else ctx.lineTo(proj.x, proj.y);
+        });
+        ctx.closePath();
+        ctx.fillStyle = fillStyle;
+        ctx.fill();
+        if (strokeStyle) {
+          ctx.strokeStyle = strokeStyle;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+      }
+
+      function getFloorHeightAt(x, z) {
+        for (let i = 0; i < enterableBuildings.length; i++) {
+          const b = enterableBuildings[i];
+          if (x >= b.stairX0 && x <= b.stairX1 && z >= b.stairZ0 && z <= b.stairZ1) {
+            const ratio = (z - b.stairZ0) / (b.stairZ1 - b.stairZ0);
+            return Math.max(0, Math.min(b.h, ratio * b.h));
+          }
+          if (x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1 && z > b.stairZ1 - 2.0) {
+            return b.h;
+          }
+        }
+        return 0;
+      }
+
+      function touchesSurface(tx, ty, tz) {
+        if (ty <= 0.12) return { hit: true, x: tx, y: 0.04, z: tz };
+        for (let i = 0; i < solidBuildings.length; i++) {
+          const b = solidBuildings[i];
+          if (
+            Math.abs(tx - b.x) <= b.w * 0.5 + 0.1 &&
+            Math.abs(tz - b.z) <= b.d * 0.5 + 0.1 &&
+            ty <= b.h + 0.1
+          ) {
+            return { hit: true, x: tx, y: ty, z: tz };
+          }
+        }
+        for (let i = 0; i < enterableBuildings.length; i++) {
+          const b = enterableBuildings[i];
+          if (tx >= b.x0 && tx <= b.x1 && tz >= b.z0 && tz <= b.z1 && ty <= b.h + 0.1) {
+            return { hit: true, x: tx, y: ty, z: tz };
+          }
+        }
+        return { hit: false };
+      }
+
+      function recordLightsaverMark(tipX, tipY, tipZ) {
+        const res = touchesSurface(tipX, tipY, tipZ);
+        if (!res.hit) return;
+        const last = saberMarks[saberMarks.length - 1];
+        if (!last || Math.hypot(res.x - last.x, res.y - last.y, res.z - last.z) > 0.22) {
+          saberMarks.push({ x: res.x, y: res.y, z: res.z });
+          if (saberMarks.length > 250) saberMarks.shift();
+        }
+      }
+
+      function drawSaberMarks() {
+        saberMarks.forEach(function (m) {
+          const cam = worldToCamera(m.x, m.y, m.z);
+          if (cam.z <= 0.3) return;
+          const p = projectPoint(cam);
+          const r = Math.max(2.5, 14 / cam.z);
+          ctx.fillStyle = "rgba(20, 83, 45, 0.85)";
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      function drawBox3D(x0, y0, z0, x1, y1, z1, color) {
+        const faces = [
+          { pts: [[x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [x1, y0, z0]], cz: z0, cx: (x0 + x1) * 0.5 },
+          { pts: [[x1, y0, z1], [x1, y1, z1], [x0, y1, z1], [x0, y0, z1]], cz: z1, cx: (x0 + x1) * 0.5 },
+          { pts: [[x0, y0, z1], [x0, y1, z1], [x0, y1, z0], [x0, y0, z0]], cz: (z0 + z1) * 0.5, cx: x0 },
+          { pts: [[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], cz: (z0 + z1) * 0.5, cx: x1 }
+        ];
+
+        faces.sort(function (a, b) {
+          const da = Math.hypot(a.cx - player.x, a.cz - player.z);
+          const db = Math.hypot(b.cx - player.x, b.cz - player.z);
+          return db - da;
+        });
+
+        faces.forEach(function (f) {
+          drawPoly3D(f.pts, color, "#0f172a");
+        });
+        drawPoly3D([[x0, y1, z0], [x0, y1, z1], [x1, y1, z1], [x1, y1, z0]], color, "#0f172a");
+      }
+
+      function drawPersonSolid(person) {
+        drawBox3D(person.x - 0.34, 0, person.z - 0.28, person.x + 0.34, 0.72, person.z + 0.28, person.pants);
+        drawBox3D(person.x - 0.38, 0.72, person.z - 0.30, person.x + 0.38, 1.35, person.z + 0.30, person.shirt);
+        drawBox3D(person.x - 0.24, 1.35, person.z - 0.24, person.x + 0.24, 1.82, person.z + 0.24, person.head);
+      }
+
+      function drawWorldItems() {
+        worldItems.forEach(function (it) {
+          if (it.pickedUp) return;
+          drawBox3D(it.x - 0.35, 0.15, it.z - 0.35, it.x + 0.35, 0.95, it.z + 0.35, it.color);
+        });
+      }
+
+      function drawEquippedGear() {
+        const rightX = Math.cos(player.yaw);
+        const rightZ = Math.sin(player.yaw);
+        const fwdX = -Math.sin(player.yaw);
+        const fwdZ = Math.cos(player.yaw);
+
+        if (player.equippedJetpack) {
+          const packX = player.x + rightX * 0.32;
+          const packZ = player.z + rightZ * 0.32;
+          const baseY = player.eyeHeight - 0.55;
+          drawBox3D(packX - 0.22, baseY, packZ - 0.22, packX + 0.22, baseY + 0.65, packZ + 0.22, "#f97316");
+        }
+
+        if (player.equippedWaterGun) {
+          const gunX = player.x + fwdX * 0.85 + rightX * 0.42;
+          const gunZ = player.z + fwdZ * 0.85 + rightZ * 0.42;
+          const gunY = player.eyeHeight - 0.35;
+          drawBox3D(gunX - 0.16, gunY, gunZ - 0.16, gunX + 0.16, gunY + 0.28, gunZ + 0.16, "#06b6d4");
+        }
+
+        if (player.equippedLightsaver) {
+          const hiltX = player.x + fwdX * 0.85 - rightX * 0.42;
+          const hiltZ = player.z + fwdZ * 0.85 - rightZ * 0.42;
+          const hiltY = player.eyeHeight - 0.35;
+          drawBox3D(hiltX - 0.1, hiltY, hiltZ - 0.1, hiltX + 0.1, hiltY + 0.25, hiltZ + 0.1, "#cbd5e1");
+
+          if (keys["u"]) {
+            const dirX = fwdX * Math.cos(player.pitch);
+            const dirY = Math.sin(player.pitch);
+            const dirZ = fwdZ * Math.cos(player.pitch);
+            const tipX = hiltX + dirX * 3.2;
+            const tipY = hiltY + 0.12 + dirY * 3.2;
+            const tipZ = hiltZ + dirZ * 3.2;
+
+            recordLightsaverMark(tipX, tipY, tipZ);
+
+            const c1 = worldToCamera(hiltX, hiltY + 0.12, hiltZ);
+            const c2 = worldToCamera(tipX, tipY, tipZ);
+            if (c1.z > 0.25 && c2.z > 0.25) {
+              const p1 = projectPoint(c1);
+              const p2 = projectPoint(c2);
+              ctx.save();
+              ctx.strokeStyle = "#4ade80";
+              ctx.lineWidth = 7;
+              ctx.lineCap = "round";
+              ctx.beginPath();
+              ctx.moveTo(p1.x, p1.y);
+              ctx.lineTo(p2.x, p2.y);
+              ctx.stroke();
+
+              ctx.strokeStyle = "#ffffff";
+              ctx.lineWidth = 2.5;
+              ctx.beginPath();
+              ctx.moveTo(p1.x, p1.y);
+              ctx.lineTo(p2.x, p2.y);
+              ctx.stroke();
+              ctx.restore();
+            }
+          }
+        }
+
+        waterStreams.forEach(function (w) {
+          const cam = worldToCamera(w.x, w.y, w.z);
+          if (cam.z <= 0.3) return;
+          const p = projectPoint(cam);
+          ctx.fillStyle = "#38bdf8";
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, Math.max(4, 24 / cam.z), 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      function drawEnterableBuilding(b) {
+        const isNight = selectedDay === "Night";
+        const wallFill = isNight ? "#1e293b" : b.wallColor;
+
+        drawPoly3D([[b.x0, 0.02, b.z0], [b.x1, 0.02, b.z0], [b.x1, 0.02, b.z1], [b.x0, 0.02, b.z1]], b.floorColor, "#0f172a");
+        drawPoly3D([[b.x0 + 2.6, 0.03, b.z0 + 2.6], [b.x1 - 2.6, 0.03, b.z0 + 2.6], [b.x1 - 2.6, 0.03, b.z1 - 2.6], [b.x0 + 2.6, 0.03, b.z1 - 2.6]], b.rugColor, "#0f172a");
+        drawBox3D((b.x0 + b.x1) * 0.5 - 2.4, 0.03, b.z1 - 2.6, (b.x0 + b.x1) * 0.5 + 2.4, 1.35, b.z1 - 1.1, b.propColor);
+
+        const steps = 16;
+        const dz = (b.stairZ1 - b.stairZ0) / steps;
+        const dy = b.h / steps;
+        for (let i = 0; i < steps; i++) {
+          const zA = b.stairZ0 + i * dz;
+          const zB = zA + dz;
+          const yTop = (i + 1) * dy;
+          drawPoly3D(
+            [[b.stairX0, yTop, zA], [b.stairX1, yTop, zA], [b.stairX1, yTop, zB], [b.stairX0, yTop, zB]],
+            "#f8fafc",
+            "#0f172a"
+          );
+        }
+
+        const wallSegments = [
+          {
+            dist: Math.hypot((b.x0 + b.doorX0) * 0.5 - player.x, b.z0 - player.z),
+            draw: function () {
+              drawPoly3D([[b.x0, 0, b.z0], [b.x0, b.h, b.z0], [b.doorX0, b.h, b.z0], [b.doorX0, 0, b.z0]], wallFill, "#0f172a");
+            }
+          },
+          {
+            dist: Math.hypot((b.doorX1 + b.x1) * 0.5 - player.x, b.z0 - player.z),
+            draw: function () {
+              drawPoly3D([[b.doorX1, 0, b.z0], [b.doorX1, b.h, b.z0], [b.x1, b.h, b.z0], [b.x1, 0, b.z0]], wallFill, "#0f172a");
+            }
+          },
+          {
+            dist: Math.hypot((b.doorX0 + b.doorX1) * 0.5 - player.x, b.z0 - player.z),
+            draw: function () {
+              drawPoly3D([[b.doorX0, b.doorHeight, b.z0], [b.doorX0, b.h, b.z0], [b.doorX1, b.h, b.z0], [b.doorX1, b.doorHeight, b.z0]], wallFill, "#0f172a");
+            }
+          },
+          {
+            dist: Math.hypot((b.x0 + b.x1) * 0.5 - player.x, b.z1 - player.z),
+            draw: function () {
+              drawPoly3D([[b.x1, 0, b.z1], [b.x1, b.h, b.z1], [b.x0, b.h, b.z1], [b.x0, 0, b.z1]], wallFill, "#0f172a");
+            }
+          },
+          {
+            dist: Math.hypot(b.x0 - player.x, (b.z0 + b.z1) * 0.5 - player.z),
+            draw: function () {
+              drawPoly3D([[b.x0, 0, b.z1], [b.x0, b.h, b.z1], [b.x0, b.h, b.z0], [b.x0, 0, b.z0]], wallFill, "#0f172a");
+            }
+          },
+          {
+            dist: Math.hypot(b.x1 - player.x, (b.z0 + b.z1) * 0.5 - player.z),
+            draw: function () {
+              drawPoly3D([[b.x1, 0, b.z0], [b.x1, b.h, b.z0], [b.x1, b.h, b.z1], [b.x1, 0, b.z1]], wallFill, "#0f172a");
+            }
+          }
+        ];
+
+        wallSegments.sort(function (a, c) { return c.dist - a.dist; });
+        wallSegments.forEach(function (w) { w.draw(); });
+
+        drawPoly3D([[b.x0, b.h, b.stairZ1], [b.x1, b.h, b.stairZ1], [b.x1, b.h, b.z1], [b.x0, b.h, b.z1]], b.roofColor, "#0f172a");
+        drawPoly3D([[b.x0, b.h, b.z0], [b.stairX0, b.h, b.z0], [b.stairX0, b.h, b.stairZ1], [b.x0, b.h, b.stairZ1]], b.roofColor, "#0f172a");
+        drawPoly3D([[b.stairX1, b.h, b.z0], [b.x1, b.h, b.z0], [b.x1, b.h, b.stairZ1], [b.stairX1, b.h, b.stairZ1]], b.roofColor, "#0f172a");
+
+        if (b.id === "shop") {
+          drawPersonSolid(attendant);
+        }
+      }
+
+      function drawBuilding(b) {
+        const x0 = b.x - b.w * 0.5;
+        const x1 = b.x + b.w * 0.5;
+        const z0 = b.z - b.d * 0.5;
+        const z1 = b.z + b.d * 0.5;
+        const shade = selectedDay === "Night" ? "#1e293b" : b.color;
+        drawBox3D(x0, 0, z0, x1, b.h, z1, shade);
+      }
+
+      function drawBusStops() {
+        busStops.forEach(function (stop) {
+          drawBox3D(stop.x - 0.12, 0, stop.z - 0.12, stop.x + 0.12, 3.2, stop.z + 0.12, "#e2e8f0");
+          drawBox3D(stop.x - 0.8, 2.5, stop.z - 0.18, stop.x + 0.8, 3.3, stop.z + 0.18, "#2563eb");
+        });
+      }
+
+      function drawCars() {
+        cars.forEach(function (car) {
+          const w = 1.95;
+          const l = 4.4;
+          const baseY = 0.35;
+          const bodyH = 0.85;
+          const cabinH = 0.65;
+
+          const x0 = car.x - w * 0.5;
+          const x1 = car.x + w * 0.5;
+          const z0 = car.z - l * 0.5;
+          const z1 = car.z + l * 0.5;
+
+          const cx0 = car.x - w * 0.4;
+          const cx1 = car.x + w * 0.4;
+          const cz0 = car.z - l * 0.22;
+          const cz1 = car.z + l * 0.18;
+
+          drawBox3D(x0, baseY, z0, x1, baseY + bodyH, z1, car.bodyColor);
+          drawBox3D(cx0, baseY + bodyH, cz0, cx1, baseY + bodyH + cabinH, cz1, car.roofColor);
+
+          const wheelOffsets = [
+            [x0 - 0.12, z0 + 0.9],
+            [x0 - 0.12, z1 - 0.9],
+            [x1 + 0.12, z0 + 0.9],
+            [x1 + 0.12, z1 - 0.9]
+          ];
+          wheelOffsets.forEach(function (wo) {
+            const wCam = worldToCamera(wo[0], 0.42, wo[1]);
+            if (wCam.z <= 0.35) return;
+            const p = projectPoint(wCam);
+            const r = Math.max(2, 7.5 / wCam.z);
+            ctx.fillStyle = "#111827";
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        });
+      }
+
+      function getSkyColor() {
+        if (selectedDay === "Night") return "#090d16";
+        if (selectedWeather === "Sun") return "#0ea5e9";
+        if (selectedWeather === "Cloud") return "#94a3b8";
+        if (selectedWeather === "Rain") return "#64748b";
+        if (selectedWeather === "Storm") return "#334155";
+        return "#7dd3fc";
+      }
+
+      function drawGroundAndRoad() {
+        ctx.fillStyle = getSkyColor();
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        if (selectedDay === "Day" && selectedWeather === "Sun") {
+          ctx.fillStyle = "#fde047";
+          ctx.beginPath();
+          ctx.arc(canvas.width * 0.82, canvas.height * 0.16, 44, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        const isNight = selectedDay === "Night";
+        const roadColor = isNight ? "#0f172a" : "#1e293b";
+        const walkColor = isNight ? "#475569" : "#9ca3af";
+
+        drawPoly3D([[-520, 0, -760], [520, 0, -760], [520, 0, 640], [-520, 0, 640]], isNight ? "#1e293b" : "#475569");
+        drawPoly3D([[-520, 0.004, 52], [-48, 0.004, 52], [-48, 0.004, 640], [-520, 0.004, 640]], "#fcd34d");
+        drawPoly3D([[-520, 0.003, 108], [-48, 0.003, 108], [-48, 0.003, 640], [-520, 0.003, 640]], "#0284c7");
+
+        drawPoly3D([[-6.5, 0.006, ROAD_MIN_Z], [6.5, 0.006, ROAD_MIN_Z], [6.5, 0.006, ROAD_MAX_Z], [-6.5, 0.006, ROAD_MAX_Z]], roadColor);
+        drawPoly3D([[-7.2, 0.015, ROAD_MAX_Z - 1.5], [7.2, 0.015, ROAD_MAX_Z - 1.5], [7.2, 0.015, ROAD_MAX_Z + 1.5], [-7.2, 0.015, ROAD_MAX_Z + 1.5]], "#f97316");
+
+        drawPoly3D([[-12.5, 0.01, ROAD_MIN_Z], [-6.5, 0.01, ROAD_MIN_Z], [-6.5, 0.01, ROAD_MAX_Z], [-12.5, 0.01, ROAD_MAX_Z]], walkColor);
+        drawPoly3D([[6.5, 0.01, ROAD_MIN_Z], [12.5, 0.01, ROAD_MIN_Z], [12.5, 0.01, ROAD_MAX_Z], [6.5, 0.01, ROAD_MAX_Z]], walkColor);
+
+        CROSS_ROAD_ZS.forEach(function (rz) {
+          drawPoly3D([[-CITY_BOUND_X, 0.008, rz - 6.0], [CITY_BOUND_X, 0.008, rz - 6.0], [CITY_BOUND_X, 0.008, rz + 6.0], [-CITY_BOUND_X, 0.008, rz + 6.0]], roadColor);
+          drawPoly3D([[-CITY_BOUND_X, 0.011, rz - 11.0], [CITY_BOUND_X, 0.011, rz - 11.0], [CITY_BOUND_X, 0.011, rz - 6.0], [-CITY_BOUND_X, 0.011, rz - 6.0]], walkColor);
+          drawPoly3D([[-CITY_BOUND_X, 0.011, rz + 6.0], [CITY_BOUND_X, 0.011, rz + 6.0], [CITY_BOUND_X, 0.011, rz + 11.0], [-CITY_BOUND_X, 0.011, rz + 11.0]], walkColor);
+
+          for (let x = -CITY_BOUND_X + 20; x <= CITY_BOUND_X - 20; x += 14) {
+            drawPoly3D([[x, 0.02, rz - 0.2], [x + 6, 0.02, rz - 0.2], [x + 6, 0.02, rz + 0.2], [x, 0.02, rz + 0.2]], "#facc15");
+          }
+        });
+
+        for (let z = ROAD_MIN_Z + 12; z <= ROAD_MAX_Z - 12; z += 12) {
+          drawPoly3D([[-0.22, 0.02, z], [0.22, 0.02, z], [0.22, 0.02, z + 6], [-0.22, 0.02, z + 6]], "#facc15");
+        }
+
+        const crosswalkZs = [-420, -180, -18, 22, 82, 240, 420];
+        crosswalkZs.forEach(function (cz) {
+          for (let s = -5.2; s <= 4.4; s += 1.6) {
+            drawPoly3D([[s, 0.02, cz - 1.4], [s + 0.8, 0.02, cz - 1.4], [s + 0.8, 0.02, cz + 1.4], [s, 0.02, cz + 1.4]], "#f8fafc");
+          }
+        });
+      }
+
+      function drawWeatherEffects(dt) {
+        if (selectedWeather === "Rain" || selectedWeather === "Storm") {
+          ctx.strokeStyle = "rgba(224, 242, 254, 0.65)";
+          ctx.lineWidth = 1.5;
+          rainDrops.forEach(function (d) {
+            d.y += d.speed * dt;
+            d.x -= 0.12 * dt;
+            if (d.y > 1) {
+              d.y = 0;
+              d.x = Math.random();
+            }
+            if (d.x < 0) d.x += 1;
+            const sx = d.x * canvas.width;
+            const sy = d.y * canvas.height;
+            ctx.beginPath();
+            ctx.moveTo(sx, sy);
+            ctx.lineTo(sx - 6, sy + 16);
+            ctx.stroke();
+          });
+        }
+
+        if (selectedWeather === "Storm" && Math.random() < dt * 0.45) {
+          flashAlpha = 0.65;
+        }
+
+        if (flashAlpha > 0) {
+          ctx.fillStyle = "rgba(255, 255, 255, " + flashAlpha + ")";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          flashAlpha = Math.max(0, flashAlpha - dt * 2.2);
+        }
+      }
+
+      function isBlocked(x, z, nextGroundY) {
+        if (player.yOffset > 0.5) return false;
+        if (nextGroundY > player.groundY + 2.2) return true;
+        const pad = 0.65;
+
+        const hitSolid = solidBuildings.some(function (b) {
+          if (nextGroundY >= b.h - 0.2) return false;
+          return (
+            Math.abs(x - b.x) < b.w * 0.5 + pad &&
+            Math.abs(z - b.z) < b.d * 0.5 + pad
+          );
+        });
+        if (hitSolid) return true;
+
+        for (let i = 0; i < enterableBuildings.length; i++) {
+          const b = enterableBuildings[i];
+          if (nextGroundY >= b.h - 0.2) continue;
+
+          const nearZ0 = Math.abs(z - b.z0) < pad && x >= b.x0 - pad && x <= b.x1 + pad;
+          const inDoorway = x > b.doorX0 + 0.25 && x < b.doorX1 - 0.25;
+          if (nearZ0 && !inDoorway) return true;
+
+          const nearZ1 = Math.abs(z - b.z1) < pad && x >= b.x0 - pad && x <= b.x1 + pad;
+          if (nearZ1) return true;
+
+          const nearX0 = Math.abs(x - b.x0) < pad && z >= b.z0 - pad && z <= b.z1 + pad;
+          if (nearX0) return true;
+
+          const nearX1 = Math.abs(x - b.x1) < pad && z >= b.z0 - pad && z <= b.z1 + pad;
+          if (nearX1) return true;
+        }
+
+        return false;
+      }
+
+      function update(dt) {
+        if (!gameStarted) return;
+
+        weatherTimer += dt;
+        if (weatherTimer >= 25) {
+          weatherTimer = 0;
+          weatherIdx = (weatherIdx + 1) % WEATHERS.length;
+          selectedWeather = WEATHERS[weatherIdx];
+          syncHudEnvironment();
+        }
+
+        cars.forEach(function (car) {
+          car.z += car.dir * car.speed * dt;
+          if (car.z > ROAD_MAX_Z - 4) car.z = ROAD_MIN_Z + 4;
+          if (car.z < ROAD_MIN_Z + 4) car.z = ROAD_MAX_Z - 4;
+        });
+
+        people.forEach(function (person) {
+          person.x += person.vx * dt;
+          person.z += person.vz * dt;
+          if (person.minZ !== undefined && (person.z > person.maxZ || person.z < person.minZ)) {
+            person.vz = -person.vz;
+          }
+          if (person.minX !== undefined && (person.x > person.maxX || person.x < person.minX)) {
+            person.vx = -person.vx;
+          }
+        });
+
+        if (!inventoryOpen && !shopOpen) {
+          const forwardX = -Math.sin(player.yaw);
+          const forwardZ = Math.cos(player.yaw);
+          const rightX = Math.cos(player.yaw);
+          const rightZ = Math.sin(player.yaw);
+
+          let moveF = 0;
+          let moveR = 0;
+          if (keys["w"]) moveF += 1;
+          if (keys["s"]) moveF -= 1;
+          if (keys["d"]) moveR += 1;
+          if (keys["a"]) moveR -= 1;
+
+          const len = Math.hypot(moveF, moveR);
+          if (len > 0) {
+            moveF /= len;
+            moveR /= len;
+            const bootMult = player.equippedSpeedBoots ? 2.4 : 1.0;
+            const airMult = player.yOffset > 0.2 ? 1.35 : 1.0;
+            const moveSpeed = player.speed * bootMult * airMult;
+            const nextX = player.x + (forwardX * moveF + rightX * moveR) * moveSpeed * dt;
+            const nextZ = player.z + (forwardZ * moveF + rightZ * moveR) * moveSpeed * dt;
+            const nextGroundY = getFloorHeightAt(nextX, nextZ);
+
+            if (!isBlocked(nextX, nextZ, nextGroundY)) {
+              player.x = Math.max(-CITY_BOUND_X, Math.min(CITY_BOUND_X, nextX));
+              player.z = Math.max(ROAD_MIN_Z, Math.min(ROAD_MAX_Z, nextZ));
+              player.groundY = getFloorHeightAt(player.x, player.z);
+            }
+          }
+
+          if (player.equippedJetpack && keys["space"]) {
+            player.vy = 10.5;
+          } else {
+            player.vy -= 18 * dt;
+          }
+          player.yOffset = Math.max(0, Math.min(75, player.yOffset + player.vy * dt));
+          if (player.yOffset === 0 && player.vy < 0) {
+            player.vy = 0;
+          }
+
+          if (player.equippedWaterGun && keys["t"]) {
+            const dirX = forwardX * Math.cos(player.pitch);
+            const dirY = Math.sin(player.pitch);
+            const dirZ = forwardZ * Math.cos(player.pitch);
+            for (let s = 0; s < 3; s++) {
+              waterStreams.push({
+                x: player.x + forwardX * 1.1 + rightX * 0.42,
+                y: player.eyeHeight - 0.3,
+                z: player.z + forwardZ * 1.1 + rightZ * 0.42,
+                vx: dirX * 36 + (Math.random() - 0.5) * 2.5,
+                vy: dirY * 36 + (Math.random() - 0.5) * 2.5,
+                vz: dirZ * 36 + (Math.random() - 0.5) * 2.5,
+                life: 0.65
+              });
+            }
+          }
+        }
+
+        for (let i = waterStreams.length - 1; i >= 0; i--) {
+          const w = waterStreams[i];
+          w.x += w.vx * dt;
+          w.y += w.vy * dt;
+          w.z += w.vz * dt;
+          w.vy -= 12 * dt;
+          w.life -= dt;
+          if (w.life <= 0 || w.y < 0) {
+            waterStreams.splice(i, 1);
+          }
+        }
+
+        player.eyeHeight = player.groundY + player.yOffset + baseEyeHeight;
+      }
+
+      function render() {
+        drawGroundAndRoad();
+        drawSaberMarks();
+
+        const items = solidBuildings.map(function (b) {
+          return {
+            dist: Math.hypot(b.x - player.x, b.z - player.z),
+            draw: function () { drawBuilding(b); }
+          };
+        });
+
+        enterableBuildings.forEach(function (b) {
+          const midX = (b.x0 + b.x1) * 0.5;
+          const midZ = (b.z0 + b.z1) * 0.5;
+          items.push({
+            dist: Math.hypot(midX - player.x, midZ - player.z),
+            draw: function () { drawEnterableBuilding(b); }
+          });
+        });
+
+        people.forEach(function (person) {
+          items.push({
+            dist: Math.hypot(person.x - player.x, person.z - player.z),
+            draw: function () { drawPersonSolid(person); }
+          });
+        });
+
+        items.sort(function (a, b) {
+          return b.dist - a.dist;
+        });
+
+        items.forEach(function (item) {
+          item.draw();
+        });
+
+        drawWorldItems();
+        drawBusStops();
+        drawCars();
+        drawEquippedGear();
+        drawWeatherEffects(0.016);
+      }
+
+      function loop(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        update(dt);
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

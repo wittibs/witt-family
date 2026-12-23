@@ -1,18 +1,58 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>My Museum</title>
   <style>
+    * { box-sizing: border-box; }
     body {
       font-family: Arial, sans-serif;
       background: #1e1b4b;
-      color: white;
+      color: #ffffff;
       padding: 20px;
       margin: 0;
+      line-height: 1.45;
     }
-    body.theater-mode {
-      background: #090305;
+    body.theater-mode { background: #090305; }
+    body.aquarium-mode { background: #041c2c; }
+    body.heaven-mode { background: #fef9c3; color: #1e293b; }
+    body.mines-mode { background: #18181b; }
+    .title-screen {
+      max-width: 740px;
+      margin: 48px auto;
+      text-align: center;
+      padding: 34px 24px;
+      border-radius: 16px;
+      border: 4px solid #ffffff;
+      background: linear-gradient(125deg, #ff595e, #ffca3a, #8ac926, #1982c4, #b5179e, #ff595e);
+      background-size: 300% 300%;
+      animation: title-bg-rainbow 6s ease infinite;
+      color: #ffffff;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+    }
+    @keyframes title-bg-rainbow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .title-screen h1 {
+      font-size: 44px;
+      margin: 0 0 12px;
+      color: #ffffff;
+    }
+    .title-screen p {
+      font-size: 17px;
+      margin: 0 auto 22px;
+      max-width: 580px;
+      color: #ffffff;
+    }
+    .start-btn {
+      font-size: 18px;
+      padding: 12px 26px;
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #0f172a;
     }
     .rainbow-title {
       background: linear-gradient(90deg, #ff595e, #ffca3a, #8ac926, #1982c4, #b5179e, #ff595e);
@@ -22,6 +62,7 @@
       color: transparent;
       animation: rainbow-move 5s linear infinite;
       display: inline-block;
+      margin-top: 0;
     }
     @keyframes rainbow-move {
       0% { background-position: 0% center; }
@@ -34,532 +75,1209 @@
       margin: 12px 0;
       border-radius: 10px;
     }
-    body.theater-mode .panel {
-      border-color: #dc2626;
-      background: #1a0508;
+    body.theater-mode .panel { border-color: #dc2626; background: #1a0508; }
+    body.aquarium-mode .panel { border-color: #22d3ee; background: #082f49; }
+    body.heaven-mode .panel { border-color: #facc15; background: #ffffff; color: #1e293b; }
+    body.heaven-mode .milestone-chip {
+      background: #fefce8;
+      border-color: #eab308;
+      color: #1e293b;
     }
-    .start-box {
-      max-width: 480px;
-      margin: 60px auto;
+    body.heaven-mode .milestone-chip.unlocked {
+      background: #fef08a;
+      border-color: #ca8a04;
+      color: #0f172a;
+    }
+    body.mines-mode .panel { border-color: #f59e0b; background: #27272a; }
+    .burglar-alert {
+      border-color: #ef4444 !important;
+      background: #450a0a !important;
+      color: #ffffff !important;
+    }
+    .burglar-zone {
+      position: relative;
+      width: 100%;
+      height: 195px;
+      margin-top: 8px;
+    }
+    .burglar-runner {
+      position: absolute;
+      left: 15%;
+      top: 42%;
+      transform: translate(-50%, -50%);
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: none;
+      border: none;
+      padding: 4px;
+      margin: 0;
+      color: #fde047;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      user-select: none;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+      transition: left 0.35s ease, top 0.35s ease;
+    }
+    .burglar-runner:hover {
+      color: #ffffff;
+    }
+    .hidden { display: none !important; }
+    .stats-bar { font-size: 16px; margin-bottom: 10px; }
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin: 12px 0;
+    }
+    @media (max-width: 900px) {
+      .cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+      .cards-grid { grid-template-columns: 1fr; }
+    }
+    .card-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       text-align: center;
-      padding: 28px;
+      gap: 6px;
+      padding: 6px;
+      color: inherit;
     }
-    .hidden {
-      display: none;
+    .card-meta {
+      font-size: 14px;
+      color: #ffffff;
     }
-    .frame-Iron { border-color: #e2e8f0; background: #273244; }
-    .frame-Emerald { border-color: #6ee7b7; background: #123832; }
-    .frame-Gold { border-color: #fde047; background: #473712; }
-    .frame-Ruby { border-color: #fda4af; background: #4c1428; }
-    body.theater-mode .frame-None { border-color: #991b1b; background: #170507; }
-    body.theater-mode .frame-Iron { border-color: #fca5a5; background: #2b0a0e; }
-    body.theater-mode .frame-Emerald { border-color: #f87171; background: #380b12; }
-    body.theater-mode .frame-Gold { border-color: #ef4444; background: #470c15; }
-    body.theater-mode .frame-Ruby { border-color: #dc2626; background: #590d19; }
+    body.heaven-mode .card-meta {
+      color: #1e293b;
+    }
+    .fancy-frame-box {
+      position: relative;
+      width: 100%;
+      max-width: 160px;
+      aspect-ratio: 4 / 3;
+      margin: 0 auto 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .fancy-frame-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .fancy-frame-inner {
+      position: relative;
+      z-index: 1;
+      width: 64%;
+      height: 58%;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      border: 1.5px solid #1e293b;
+    }
+    .milestone-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+    .milestone-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: bold;
+      background: #1e1b4b;
+      border: 2px solid #64748b;
+      color: #cbd5e1;
+    }
+    .milestone-chip.unlocked {
+      background: #14532d;
+      border-color: #4ade80;
+      color: #dcfce7;
+    }
     button {
       padding: 9px 14px;
       font-size: 15px;
       font-weight: bold;
       cursor: pointer;
-      margin-top: 8px;
+      margin-top: 6px;
       margin-right: 6px;
       border-radius: 6px;
+      background: #e2e8f0;
+      color: #0f172a;
+      border: 2px solid #cbd5e1;
     }
-    body.theater-mode button {
-      background: #991b1b;
-      color: white;
-      border: 2px solid #ef4444;
-    }
-    body.theater-mode button:disabled {
-      background: #26090d;
-      color: #9ca3af;
-      border-color: #5c141d;
-      cursor: not-allowed;
-    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
   </style>
 </head>
 <body>
-  <div id="startScreen" class="panel start-box">
-    <h1 class="rainbow-title">MY MUSEUM</h1>
-    <p id="startText">First time playing? Create a new game to begin!</p>
-    <button id="continueBtn" class="hidden">Continue Game</button>
-    <button id="newGameBtn">Create New Game</button>
+  <div id="titleScreen" class="title-screen">
+    <h1>MY MUSEUM</h1>
+    <p>
+      Collect pictures, upgrade frames from <strong>None</strong> up to <strong>Ruby</strong>, unlock 5 worlds,
+      and catch moving burglars before they steal your currency!
+    </p>
+    <button id="startGameBtn" class="start-btn">Start Game</button>
   </div>
 
   <div id="mainGame" class="hidden">
     <h1 id="gameTopTitle" class="rainbow-title">PICTURE ARCADE</h1>
-    <p>
+    <p class="stats-bar">
       World: <strong id="worldName">Picture Arcade</strong> |
       <span id="moneyName">Gollers</span>: <strong id="moneyValue">1000</strong> |
       Income: +<strong id="incomeValue">1</strong> <span id="incomeName">Gollers</span> every <strong id="tickSpeed">1.0</strong>s |
-      Mode: <strong id="modeText">Playing</strong>
+      Next <span id="burglarStatName">Null</span>: <strong id="burglarTimerText">2m 00s</strong> |
+      Mode: <strong id="modeText">Playing</strong> |
+      Multiplier: <strong id="topMultValue">1.0x</strong>
     </p>
 
     <button id="togglePauseBtn">Pause Menu</button>
+    <button id="soundToggleBtn">Sound: ON</button>
+    <button id="newGameBtn">Restart Game</button>
+
+    <div id="burglarAlert" class="panel burglar-alert hidden">
+      <h2 id="burglarAlertTitle">Null is running around!</h2>
+      <p id="burglarAlertText">Click Null 3 times in 5s before they steal half of your money!</p>
+      <div id="burglarZone" class="burglar-zone">
+        <button id="catchBurglarBtn" class="burglar-runner">
+          <span id="burglarSprite"></span>
+          <span id="burglarLabel">Null (3 left)</span>
+        </button>
+      </div>
+    </div>
+
+    <p id="burglarStatusNote" class="stats-bar"></p>
 
     <div id="worldPortal" class="panel hidden">
       <h2>Are you ready to move on to the next world?</h2>
-      <p>You have all 20 pictures in this world! Your money will reset to 1,000 Watchers in Picture Theater.</p>
-      <button id="goTheaterBtn">Move to Picture Theater</button>
+      <p id="portalText">You have all 20 pictures in this world!</p>
+      <button id="nextWorldBtn">Move to Next World</button>
     </div>
 
     <div id="pausePanel" class="panel hidden">
       <h2>Pause Options</h2>
-      <p id="pauseNote">Choose what happens while you are away:</p>
+      <p id="pauseNote">Menu is open. Pick Full Pause or AFK to change mode:</p>
       <button id="pauseStopBtn">Full Pause - Stop Money</button>
       <button id="afkEarnBtn">AFK - Keep Earning Money</button>
       <button id="playOnBtn">Resume Playing</button>
     </div>
 
+    <h2 id="milestoneHeading" class="rainbow-title">Milestones (0/11)</h2>
+    <div class="panel">
+      <div id="milestoneList" class="milestone-list"></div>
+    </div>
+
     <h2 class="rainbow-title">Side Upgrades</h2>
     <div class="panel">
-      <button id="speedHalfBtn">Upgrade to 0.5s - 2,500 Gollers</button>
-      <button id="speedQuarterBtn">Upgrade to 0.25s - 18,000 Gollers</button>
+      <button id="speedUpgradeBtn">Upgrade Speed to 0.5s - 2,500 Gollers</button>
       <button id="multUpgradeBtn">Multiplier +20% - <span id="multPrice">2500</span> <span class="currWord">Gollers</span></button>
-      <button id="tipUpgradeBtn">Bonus Tip +<span id="tipGain">10</span> - <span id="tipPrice">1500</span> <span class="currWord">Gollers</span></button>
+      <button id="tipUpgradeBtn">Bonus Tip +<span id="tipGain">10</span> (Now +<span id="tipNow">0</span>) - <span id="tipPrice">1500</span> <span class="currWord">Gollers</span></button>
+      <button id="burglarTimeBtn">Less Often Burglar</button>
+      <button id="burglarStealBtn">Lower Burglar Steal</button>
     </div>
 
     <h2 id="shopHeading" class="rainbow-title">Picture Arcade Picture Shop</h2>
-    <div id="shopList"></div>
+    <div id="shopList" class="cards-grid"></div>
 
     <h2 class="rainbow-title">Your Gallery</h2>
-    <div id="galleryList"></div>
+    <div id="galleryList" class="cards-grid"></div>
   </div>
 
   <script>
-    const STORAGE_KEY = "myMuseumSaveClean_v2";
+    (function () {
+      const ART_STYLES = [
+        { icon: "🌅", bg: "#ea580c" },
+        { icon: "🐠", bg: "#0284c7" },
+        { icon: "🌿", bg: "#16a34a" },
+        { icon: "🕹️", bg: "#7c3aed" },
+        { icon: "🚨", bg: "#dc2626" },
+        { icon: "🎢", bg: "#db2777" },
+        { icon: "💎", bg: "#0d9488" },
+        { icon: "🪐", bg: "#4f46e5" },
+        { icon: "🔥", bg: "#d97706" },
+        { icon: "🌌", bg: "#2563eb" },
+        { icon: "🐙", bg: "#be185d" },
+        { icon: "🦈", bg: "#0369a1" },
+        { icon: "☁️", bg: "#64748b" },
+        { icon: "✨", bg: "#ca8a04" },
+        { icon: "⛏️", bg: "#78350f" },
+        { icon: "🪨", bg: "#52525b" }
+      ];
 
-    const FRAMES = [
-      { name: "None", mult: 1, factor: 120 },
-      { name: "Iron", mult: 8, factor: 150 },
-      { name: "Emerald", mult: 20, factor: 200 },
-      { name: "Gold", mult: 75, factor: 260 },
-      { name: "Ruby", mult: 350, factor: null }
-    ];
+      const FRAMES = [
+        { name: "None", mult: 1, factor: 120, color: "#94a3b8" },
+        { name: "Iron", mult: 8, factor: 150, color: "#cbd5e1" },
+        { name: "Emerald", mult: 20, factor: 200, color: "#10b981" },
+        { name: "Gold", mult: 75, factor: 260, color: "#facc15" },
+        { name: "Ruby", mult: 350, factor: null, color: "#f43f5e" }
+      ];
 
-    const WORLD_DATA = [
-      {
-        id: "arcade",
-        topTitle: "PICTURE ARCADE",
-        name: "Picture Arcade",
-        currency: "Gollers",
-        shopTitle: "Picture Arcade Picture Shop",
-        halfCost: 2500,
-        quarterCost: 18000,
-        multStart: 2500,
-        tipStart: 1500,
-        tipStep: 10,
-        starter: { title: "Golden Pier Sunset", baseRate: 1, cost: 50, frameIdx: 0 },
-        shop: [
-          { title: "Coral Reef Party", rate: 3, cost: 120 },
-          { title: "Rainbow Canopy", rate: 6, cost: 350 },
-          { title: "Midnight Arcade", rate: 12, cost: 800 },
-          { title: "Stormy Beacon", rate: 20, cost: 1600 },
-          { title: "Neon Coaster Loop", rate: 32, cost: 3200 },
-          { title: "Prism Crystal Cave", rate: 48, cost: 6000 },
-          { title: "Comet Over Saturn", rate: 65, cost: 11000 },
-          { title: "Sunfire Phoenix", rate: 85, cost: 20000 },
-          { title: "Aurora Skybridge", rate: 130, cost: 38000 },
-          { title: "Skyline Megacity", rate: 200, cost: 72000 },
-          { title: "Starlight Nebula", rate: 320, cost: 135000 },
-          { title: "Chrono Vortex", rate: 500, cost: 250000 },
-          { title: "Supernova Crown", rate: 800, cost: 480000 },
-          { title: "Volcano Forge", rate: 1200, cost: 850000 },
-          { title: "Glacier Palace", rate: 1800, cost: 1500000 },
-          { title: "Galaxy Lighthouse", rate: 2700, cost: 2600000 },
-          { title: "Celestial Throne", rate: 4200, cost: 4500000 },
-          { title: "Astral Observatory", rate: 6500, cost: 8000000 },
-          { title: "Infinity Prism Palace", rate: 10000, cost: 14500000 }
-        ]
-      },
-      {
-        id: "theater",
-        topTitle: "PICTURE THEATER",
-        name: "Picture Theater",
-        currency: "Watchers",
-        shopTitle: "Picture Theater Picture Shop",
-        halfCost: 150000,
-        quarterCost: 1200000,
-        multStart: 150000,
-        tipStart: 90000,
-        tipStep: 500,
-        starter: { title: "Desert Canyon Trail", baseRate: 25, cost: 1000, frameIdx: 0 },
-        shop: [
-          { title: "Misty Pine Ridge", rate: 60, cost: 2500 },
-          { title: "Sunken Pirate Cove", rate: 120, cost: 6000 },
-          { title: "Hidden Jungle Ruins", rate: 220, cost: 14000 },
-          { title: "Northern Fjords", rate: 380, cost: 32000 },
-          { title: "Amber Autumn Valley", rate: 620, cost: 70000 },
-          { title: "Cloudtop Citadel", rate: 1000, cost: 150000 },
-          { title: "Crimson Sand Dunes", rate: 1600, cost: 320000 },
-          { title: "Emerald Lagoon", rate: 2500, cost: 680000 },
-          { title: "Ancient Clocktower", rate: 4000, cost: 1400000 },
-          { title: "Frostbite Summit", rate: 6200, cost: 2900000 },
-          { title: "Golden Savanna", rate: 9500, cost: 6000000 },
-          { title: "Shadowed Grotto", rate: 14500, cost: 12500000 },
-          { title: "Sunlit Orchard", rate: 22000, cost: 25000000 },
-          { title: "Twin Waterfall Gorge", rate: 34000, cost: 50000000 },
-          { title: "Marble Colosseum", rate: 52000, cost: 100000000 },
-          { title: "Moonlit Harbor", rate: 80000, cost: 200000000 },
-          { title: "Crystalized Mesa", rate: 125000, cost: 400000000 },
-          { title: "Skyward Observatory", rate: 195000, cost: 800000000 },
-          { title: "Grand Horizon Peak", rate: 300000, cost: 1600000000 }
-        ]
+      const BURGLAR_INTERVALS_SEC = [120, 300, 600];
+      const BURGLAR_STEAL_FRACTIONS = [0.5, 0.375, 0.25];
+      const BURGLAR_CLICKS_NEEDED = 3;
+      const BURGLAR_ESCAPE_SEC = 5;
+
+      const WORLD_DATA = [
+        {
+          id: "arcade",
+          topTitle: "PICTURE ARCADE",
+          name: "Picture Arcade",
+          currency: "Gollers",
+          burglarName: "Null",
+          burglarArt: "null",
+          burglarTimeCost: 120000,
+          burglarStealCost: 150000,
+          startMoney: 1000,
+          shopTitle: "Picture Arcade Picture Shop",
+          halfCost: 2500,
+          quarterCost: 18000,
+          multStart: 2500,
+          tipStart: 1500,
+          tipStep: 10,
+          starter: { title: "Golden Pier Sunset", rate: 1, cost: 50, frameIdx: 0, artIdx: 0 },
+          shop: [
+            { title: "Coral Reef Party", rate: 3, cost: 120, artIdx: 1 },
+            { title: "Rainbow Canopy", rate: 6, cost: 350, artIdx: 2 },
+            { title: "Midnight Arcade", rate: 12, cost: 800, artIdx: 3 },
+            { title: "Stormy Beacon", rate: 20, cost: 1600, artIdx: 4 },
+            { title: "Neon Coaster Loop", rate: 32, cost: 3200, artIdx: 5 },
+            { title: "Prism Crystal Cave", rate: 48, cost: 6000, artIdx: 6 },
+            { title: "Comet Over Saturn", rate: 65, cost: 11000, artIdx: 7 },
+            { title: "Sunfire Phoenix", rate: 85, cost: 20000, artIdx: 8 },
+            { title: "Aurora Skybridge", rate: 130, cost: 38000, artIdx: 9 },
+            { title: "Skyline Megacity", rate: 200, cost: 72000, artIdx: 0 },
+            { title: "Starlight Nebula", rate: 320, cost: 135000, artIdx: 9 },
+            { title: "Chrono Vortex", rate: 500, cost: 250000, artIdx: 7 },
+            { title: "Supernova Crown", rate: 800, cost: 480000, artIdx: 8 },
+            { title: "Volcano Forge", rate: 1200, cost: 850000, artIdx: 4 },
+            { title: "Glacier Palace", rate: 1800, cost: 1500000, artIdx: 6 },
+            { title: "Galaxy Lighthouse", rate: 2700, cost: 2600000, artIdx: 1 },
+            { title: "Celestial Throne", rate: 4200, cost: 4500000, artIdx: 5 },
+            { title: "Astral Observatory", rate: 6500, cost: 8000000, artIdx: 3 },
+            { title: "Infinity Prism Palace", rate: 10000, cost: 14500000, artIdx: 2 }
+          ]
+        },
+        {
+          id: "theater",
+          topTitle: "PICTURE THEATER",
+          name: "Picture Theater",
+          currency: "Watchers",
+          burglarName: "Plankton",
+          burglarArt: "plankton",
+          burglarTimeCost: 8500000,
+          burglarStealCost: 11000000,
+          startMoney: 1000,
+          shopTitle: "Picture Theater Picture Shop",
+          halfCost: 150000,
+          quarterCost: 1200000,
+          multStart: 150000,
+          tipStart: 90000,
+          tipStep: 500,
+          starter: { title: "Desert Canyon Trail", rate: 25, cost: 1000, frameIdx: 0, artIdx: 8 },
+          shop: [
+            { title: "Misty Pine Ridge", rate: 60, cost: 2500, artIdx: 2 },
+            { title: "Sunken Pirate Cove", rate: 120, cost: 6000, artIdx: 1 },
+            { title: "Hidden Jungle Ruins", rate: 220, cost: 14000, artIdx: 6 },
+            { title: "Northern Fjords", rate: 380, cost: 32000, artIdx: 9 },
+            { title: "Amber Autumn Valley", rate: 620, cost: 70000, artIdx: 0 },
+            { title: "Cloudtop Citadel", rate: 1000, cost: 150000, artIdx: 7 },
+            { title: "Crimson Sand Dunes", rate: 1600, cost: 320000, artIdx: 4 },
+            { title: "Emerald Lagoon", rate: 2500, cost: 680000, artIdx: 2 },
+            { title: "Ancient Clocktower", rate: 4000, cost: 1400000, artIdx: 3 },
+            { title: "Frostbite Summit", rate: 6200, cost: 2900000, artIdx: 9 },
+            { title: "Golden Savanna", rate: 9500, cost: 6000000, artIdx: 8 },
+            { title: "Shadowed Grotto", rate: 14500, cost: 12500000, artIdx: 5 },
+            { title: "Sunlit Orchard", rate: 22000, cost: 25000000, artIdx: 0 },
+            { title: "Twin Waterfall Gorge", rate: 34000, cost: 50000000, artIdx: 1 },
+            { title: "Marble Colosseum", rate: 52000, cost: 100000000, artIdx: 6 },
+            { title: "Moonlit Harbor", rate: 80000, cost: 200000000, artIdx: 7 },
+            { title: "Crystalized Mesa", rate: 125000, cost: 400000000, artIdx: 4 },
+            { title: "Skyward Observatory", rate: 195000, cost: 800000000, artIdx: 3 },
+            { title: "Grand Horizon Peak", rate: 300000, cost: 1600000000, artIdx: 5 }
+          ]
+        },
+        {
+          id: "aquarium",
+          topTitle: "PICTURE AQUARIUM",
+          name: "Picture Aquarium",
+          currency: "Bubbles",
+          burglarName: "Kraken",
+          burglarArt: "kraken",
+          burglarTimeCost: 280000000,
+          burglarStealCost: 360000000,
+          startMoney: 2500,
+          shopTitle: "Picture Aquarium Picture Shop",
+          halfCost: 5000000,
+          quarterCost: 45000000,
+          multStart: 4000000,
+          tipStart: 2500000,
+          tipStep: 15000,
+          starter: { title: "Sunlit Kelp Forest", rate: 400, cost: 2500, frameIdx: 0, artIdx: 2 },
+          shop: [
+            { title: "Clownfish Anemone", rate: 950, cost: 6500, artIdx: 1 },
+            { title: "Manta Ray Glide", rate: 1900, cost: 16000, artIdx: 11 },
+            { title: "Octopus Ink Cave", rate: 3600, cost: 40000, artIdx: 10 },
+            { title: "Glowing Jellyfish Drift", rate: 6500, cost: 95000, artIdx: 6 },
+            { title: "Shipwreck Treasure", rate: 11500, cost: 220000, artIdx: 8 },
+            { title: "Sea Turtle Reef", rate: 20000, cost: 500000, artIdx: 2 },
+            { title: "Hammerhead Trench", rate: 34000, cost: 1150000, artIdx: 11 },
+            { title: "Pearl Clam Grotto", rate: 58000, cost: 2600000, artIdx: 9 },
+            { title: "Whale Song Canyon", rate: 98000, cost: 5800000, artIdx: 7 },
+            { title: "Thermal Vent Spire", rate: 165000, cost: 13000000, artIdx: 4 },
+            { title: "Seahorse Coral Arch", rate: 275000, cost: 29000000, artIdx: 5 },
+            { title: "Abyssal Lantern Fish", rate: 450000, cost: 65000000, artIdx: 3 },
+            { title: "Kraken Whirlpool", rate: 740000, cost: 145000000, artIdx: 10 },
+            { title: "Sunken Atlantis Gate", rate: 1200000, cost: 320000000, artIdx: 6 },
+            { title: "Starlight Tidepool", rate: 1950000, cost: 700000000, artIdx: 9 },
+            { title: "Leviathan Trench", rate: 3150000, cost: 1500000000, artIdx: 11 },
+            { title: "Crystal Nautilus Dome", rate: 5100000, cost: 3200000000, artIdx: 1 },
+            { title: "Oceanic Aurora Vault", rate: 8200000, cost: 6800000000, artIdx: 7 },
+            { title: "Eternal Abyss Palace", rate: 13500000, cost: 14500000000, artIdx: 10 }
+          ]
+        },
+        {
+          id: "heaven",
+          topTitle: "PICTURE HEAVEN",
+          name: "Picture Heaven",
+          currency: "Halos",
+          burglarName: "Devil",
+          burglarArt: "devil",
+          burglarTimeCost: 6500000000,
+          burglarStealCost: 8500000000,
+          startMoney: 10000,
+          shopTitle: "Picture Heaven Picture Shop",
+          halfCost: 120000000,
+          quarterCost: 1100000000,
+          multStart: 100000000,
+          tipStart: 60000000,
+          tipStep: 400000,
+          starter: { title: "Soft Cloud Steps", rate: 9000, cost: 10000, frameIdx: 0, artIdx: 12 },
+          shop: [
+            { title: "Morning Sunbeam Gate", rate: 22000, cost: 26000, artIdx: 13 },
+            { title: "Silver Rain Ribbon", rate: 45000, cost: 65000, artIdx: 9 },
+            { title: "Nimbus Windmill", rate: 90000, cost: 160000, artIdx: 12 },
+            { title: "Golden Harp Terrace", rate: 170000, cost: 390000, artIdx: 13 },
+            { title: "Sky Lantern Meadow", rate: 310000, cost: 950000, artIdx: 8 },
+            { title: "Crystal Cloud Bridge", rate: 550000, cost: 2300000, artIdx: 6 },
+            { title: "Starfall Fountain", rate: 980000, cost: 5500000, artIdx: 13 },
+            { title: "Floating Garden Arch", rate: 1700000, cost: 13000000, artIdx: 2 },
+            { title: "Twilight Cloud Sea", rate: 2950000, cost: 30000000, artIdx: 7 },
+            { title: "Sunburst Belltower", rate: 5000000, cost: 68000000, artIdx: 0 },
+            { title: "Mirage Sky Harbor", rate: 8400000, cost: 155000000, artIdx: 9 },
+            { title: "Celestial Breeze Court", rate: 14000000, cost: 350000000, artIdx: 12 },
+            { title: "Rainbow Cloud Spire", rate: 23000000, cost: 780000000, artIdx: 5 },
+            { title: "Solar Halo Sanctuary", rate: 38000000, cost: 1750000000, artIdx: 13 },
+            { title: "Whispering Star Path", rate: 62000000, cost: 3900000000, artIdx: 7 },
+            { title: "Aether Crown Dome", rate: 100000000, cost: 8600000000, artIdx: 6 },
+            { title: "Dawnlight Pavilion", rate: 160000000, cost: 19000000000, artIdx: 0 },
+            { title: "Seraphic Sky Citadel", rate: 260000000, cost: 42000000000, artIdx: 13 },
+            { title: "Cloudless Horizon Palace", rate: 420000000, cost: 92000000000, artIdx: 12 }
+          ]
+        },
+        {
+          id: "mines",
+          topTitle: "PICTURE MINES",
+          name: "Picture Mines",
+          currency: "Ores",
+          burglarName: "Dwarfs",
+          burglarArt: "dwarfs",
+          burglarTimeCost: 160000000000,
+          burglarStealCost: 210000000000,
+          startMoney: 50000,
+          shopTitle: "Picture Mines Picture Shop",
+          halfCost: 3000000000,
+          quarterCost: 28000000000,
+          multStart: 2500000000,
+          tipStart: 1500000000,
+          tipStep: 10000000,
+          starter: { title: "Lantern Shaft Entrance", rate: 220000, cost: 50000, frameIdx: 0, artIdx: 14 },
+          shop: [
+            { title: "Copper Vein Tunnel", rate: 520000, cost: 130000, artIdx: 15 },
+            { title: "Timber Cart Track", rate: 1100000, cost: 320000, artIdx: 14 },
+            { title: "Iron Ore Chamber", rate: 2200000, cost: 780000, artIdx: 15 },
+            { title: "Glowstone Seam", rate: 4200000, cost: 1900000, artIdx: 8 },
+            { title: "Emerald Pocket Cavern", rate: 7800000, cost: 4500000, artIdx: 2 },
+            { title: "Subterranean River", rate: 14000000, cost: 10500000, artIdx: 1 },
+            { title: "Quartz Pillar Hall", rate: 25000000, cost: 24500000, artIdx: 6 },
+            { title: "Gold Nugget Ledge", rate: 44000000, cost: 57000000, artIdx: 13 },
+            { title: "Deep Basalt Bridge", rate: 76000000, cost: 130000000, artIdx: 15 },
+            { title: "Ruby Fault Line", rate: 130000000, cost: 295000000, artIdx: 4 },
+            { title: "Crystal Geode Vault", rate: 220000000, cost: 670000000, artIdx: 6 },
+            { title: "Magma Seam Balcony", rate: 370000000, cost: 1500000000, artIdx: 8 },
+            { title: "Ancient Drill Foundry", rate: 620000000, cost: 3350000000, artIdx: 14 },
+            { title: "Sapphire Deep Quarry", rate: 1050000000, cost: 7500000000, artIdx: 9 },
+            { title: "Bedrock Echo Gallery", rate: 1750000000, cost: 16500000000, artIdx: 15 },
+            { title: "Star-Metal Crucible", rate: 2900000000, cost: 36500000000, artIdx: 13 },
+            { title: "Obsidian Core Vault", rate: 4800000000, cost: 80000000000, artIdx: 3 },
+            { title: "Hollow Gem Cathedral", rate: 7900000000, cost: 175000000000, artIdx: 6 },
+            { title: "Deepest Ore Sanctum", rate: 13000000000, cost: 380000000000, artIdx: 14 }
+          ]
+        }
+      ];
+
+      const MILESTONE_DEFS = [
+        { id: "five_pics", label: "5 Pictures in Gallery" },
+        { id: "ten_pics", label: "10 Pictures in Gallery" },
+        { id: "twenty_pics", label: "All 20 Pictures Collected" },
+        { id: "fast_tick", label: "0.25s Turbo Speed" },
+        { id: "first_tip", label: "First Bonus Tip" },
+        { id: "big_mult", label: "2.0x Multiplier" },
+        { id: "ruby_frame", label: "First Ruby Frame" },
+        { id: "theater_world", label: "Reached Picture Theater" },
+        { id: "aquarium_world", label: "Reached Picture Aquarium" },
+        { id: "heaven_world", label: "Reached Picture Heaven" },
+        { id: "mines_world", label: "Reached Picture Mines" }
+      ];
+
+      let gameStarted = false;
+      let worldIdx = 0;
+      let money = WORLD_DATA[0].startMoney;
+      let gallery = [];
+      let activeShop = [];
+      let waitingShop = [];
+      let tickMs = 1000;
+      let multLevel = 0;
+      let multPrice = WORLD_DATA[0].multStart;
+      let tipTotal = 0;
+      let tipPrice = WORLD_DATA[0].tipStart;
+      let burglarTimeLevel = 0;
+      let burglarTimePrice = WORLD_DATA[0].burglarTimeCost;
+      let burglarStealLevel = 0;
+      let burglarStealPrice = WORLD_DATA[0].burglarStealCost;
+      let burglarSecondsLeft = BURGLAR_INTERVALS_SEC[0];
+      let burglarActive = false;
+      let burglarClicksLeft = 0;
+      let burglarEscapeLeft = 0;
+      let burglarStatusMsg = "";
+      let mode = "playing";
+      let pauseOpen = false;
+      let soundOn = true;
+      let unlockedMilestones = [];
+      let loopId = null;
+      let burglarLoopId = null;
+      let burglarMoveId = null;
+      let audioCtx = null;
+
+      function ensureAudioContext() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return null;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        return audioCtx;
       }
-    ];
 
-    let inGame = false;
-    let worldIdx = 0;
-    let money = 1000;
-    let gallery = [{ ...WORLD_DATA[0].starter }];
-    let activeShop = WORLD_DATA[0].shop.slice(0, 3);
-    let waitingShop = WORLD_DATA[0].shop.slice(3);
-    let tickMs = 1000;
-    let multLevel = 0;
-    let multPrice = WORLD_DATA[0].multStart;
-    let tipTotal = 0;
-    let tipPrice = WORLD_DATA[0].tipStart;
-    let mode = "playing";
-    let pauseOpen = false;
-    let loopId = null;
-
-    function clonePic(pic) {
-      return {
-        title: pic.title,
-        baseRate: pic.baseRate,
-        cost: pic.cost,
-        frameIdx: pic.frameIdx || 0
-      };
-    }
-
-    function newGameData() {
-      worldIdx = 0;
-      money = 1000;
-      gallery = [clonePic(WORLD_DATA[0].starter)];
-      activeShop = WORLD_DATA[0].shop.slice(0, 3);
-      waitingShop = WORLD_DATA[0].shop.slice(3);
-      tickMs = 1000;
-      multLevel = 0;
-      multPrice = WORLD_DATA[0].multStart;
-      tipTotal = 0;
-      tipPrice = WORLD_DATA[0].tipStart;
-      mode = "playing";
-      pauseOpen = false;
-    }
-
-    function writeSave() {
-      if (!inGame) return;
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          worldIdx, money, gallery, activeShop, waitingShop,
-          tickMs, multLevel, multPrice, tipTotal, tipPrice, mode
-        }));
-      } catch (err) {}
-    }
-
-    function readSave() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return false;
-        const d = JSON.parse(raw);
-        worldIdx = d.worldIdx === 1 ? 1 : 0;
-        const w = WORLD_DATA[worldIdx];
-        money = typeof d.money === "number" ? d.money : 1000;
-        gallery = Array.isArray(d.gallery) && d.gallery.length ? d.gallery : [clonePic(w.starter)];
-        activeShop = Array.isArray(d.activeShop) ? d.activeShop : w.shop.slice(0, 3);
-        waitingShop = Array.isArray(d.waitingShop) ? d.waitingShop : w.shop.slice(3);
-        tickMs = typeof d.tickMs === "number" ? d.tickMs : 1000;
-        multLevel = typeof d.multLevel === "number" ? d.multLevel : 0;
-        multPrice = typeof d.multPrice === "number" ? d.multPrice : w.multStart;
-        tipTotal = typeof d.tipTotal === "number" ? d.tipTotal : 0;
-        tipPrice = typeof d.tipPrice === "number" ? d.tipPrice : w.tipStart;
-        mode = d.mode || "playing";
-        pauseOpen = false;
-        return true;
-      } catch (err) {
-        return false;
-      }
-    }
-
-    function checkSaveExists() {
-      try {
-        return localStorage.getItem(STORAGE_KEY) !== null;
-      } catch (err) {
-        return false;
-      }
-    }
-
-    function calcIncome() {
-      let total = 0;
-      for (let i = 0; i < gallery.length; i++) {
-        total += gallery[i].baseRate * FRAMES[gallery[i].frameIdx].mult;
-      }
-      const mult = 1 + multLevel * 0.2;
-      return Math.round(total * mult + tipTotal);
-    }
-
-    function calcFrameCost(item) {
-      const f = FRAMES[item.frameIdx];
-      if (!f || f.factor === null) return null;
-      return Math.round(item.baseRate * f.mult * f.factor);
-    }
-
-    function startIncomeLoop() {
-      if (loopId) clearInterval(loopId);
-      if (!inGame || mode === "paused") return;
-      loopId = setInterval(function() {
-        money += calcIncome();
-        writeSave();
-        renderGame();
-      }, tickMs);
-    }
-
-    function openGameScreen() {
-      inGame = true;
-      document.getElementById("startScreen").classList.add("hidden");
-      document.getElementById("mainGame").classList.remove("hidden");
-      writeSave();
-      startIncomeLoop();
-      renderGame();
-    }
-
-    function renderStartScreen() {
-      inGame = false;
-      if (loopId) clearInterval(loopId);
-      document.body.className = "";
-      document.getElementById("mainGame").classList.add("hidden");
-      document.getElementById("startScreen").classList.remove("hidden");
-
-      const contBtn = document.getElementById("continueBtn");
-      const textEl = document.getElementById("startText");
-      if (checkSaveExists()) {
-        contBtn.classList.remove("hidden");
-        textEl.textContent = "Continue your saved game or create a new game:";
-      } else {
-        contBtn.classList.add("hidden");
-        textEl.textContent = "First time playing? Create a new game to begin!";
-      }
-    }
-
-    function renderGame() {
-      const w = WORLD_DATA[worldIdx];
-      const curr = w.currency;
-
-      document.body.className = w.id === "theater" ? "theater-mode" : "";
-      document.getElementById("gameTopTitle").textContent = w.topTitle;
-      document.getElementById("worldName").textContent = w.name;
-      document.getElementById("moneyName").textContent = curr;
-      document.getElementById("incomeName").textContent = curr;
-      document.getElementById("shopHeading").textContent = w.shopTitle;
-      document.getElementById("tipGain").textContent = w.tipStep;
-
-      document.querySelectorAll(".currWord").forEach(function(el) {
-        el.textContent = curr;
-      });
-
-      document.getElementById("moneyValue").textContent = money;
-      document.getElementById("incomeValue").textContent = calcIncome();
-      document.getElementById("tickSpeed").textContent = (tickMs / 1000).toFixed(2).replace(/\.?0+$/, "");
-
-      const portalEl = document.getElementById("worldPortal");
-      if (gallery.length >= 20 && worldIdx + 1 < WORLD_DATA.length) {
-        portalEl.classList.remove("hidden");
-      } else {
-        portalEl.classList.add("hidden");
+      function playTone(freq, duration, type) {
+        if (!soundOn) return;
+        try {
+          const ctx = ensureAudioContext();
+          if (!ctx) return;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type || "triangle";
+          osc.frequency.setValueAtTime(freq, ctx.currentTime);
+          gain.gain.setValueAtTime(0.08, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + duration);
+        } catch (err) {}
       }
 
-      const modeEl = document.getElementById("modeText");
-      const noteEl = document.getElementById("pauseNote");
-      if (mode === "paused") {
-        modeEl.textContent = "Paused";
-        noteEl.textContent = "Game is paused. Money is stopped.";
-      } else if (mode === "afk") {
-        modeEl.textContent = "AFK";
-        noteEl.textContent = "AFK is on. You are away and still earning money.";
-      } else {
-        modeEl.textContent = "Playing";
-        noteEl.textContent = "Choose what happens while you are away:";
+      function playClassicAlarm() {
+        if (!soundOn) return;
+        try {
+          const ctx = ensureAudioContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const ringTimes = [0, 0.14, 0.28, 0.42];
+          for (let i = 0; i < ringTimes.length; i++) {
+            const start = now + ringTimes[i];
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "square";
+            osc.frequency.setValueAtTime(i % 2 === 0 ? 1180 : 1420, start);
+            gain.gain.setValueAtTime(0.09, start);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.11);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.12);
+          }
+        } catch (err) {}
       }
 
-      document.getElementById("pausePanel").classList.toggle("hidden", !pauseOpen);
-      document.getElementById("multPrice").textContent = multPrice;
-      document.getElementById("tipPrice").textContent = tipPrice;
+      function renderBurglarCharacter(w) {
+        const spriteEl = document.getElementById("burglarSprite");
+        if (!spriteEl) return;
+        spriteEl.textContent = "";
 
-      const halfBtn = document.getElementById("speedHalfBtn");
-      halfBtn.disabled = tickMs <= 500 || money < w.halfCost;
-      halfBtn.textContent = tickMs <= 500 ? "Speed: 0.5s - Unlocked" : "Upgrade to 0.5s - " + w.halfCost + " " + curr;
+        const svgNS = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(svgNS, "svg");
+        svg.setAttribute("viewBox", "0 0 64 64");
+        svg.setAttribute("width", "54");
+        svg.setAttribute("height", "54");
+        svg.style.display = "block";
 
-      const quarterBtn = document.getElementById("speedQuarterBtn");
-      quarterBtn.disabled = tickMs > 500 || tickMs <= 250 || money < w.quarterCost;
-      quarterBtn.textContent = tickMs <= 250 ? "Speed: 0.25s - Unlocked" : "Upgrade to 0.25s - " + w.quarterCost + " " + curr;
-
-      document.getElementById("multUpgradeBtn").disabled = money < multPrice;
-      document.getElementById("tipUpgradeBtn").disabled = money < tipPrice;
-
-      const shopDiv = document.getElementById("shopList");
-      shopDiv.innerHTML = "";
-      activeShop.forEach(function(pic) {
-        const box = document.createElement("div");
-        box.className = "panel";
-
-        const info = document.createElement("div");
-        info.innerHTML = "<strong>" + pic.title + "</strong> | Base: +" + pic.rate + " " + curr + "/tick | Cost: " + pic.cost + " " + curr;
-
-        const buyBtn = document.createElement("button");
-        buyBtn.textContent = "Buy - " + pic.cost + " " + curr;
-        buyBtn.disabled = money < pic.cost;
-        buyBtn.onclick = function() {
-          const i = activeShop.indexOf(pic);
-          if (i === -1 || money < pic.cost) return;
-          money -= pic.cost;
-          gallery.push({ title: pic.title, baseRate: pic.rate, cost: pic.cost, frameIdx: 0 });
-          activeShop.splice(i, 1);
-          if (waitingShop.length > 0) activeShop.push(waitingShop.shift());
-          writeSave();
-          renderGame();
-        };
-
-        box.appendChild(info);
-        box.appendChild(buyBtn);
-        shopDiv.appendChild(box);
-      });
-
-      const galDiv = document.getElementById("galleryList");
-      galDiv.innerHTML = "";
-      gallery.forEach(function(item) {
-        const frame = FRAMES[item.frameIdx];
-        const nextFrame = FRAMES[item.frameIdx + 1];
-        const rateNow = item.baseRate * frame.mult;
-        const upgCost = calcFrameCost(item);
-
-        const box = document.createElement("div");
-        box.className = "panel frame-" + frame.name;
-
-        const info = document.createElement("div");
-        info.innerHTML = "<strong>" + item.title + "</strong> | Frame: " + frame.name + " | Income: +" + rateNow + " " + curr + "/tick";
-        box.appendChild(info);
-
-        if (nextFrame && upgCost !== null) {
-          const upgBtn = document.createElement("button");
-          upgBtn.textContent = "Upgrade to " + nextFrame.name + " - " + upgCost + " " + curr;
-          upgBtn.disabled = money < upgCost;
-          upgBtn.onclick = function() {
-            if (money < upgCost) return;
-            money -= upgCost;
-            item.frameIdx += 1;
-            writeSave();
-            renderGame();
-          };
-          box.appendChild(upgBtn);
-        } else {
-          const doneLabel = document.createElement("div");
-          doneLabel.textContent = "Max Frame: Ruby";
-          box.appendChild(doneLabel);
+        function addEl(tag, attrs) {
+          const node = document.createElementNS(svgNS, tag);
+          Object.keys(attrs).forEach(function (k) {
+            node.setAttribute(k, String(attrs[k]));
+          });
+          svg.appendChild(node);
+          return node;
         }
 
-        galDiv.appendChild(box);
-      });
-    }
+        if (w.burglarArt === "null") {
+          addEl("line", { x1: 8, y1: 18, x2: 56, y2: 18, stroke: "#f8fafc", "stroke-width": 4 });
+          addEl("rect", { x: 24, y: 5, width: 16, height: 12, rx: 3, fill: "#f8fafc", stroke: "#0f172a", "stroke-width": 2 });
+          addEl("circle", { cx: 29, cy: 10, r: 1.8, fill: "#0f172a" });
+          addEl("circle", { cx: 35, cy: 10, r: 1.8, fill: "#0f172a" });
+          addEl("rect", { x: 21, y: 18, width: 22, height: 22, rx: 2, fill: "#7f1d1d", stroke: "#0f172a", "stroke-width": 2 });
+          addEl("rect", { x: 23, y: 40, width: 8, height: 19, fill: "#2563eb", stroke: "#0f172a", "stroke-width": 2 });
+          addEl("rect", { x: 33, y: 40, width: 8, height: 19, fill: "#2563eb", stroke: "#0f172a", "stroke-width": 2 });
+        } else if (w.burglarArt === "plankton") {
+          addEl("line", { x1: 26, y1: 20, x2: 12, y2: 6, stroke: "#15803d", "stroke-width": 3 });
+          addEl("line", { x1: 38, y1: 20, x2: 52, y2: 6, stroke: "#15803d", "stroke-width": 3 });
+          addEl("rect", { x: 20, y: 18, width: 24, height: 38, rx: 12, fill: "#22c55e", stroke: "#052e16", "stroke-width": 2.5 });
+          addEl("circle", { cx: 32, cy: 29, r: 7, fill: "#fef08a", stroke: "#052e16", "stroke-width": 2 });
+          addEl("circle", { cx: 32, cy: 29, r: 3, fill: "#dc2626" });
+          addEl("line", { x1: 24, y1: 22, x2: 40, y2: 24, stroke: "#052e16", "stroke-width": 3 });
+          addEl("path", { d: "M 24 41 Q 32 49 40 41", fill: "none", stroke: "#052e16", "stroke-width": 2.5 });
+        } else if (w.burglarArt === "kraken") {
+          addEl("ellipse", { cx: 32, cy: 22, rx: 16, ry: 15, fill: "#7c2d12", stroke: "#1c1917", "stroke-width": 2.5 });
+          addEl("circle", { cx: 26, cy: 22, r: 3.5, fill: "#fde047" });
+          addEl("circle", { cx: 38, cy: 22, r: 3.5, fill: "#fde047" });
+          addEl("circle", { cx: 26, cy: 22, r: 1.5, fill: "#0f172a" });
+          addEl("circle", { cx: 38, cy: 22, r: 1.5, fill: "#0f172a" });
+          const tentX = [14, 22, 32, 42, 50];
+          for (let i = 0; i < tentX.length; i++) {
+            addEl("path", {
+              d: "M " + tentX[i] + " 35 Q " + (tentX[i] + (i % 2 === 0 ? -6 : 6)) + " 47 " + tentX[i] + " 58",
+              fill: "none",
+              stroke: "#9a3412",
+              "stroke-width": 5,
+              "stroke-linecap": "round"
+            });
+          }
+        } else if (w.burglarArt === "devil") {
+          addEl("polygon", { points: "18,26 4,10 22,16", fill: "#b91c1c", stroke: "#450a0a", "stroke-width": 2 });
+          addEl("polygon", { points: "46,26 60,10 42,16", fill: "#b91c1c", stroke: "#450a0a", "stroke-width": 2 });
+          addEl("path", { d: "M 24 15 Q 20 5 27 12", fill: "none", stroke: "#fde047", "stroke-width": 2.5 });
+          addEl("path", { d: "M 40 15 Q 44 5 37 12", fill: "none", stroke: "#fde047", "stroke-width": 2.5 });
+          addEl("circle", { cx: 32, cy: 24, r: 12, fill: "#dc2626", stroke: "#450a0a", "stroke-width": 2.5 });
+          addEl("circle", { cx: 28, cy: 22, r: 2, fill: "#fde047" });
+          addEl("circle", { cx: 36, cy: 22, r: 2, fill: "#fde047" });
+          addEl("path", { d: "M 26 29 Q 32 34 38 29", fill: "none", stroke: "#fde047", "stroke-width": 2 });
+          addEl("rect", { x: 22, y: 36, width: 20, height: 21, rx: 4, fill: "#991b1b", stroke: "#450a0a", "stroke-width": 2 });
+        } else {
+          addEl("polygon", { points: "16,24 32,5 48,24", fill: "#92400e", stroke: "#292524", "stroke-width": 2.5 });
+          addEl("circle", { cx: 32, cy: 28, r: 12, fill: "#fdba74", stroke: "#292524", "stroke-width": 2 });
+          addEl("circle", { cx: 28, cy: 26, r: 1.8, fill: "#1c1917" });
+          addEl("circle", { cx: 36, cy: 26, r: 1.8, fill: "#1c1917" });
+          addEl("path", { d: "M 18 33 Q 32 54 46 33 Z", fill: "#e7e5e4", stroke: "#292524", "stroke-width": 2 });
+          addEl("rect", { x: 20, y: 44, width: 24, height: 15, rx: 4, fill: "#78350f", stroke: "#292524", "stroke-width": 2 });
+        }
 
-    document.getElementById("newGameBtn").onclick = function() {
-      newGameData();
-      openGameScreen();
-    };
+        spriteEl.appendChild(svg);
+      }
 
-    document.getElementById("continueBtn").onclick = function() {
-      readSave();
-      openGameScreen();
-    };
+      function clonePic(pic) {
+        return {
+          title: pic.title,
+          baseRate: pic.baseRate !== undefined ? pic.baseRate : pic.rate,
+          cost: pic.cost,
+          frameIdx: pic.frameIdx || 0,
+          artIdx: pic.artIdx || 0
+        };
+      }
 
-    document.getElementById("goTheaterBtn").onclick = function() {
-      if (worldIdx + 1 >= WORLD_DATA.length) return;
-      worldIdx = 1;
-      const w = WORLD_DATA[1];
-      money = 1000;
-      gallery = [clonePic(w.starter)];
-      activeShop = w.shop.slice(0, 3);
-      waitingShop = w.shop.slice(3);
-      tickMs = 1000;
-      multLevel = 0;
-      multPrice = w.multStart;
-      tipTotal = 0;
-      tipPrice = w.tipStart;
-      startIncomeLoop();
-      writeSave();
-      renderGame();
-    };
+      function getBurglarIntervalSec() {
+        return BURGLAR_INTERVALS_SEC[Math.min(burglarTimeLevel, BURGLAR_INTERVALS_SEC.length - 1)];
+      }
 
-    document.getElementById("togglePauseBtn").onclick = function() {
-      pauseOpen = !pauseOpen;
-      renderGame();
-    };
+      function getBurglarStealFraction() {
+        return BURGLAR_STEAL_FRACTIONS[Math.min(burglarStealLevel, BURGLAR_STEAL_FRACTIONS.length - 1)];
+      }
 
-    document.getElementById("pauseStopBtn").onclick = function() {
-      mode = "paused";
-      startIncomeLoop();
-      writeSave();
-      renderGame();
-    };
+      function getSpeedUpgradeCost() {
+        const w = WORLD_DATA[worldIdx];
+        if (tickMs > 500) return w.halfCost;
+        if (tickMs > 250) return w.quarterCost;
+        return null;
+      }
 
-    document.getElementById("afkEarnBtn").onclick = function() {
-      mode = "afk";
-      startIncomeLoop();
-      writeSave();
-      renderGame();
-    };
+      function formatDuration(totalSec) {
+        const safe = Math.max(0, Math.floor(totalSec));
+        const mins = Math.floor(safe / 60);
+        const secs = safe % 60;
+        return mins + "m " + String(secs).padStart(2, "0") + "s";
+      }
 
-    document.getElementById("playOnBtn").onclick = function() {
-      mode = "playing";
-      pauseOpen = false;
-      startIncomeLoop();
-      writeSave();
-      renderGame();
-    };
+      function moveBurglarRandomly() {
+        const zone = document.getElementById("burglarZone");
+        const btn = document.getElementById("catchBurglarBtn");
+        if (!zone || !btn || !burglarActive) return;
 
-    document.getElementById("speedHalfBtn").onclick = function() {
-      const w = WORLD_DATA[worldIdx];
-      if (tickMs > 500 && money >= w.halfCost) {
-        money -= w.halfCost;
-        tickMs = 500;
+        const zoneRect = zone.getBoundingClientRect();
+        const btnWidth = btn.offsetWidth || 110;
+        const btnHeight = btn.offsetHeight || 74;
+        const padX = Math.min(35, zoneRect.width * 0.1) + btnWidth * 0.5;
+        const padY = 10 + btnHeight * 0.5;
+
+        const minX = padX;
+        const maxX = Math.max(minX + 10, zoneRect.width - padX);
+        const minY = padY;
+        const maxY = Math.max(minY + 10, zoneRect.height - padY);
+
+        const nextX = minX + Math.random() * (maxX - minX);
+        const nextY = minY + Math.random() * (maxY - minY);
+
+        btn.style.left = nextX + "px";
+        btn.style.top = nextY + "px";
+      }
+
+      function loadWorld(idx) {
+        worldIdx = idx;
+        const w = WORLD_DATA[worldIdx];
+        money = w.startMoney;
+        gallery = [clonePic(w.starter)];
+        activeShop = w.shop.slice(0, 3).map(clonePic);
+        waitingShop = w.shop.slice(3).map(clonePic);
+        tickMs = 1000;
+        multLevel = 0;
+        multPrice = w.multStart;
+        tipTotal = 0;
+        tipPrice = w.tipStart;
+        burglarTimeLevel = 0;
+        burglarTimePrice = w.burglarTimeCost;
+        burglarStealLevel = 0;
+        burglarStealPrice = w.burglarStealCost;
+        burglarSecondsLeft = getBurglarIntervalSec();
+        burglarActive = false;
+        burglarClicksLeft = 0;
+        burglarEscapeLeft = 0;
+        burglarStatusMsg = "";
+        mode = "playing";
+        pauseOpen = false;
+      }
+
+      function isMilestoneDone(id) {
+        const multNow = 1 + multLevel * 0.2;
+        if (id === "five_pics") return gallery.length >= 5;
+        if (id === "ten_pics") return gallery.length >= 10;
+        if (id === "twenty_pics") return gallery.length >= 20;
+        if (id === "fast_tick") return tickMs <= 250;
+        if (id === "first_tip") return tipTotal > 0;
+        if (id === "big_mult") return multNow >= 2.0;
+        if (id === "ruby_frame") return gallery.some(function (item) { return item.frameIdx >= 4; });
+        if (id === "theater_world") return worldIdx >= 1;
+        if (id === "aquarium_world") return worldIdx >= 2;
+        if (id === "heaven_world") return worldIdx >= 3;
+        if (id === "mines_world") return worldIdx >= 4;
+        return false;
+      }
+
+      function renderMilestones() {
+        const msContainer = document.getElementById("milestoneList");
+        const headingEl = document.getElementById("milestoneHeading");
+        if (!msContainer || !headingEl) return;
+
+        let unlockedCount = 0;
+        msContainer.textContent = "";
+
+        for (let i = 0; i < MILESTONE_DEFS.length; i++) {
+          const def = MILESTONE_DEFS[i];
+          const done = isMilestoneDone(def.id) || unlockedMilestones.indexOf(def.id) !== -1;
+          if (done && unlockedMilestones.indexOf(def.id) === -1) {
+            unlockedMilestones.push(def.id);
+          }
+          if (done) unlockedCount += 1;
+
+          const chip = document.createElement("span");
+          chip.className = "milestone-chip" + (done ? " unlocked" : "");
+          chip.textContent = done ? "[DONE] " + def.label : def.label;
+          msContainer.appendChild(chip);
+        }
+
+        headingEl.textContent = "Milestones (" + unlockedCount + "/" + MILESTONE_DEFS.length + ")";
+      }
+
+      function calcIncome() {
+        let total = 0;
+        for (let i = 0; i < gallery.length; i++) {
+          const frame = FRAMES[gallery[i].frameIdx] || FRAMES[0];
+          total += gallery[i].baseRate * frame.mult;
+        }
+        return Math.round(total * (1 + multLevel * 0.2) + tipTotal);
+      }
+
+      function calcFrameCost(item) {
+        const f = FRAMES[item.frameIdx];
+        if (!f || f.factor === null) return null;
+        return Math.round(item.baseRate * f.mult * f.factor);
+      }
+
+      function makeFancyFrame(artIdx, frameColor) {
+        const art = ART_STYLES[artIdx % ART_STYLES.length];
+        const wrap = document.createElement("div");
+        wrap.className = "fancy-frame-box";
+
+        const svgNS = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(svgNS, "svg");
+        svg.setAttribute("viewBox", "0 0 160 120");
+        svg.setAttribute("class", "fancy-frame-svg");
+
+        const outerPath = document.createElementNS(svgNS, "path");
+        outerPath.setAttribute(
+          "d",
+          "M 18 14 Q 36 4 54 14 Q 80 3 106 14 Q 124 4 142 14 Q 154 34 144 60 Q 154 86 142 106 Q 124 116 106 106 Q 80 117 54 106 Q 36 116 18 106 Q 6 86 16 60 Q 6 34 18 14 Z"
+        );
+        outerPath.setAttribute("fill", frameColor);
+        outerPath.setAttribute("stroke", "#111827");
+        outerPath.setAttribute("stroke-width", "2.5");
+        svg.appendChild(outerPath);
+
+        const scribble = document.createElementNS(svgNS, "path");
+        scribble.setAttribute(
+          "d",
+          "M 24 18 C 30 8, 38 24, 44 14 C 50 6, 58 24, 66 14 C 74 6, 82 24, 90 14 C 98 6, 106 24, 114 14 C 122 6, 130 22, 138 18 C 146 26, 132 34, 142 44 C 150 54, 132 60, 142 70 C 150 80, 132 88, 138 100 C 130 108, 120 96, 112 104 C 102 112, 92 96, 82 104 C 72 112, 62 96, 52 104 C 42 112, 32 96, 22 100 C 14 90, 28 82, 18 72 C 10 62, 28 54, 18 44 C 10 34, 20 24, 24 18 Z"
+        );
+        scribble.setAttribute("fill", "none");
+        scribble.setAttribute("stroke", "#111827");
+        scribble.setAttribute("stroke-width", "1.4");
+        svg.appendChild(scribble);
+
+        wrap.appendChild(svg);
+
+        const inner = document.createElement("div");
+        inner.className = "fancy-frame-inner";
+        inner.style.background = art.bg;
+        inner.textContent = art.icon;
+        wrap.appendChild(inner);
+
+        return wrap;
+      }
+
+      function buyAtIndex(idx) {
+        const pic = activeShop[idx];
+        if (!pic || money < pic.cost) return;
+        money -= pic.cost;
+        gallery.push({
+          title: pic.title,
+          baseRate: pic.baseRate,
+          cost: pic.cost,
+          frameIdx: 0,
+          artIdx: pic.artIdx
+        });
+        activeShop.splice(idx, 1);
+        if (waitingShop.length > 0) activeShop.push(waitingShop.shift());
+        playTone(659.25, 0.12, "triangle");
+        renderGame();
+      }
+
+      function updateStatsOnly() {
+        if (!gameStarted) return;
+        const timeMaxed = burglarTimeLevel >= BURGLAR_INTERVALS_SEC.length - 1;
+        const stealMaxed = burglarStealLevel >= BURGLAR_STEAL_FRACTIONS.length - 1;
+        const speedCost = getSpeedUpgradeCost();
+        document.getElementById("moneyValue").textContent = money;
+        document.getElementById("incomeValue").textContent = calcIncome();
+        document.getElementById("topMultValue").textContent = (1 + multLevel * 0.2).toFixed(1) + "x";
+        document.getElementById("burglarTimerText").textContent = burglarActive
+          ? "NOW (" + burglarEscapeLeft + "s left)"
+          : formatDuration(burglarSecondsLeft);
+        document.getElementById("speedUpgradeBtn").disabled = speedCost === null || money < speedCost;
+        document.getElementById("multUpgradeBtn").disabled = money < multPrice;
+        document.getElementById("tipUpgradeBtn").disabled = money < tipPrice;
+        document.getElementById("burglarTimeBtn").disabled = timeMaxed || money < burglarTimePrice;
+        document.getElementById("burglarStealBtn").disabled = stealMaxed || money < burglarStealPrice;
+
+        document.querySelectorAll("#shopList button").forEach(function (btn) {
+          btn.disabled = money < Number(btn.dataset.cost);
+        });
+        document.querySelectorAll("#galleryList button[data-cost]").forEach(function (btn) {
+          btn.disabled = money < Number(btn.dataset.cost);
+        });
+      }
+
+      function triggerBurglarSteal() {
+        const w = WORLD_DATA[worldIdx];
+        const frac = getBurglarStealFraction();
+        const stolen = Math.floor(money * frac);
+        money = Math.max(0, money - stolen);
+        burglarActive = false;
+        burglarClicksLeft = 0;
+        burglarEscapeLeft = 0;
+        burglarSecondsLeft = getBurglarIntervalSec();
+        burglarStatusMsg = w.burglarName + " escaped and stole " + stolen + " " + w.currency + "!";
+        playTone(220, 0.25, "sawtooth");
+        renderGame();
+      }
+
+      function startIncomeLoop() {
+        if (loopId) { clearInterval(loopId); loopId = null; }
+        if (burglarLoopId) { clearInterval(burglarLoopId); burglarLoopId = null; }
+        if (burglarMoveId) { clearInterval(burglarMoveId); burglarMoveId = null; }
+        if (!gameStarted || mode === "paused") return;
+
+        loopId = setInterval(function () {
+          money += calcIncome();
+          updateStatsOnly();
+        }, tickMs);
+
+        burglarMoveId = setInterval(function () {
+          if (burglarActive) {
+            moveBurglarRandomly();
+          }
+        }, 550);
+
+        burglarLoopId = setInterval(function () {
+          if (burglarActive) {
+            burglarEscapeLeft -= 1;
+            if (burglarEscapeLeft <= 0) {
+              triggerBurglarSteal();
+            } else {
+              if (burglarEscapeLeft <= 3) {
+                playClassicAlarm();
+              }
+              renderGame();
+            }
+          } else {
+            burglarSecondsLeft -= 1;
+            if (burglarSecondsLeft <= 0) {
+              burglarActive = true;
+              burglarClicksLeft = BURGLAR_CLICKS_NEEDED;
+              burglarEscapeLeft = BURGLAR_ESCAPE_SEC;
+              playTone(330, 0.2, "square");
+              renderGame();
+              moveBurglarRandomly();
+            } else {
+              updateStatsOnly();
+            }
+          }
+        }, 1000);
+      }
+
+      function renderGame() {
+        document.getElementById("titleScreen").classList.toggle("hidden", gameStarted);
+        document.getElementById("mainGame").classList.toggle("hidden", !gameStarted);
+        if (!gameStarted) return;
+
+        const w = WORLD_DATA[worldIdx];
+        const nextW = WORLD_DATA[worldIdx + 1];
+        const curr = w.currency;
+        const burglarName = w.burglarName;
+        const stealFrac = getBurglarStealFraction();
+        const stealLabel = stealFrac === 0.5 ? "1/2" : (stealFrac === 0.375 ? "3/8" : "1/4");
+
+        const modeClassMap = {
+          theater: "theater-mode",
+          aquarium: "aquarium-mode",
+          heaven: "heaven-mode",
+          mines: "mines-mode"
+        };
+        document.body.className = modeClassMap[w.id] || "";
+        document.getElementById("gameTopTitle").textContent = w.topTitle;
+        document.getElementById("worldName").textContent = w.name;
+        document.getElementById("moneyName").textContent = curr;
+        document.getElementById("incomeName").textContent = curr;
+        document.getElementById("burglarStatName").textContent = burglarName;
+        document.getElementById("shopHeading").textContent = w.shopTitle;
+        document.getElementById("tipGain").textContent = w.tipStep;
+        document.getElementById("tipNow").textContent = tipTotal;
+        document.getElementById("topMultValue").textContent = (1 + multLevel * 0.2).toFixed(1) + "x";
+        document.getElementById("soundToggleBtn").textContent = soundOn ? "Sound: ON" : "Sound: OFF";
+
+        document.querySelectorAll(".currWord").forEach(function (el) { el.textContent = curr; });
+        document.getElementById("moneyValue").textContent = money;
+        document.getElementById("incomeValue").textContent = calcIncome();
+        document.getElementById("tickSpeed").textContent = (tickMs / 1000).toFixed(2).replace(/\.?0+$/, "");
+        document.getElementById("burglarTimerText").textContent = burglarActive
+          ? "NOW (" + burglarEscapeLeft + "s left)"
+          : formatDuration(burglarSecondsLeft);
+
+        renderMilestones();
+
+        const burglarAlertEl = document.getElementById("burglarAlert");
+        if (burglarActive) {
+          burglarAlertEl.classList.remove("hidden");
+          renderBurglarCharacter(w);
+          document.getElementById("burglarAlertTitle").textContent = burglarName + " is running around!";
+          document.getElementById("burglarAlertText").textContent =
+            "Click " + burglarName + " " + burglarClicksLeft + " more time" + (burglarClicksLeft === 1 ? "" : "s") +
+            " in " + burglarEscapeLeft + "s before they steal " + stealLabel + " of your " + curr + "!";
+          document.getElementById("burglarLabel").textContent =
+            burglarName + " (" + burglarClicksLeft + " left)";
+        } else {
+          burglarAlertEl.classList.add("hidden");
+        }
+
+        document.getElementById("burglarStatusNote").textContent = burglarStatusMsg
+          ? burglarStatusMsg + " | Every " + (getBurglarIntervalSec() / 60) + "m | Steal: " + stealLabel
+          : "Burglar: " + burglarName + " | Every " + (getBurglarIntervalSec() / 60) + "m | Steal: " + stealLabel;
+
+        const portalEl = document.getElementById("worldPortal");
+        if (gallery.length >= 20 && nextW) {
+          portalEl.classList.remove("hidden");
+          document.getElementById("portalText").textContent =
+            "You have all 20 pictures in this world! Your balance will reset to " +
+            nextW.startMoney + " " + nextW.currency + " in " + nextW.name + ".";
+          document.getElementById("nextWorldBtn").textContent = "Move to " + nextW.name;
+        } else {
+          portalEl.classList.add("hidden");
+        }
+
+        const modeEl = document.getElementById("modeText");
+        const noteEl = document.getElementById("pauseNote");
+        if (mode === "paused") {
+          modeEl.textContent = "Paused";
+          noteEl.textContent = "Game is paused. Money is stopped.";
+        } else if (mode === "afk") {
+          modeEl.textContent = "AFK";
+          noteEl.textContent = "AFK is on. You are away and still earning money.";
+        } else {
+          modeEl.textContent = "Playing";
+          noteEl.textContent = "Menu is open. Pick Full Pause or AFK to change mode:";
+        }
+
+        document.getElementById("pausePanel").classList.toggle("hidden", !pauseOpen);
+        document.getElementById("multPrice").textContent = multPrice;
+        document.getElementById("tipPrice").textContent = tipPrice;
+
+        const speedBtn = document.getElementById("speedUpgradeBtn");
+        if (tickMs > 500) {
+          speedBtn.disabled = money < w.halfCost;
+          speedBtn.textContent = "Upgrade Speed to 0.5s - " + w.halfCost + " " + curr;
+        } else if (tickMs > 250) {
+          speedBtn.disabled = money < w.quarterCost;
+          speedBtn.textContent = "Upgrade Speed to 0.25s - " + w.quarterCost + " " + curr;
+        } else {
+          speedBtn.disabled = true;
+          speedBtn.textContent = "Speed: 0.25s - Unlocked";
+        }
+
+        document.getElementById("multUpgradeBtn").disabled = money < multPrice;
+        document.getElementById("tipUpgradeBtn").disabled = money < tipPrice;
+
+        const timeBtn = document.getElementById("burglarTimeBtn");
+        const timeMaxed = burglarTimeLevel >= BURGLAR_INTERVALS_SEC.length - 1;
+        const nextIntervalMin = BURGLAR_INTERVALS_SEC[Math.min(burglarTimeLevel + 1, BURGLAR_INTERVALS_SEC.length - 1)] / 60;
+        timeBtn.disabled = timeMaxed || money < burglarTimePrice;
+        timeBtn.textContent = timeMaxed
+          ? burglarName + " Timer: Max (Every 10m)"
+          : burglarName + " Less Often (Every " + nextIntervalMin + "m) - " + burglarTimePrice + " " + curr;
+
+        const stealBtn = document.getElementById("burglarStealBtn");
+        const stealMaxed = burglarStealLevel >= BURGLAR_STEAL_FRACTIONS.length - 1;
+        const nextFrac = BURGLAR_STEAL_FRACTIONS[Math.min(burglarStealLevel + 1, BURGLAR_STEAL_FRACTIONS.length - 1)];
+        const nextStealLabel = nextFrac === 0.375 ? "3/8" : "1/4";
+        stealBtn.disabled = stealMaxed || money < burglarStealPrice;
+        stealBtn.textContent = stealMaxed
+          ? burglarName + " Steal: Min (1/4)"
+          : "Lower " + burglarName + " Steal (to " + nextStealLabel + ") - " + burglarStealPrice + " " + curr;
+
+        const shopDiv = document.getElementById("shopList");
+        shopDiv.innerHTML = "";
+        activeShop.forEach(function (pic, idx) {
+          const box = document.createElement("div");
+          box.className = "card-item";
+
+          const topPart = document.createElement("div");
+          topPart.appendChild(makeFancyFrame(pic.artIdx, FRAMES[0].color));
+
+          const titleEl = document.createElement("div");
+          titleEl.className = "card-meta";
+          const strongTitle = document.createElement("strong");
+          strongTitle.textContent = pic.title;
+          titleEl.appendChild(strongTitle);
+          topPart.appendChild(titleEl);
+
+          const rateEl = document.createElement("div");
+          rateEl.className = "card-meta";
+          rateEl.textContent = "Base: +" + pic.baseRate + " " + curr + "/tick";
+          topPart.appendChild(rateEl);
+
+          const buyBtn = document.createElement("button");
+          buyBtn.textContent = "Buy - " + pic.cost + " " + curr;
+          buyBtn.dataset.cost = String(pic.cost);
+          buyBtn.disabled = money < pic.cost;
+          buyBtn.onclick = function () { buyAtIndex(idx); };
+
+          box.appendChild(topPart);
+          box.appendChild(buyBtn);
+          shopDiv.appendChild(box);
+        });
+
+        const galDiv = document.getElementById("galleryList");
+        galDiv.innerHTML = "";
+        gallery.forEach(function (item, idx) {
+          const frame = FRAMES[item.frameIdx] || FRAMES[0];
+          const nextFrame = FRAMES[item.frameIdx + 1];
+          const rateNow = item.baseRate * frame.mult;
+          const upgCost = calcFrameCost(item);
+
+          const box = document.createElement("div");
+          box.className = "card-item";
+
+          const topPart = document.createElement("div");
+          topPart.appendChild(makeFancyFrame(item.artIdx, frame.color));
+
+          const titleEl = document.createElement("div");
+          titleEl.className = "card-meta";
+          const strongTitle = document.createElement("strong");
+          strongTitle.textContent = item.title;
+          titleEl.appendChild(strongTitle);
+          topPart.appendChild(titleEl);
+
+          const metaEl = document.createElement("div");
+          metaEl.className = "card-meta";
+          metaEl.textContent = "Frame: " + frame.name + " | +" + rateNow + " " + curr + "/tick";
+          topPart.appendChild(metaEl);
+          box.appendChild(topPart);
+
+          if (nextFrame && upgCost !== null) {
+            const nextRate = item.baseRate * nextFrame.mult;
+            const upgBtn = document.createElement("button");
+            upgBtn.textContent = "Upgrade to " + nextFrame.name + " (+" + nextRate + "/tick) - " + upgCost + " " + curr;
+            upgBtn.dataset.cost = String(upgCost);
+            upgBtn.disabled = money < upgCost;
+            upgBtn.onclick = function () {
+              const target = gallery[idx];
+              if (!target || money < upgCost) return;
+              money -= upgCost;
+              target.frameIdx += 1;
+              playTone(880, 0.15, "sine");
+              renderGame();
+            };
+            box.appendChild(upgBtn);
+          } else {
+            const doneLabel = document.createElement("div");
+            doneLabel.className = "card-meta";
+            doneLabel.textContent = "Max Frame: Ruby";
+            box.appendChild(doneLabel);
+          }
+
+          galDiv.appendChild(box);
+        });
+      }
+
+      document.getElementById("startGameBtn").onclick = function () {
+        gameStarted = true;
+        unlockedMilestones = [];
+        loadWorld(0);
+        playTone(784, 0.14, "triangle");
         startIncomeLoop();
-        writeSave();
         renderGame();
-      }
-    };
+      };
 
-    document.getElementById("speedQuarterBtn").onclick = function() {
-      const w = WORLD_DATA[worldIdx];
-      if (tickMs === 500 && money >= w.quarterCost) {
-        money -= w.quarterCost;
-        tickMs = 250;
+      document.getElementById("catchBurglarBtn").onclick = function () {
+        if (!burglarActive) return;
+        const w = WORLD_DATA[worldIdx];
+        burglarClicksLeft -= 1;
+        if (burglarClicksLeft <= 0) {
+          burglarActive = false;
+          burglarClicksLeft = 0;
+          burglarEscapeLeft = 0;
+          burglarSecondsLeft = getBurglarIntervalSec();
+          burglarStatusMsg = w.burglarName + " disappeared!";
+          playTone(1046.5, 0.15, "sine");
+        } else {
+          playTone(660, 0.08, "triangle");
+          moveBurglarRandomly();
+        }
+        renderGame();
+      };
+
+      document.getElementById("burglarTimeBtn").onclick = function () {
+        if (burglarTimeLevel >= BURGLAR_INTERVALS_SEC.length - 1 || money < burglarTimePrice) return;
+        money -= burglarTimePrice;
+        burglarTimeLevel += 1;
+        burglarTimePrice = Math.max(1, Math.round(burglarTimePrice * 4));
+        if (!burglarActive) {
+          burglarSecondsLeft = Math.min(burglarSecondsLeft, getBurglarIntervalSec());
+        }
+        playTone(784, 0.14, "triangle");
+        renderGame();
+      };
+
+      document.getElementById("burglarStealBtn").onclick = function () {
+        if (burglarStealLevel >= BURGLAR_STEAL_FRACTIONS.length - 1 || money < burglarStealPrice) return;
+        money -= burglarStealPrice;
+        burglarStealLevel += 1;
+        burglarStealPrice = Math.max(1, Math.round(burglarStealPrice * 4.5));
+        playTone(880, 0.14, "triangle");
+        renderGame();
+      };
+
+      document.getElementById("newGameBtn").onclick = function () {
+        unlockedMilestones = [];
+        loadWorld(0);
         startIncomeLoop();
-        writeSave();
         renderGame();
-      }
-    };
+      };
 
-    document.getElementById("multUpgradeBtn").onclick = function() {
-      if (money >= multPrice) {
-        money -= multPrice;
-        multLevel += 1;
-        multPrice = Math.round(multPrice * 2.4);
-        writeSave();
+      document.getElementById("soundToggleBtn").onclick = function () {
+        soundOn = !soundOn;
+        if (soundOn) playTone(587.33, 0.1, "sine");
         renderGame();
-      }
-    };
+      };
 
-    document.getElementById("tipUpgradeBtn").onclick = function() {
-      const w = WORLD_DATA[worldIdx];
-      if (money >= tipPrice) {
-        money -= tipPrice;
-        tipTotal += w.tipStep;
-        tipPrice = Math.round(tipPrice * 2.2);
-        writeSave();
+      document.getElementById("nextWorldBtn").onclick = function () {
+        if (worldIdx + 1 >= WORLD_DATA.length) return;
+        loadWorld(worldIdx + 1);
+        playTone(1046.5, 0.22, "triangle");
+        startIncomeLoop();
         renderGame();
-      }
-    };
+      };
 
-    renderStartScreen();
+      document.getElementById("togglePauseBtn").onclick = function () { pauseOpen = !pauseOpen; renderGame(); };
+      document.getElementById("pauseStopBtn").onclick = function () { mode = "paused"; startIncomeLoop(); renderGame(); };
+      document.getElementById("afkEarnBtn").onclick = function () { mode = "afk"; startIncomeLoop(); renderGame(); };
+      document.getElementById("playOnBtn").onclick = function () { mode = "playing"; pauseOpen = false; startIncomeLoop(); renderGame(); };
+
+      document.getElementById("speedUpgradeBtn").onclick = function () {
+        const w = WORLD_DATA[worldIdx];
+        if (tickMs > 500 && money >= w.halfCost) {
+          money -= w.halfCost;
+          tickMs = 500;
+          playTone(740, 0.14, "triangle");
+          startIncomeLoop();
+          renderGame();
+        } else if (tickMs > 250 && money >= w.quarterCost) {
+          money -= w.quarterCost;
+          tickMs = 250;
+          playTone(987.77, 0.16, "triangle");
+          startIncomeLoop();
+          renderGame();
+        }
+      };
+
+      document.getElementById("multUpgradeBtn").onclick = function () {
+        if (money >= multPrice) {
+          money -= multPrice; multLevel += 1; multPrice = Math.max(1, Math.round(multPrice * 2.4));
+          playTone(698.46, 0.12, "sine"); renderGame();
+        }
+      };
+
+      document.getElementById("tipUpgradeBtn").onclick = function () {
+        const w = WORLD_DATA[worldIdx];
+        if (money >= tipPrice) {
+          money -= tipPrice; tipTotal += w.tipStep; tipPrice = Math.max(1, Math.round(tipPrice * 2.2));
+          playTone(622.25, 0.12, "sine"); renderGame();
+        }
+      };
+
+      loadWorld(0);
+      renderGame();
+    })();
   </script>
 </body>
 </html>

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Royal Castle Game</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #ffeaf4; margin: 10px; color: #3b0d2c; }
+    h1 { color: #d61f69; margin: 0 0 8px; }
+    button { padding: 5px 9px; margin: 2px; cursor: pointer; border-radius: 7px; border: 2px solid #ff69b4; background: #fff; font-weight: bold; }
+    button:hover { background: #ffd6e7; }
+    .box { background: #fff; border: 2px solid #ff85c0; border-radius: 10px; padding: 10px; margin-top: 8px; }
+    .item { display: inline-block; border: 2px dashed #ff69b4; border-radius: 8px; padding: 4px 7px; margin: 3px; cursor: grab; background: #fff7fb; transition: transform 0.2s; }
+    .zone { border: 2px dashed #d61f69; border-radius: 10px; padding: 8px; margin-top: 6px; background: #fff7fb; }
+    .tree { font-size: 24px; line-height: 1.5; padding: 14px; min-height: 110px; background: #f2fff5; border: 3px solid #2e8b57; border-radius: 12px; }
+    .bed-p { display: inline-block; border: 2px solid #ff69b4; border-radius: 10px; padding: 6px 8px; margin: 3px; cursor: pointer; background: #fff7fb; }
+    #mathBox, #clothesPop { display: none; background: #fff0f7; border: 3px solid #d61f69; border-radius: 10px; padding: 10px; margin-top: 8px; }
+    @keyframes dance { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+    .dancing { animation: dance 0.5s infinite; }
+  </style>
+</head>
+<body>
+  <h1>🌈💖 Royal Castle Game 💖🌈</h1>
+
+  <div>
+    <button onclick="askRoom('Kitchen')">🍳 Kitchen</button>
+    <button onclick="askRoom('Bathroom')">🚽 Bathroom</button>
+    <button onclick="askRoom('Pool')">🏊 Pool</button>
+    <button onclick="askRoom('Bedrooms')">🛏️ Bedrooms</button>
+    <button onclick="askRoom('Ballroom')">💃 Ballroom</button>
+    <button onclick="askRoom('Family Room')">🎄 Family Room</button>
+  </div>
+
+  <div>
+    <button onclick="toggleDance()">💃 Dance Dance Dance</button>
+    <button onclick="turnAll()">🔄 Turn</button>
+    <button onclick="startMusic()">🎶 Start Music</button>
+    <button onclick="stopMusic()">🔇 Turn Off Music</button>
+  </div>
+
+  <div id="mathBox">
+    <strong id="mathQ"></strong>
+    <div id="mathBtns"></div>
+    <div id="mathMsg"></div>
+    <button onclick="hideMath()">Cancel</button>
+  </div>
+
+  <div id="clothesPop">
+    <strong id="clothesTitle"></strong>
+    <div>
+      <button onclick="setOut('👕 Normal')">👕 Normal</button>
+      <button onclick="tryDress()">👗 Ballroom Dress (Math)</button>
+      <button onclick="setOut('🌙 PJs')">🌙 PJs</button>
+      <button onclick="setOut('👙 Swimsuit')">👙 Swimsuit</button>
+      <button onclick="closeClothes()">Close</button>
+    </div>
+  </div>
+
+  <div id="people" class="box" ondragover="allow(event)" ondrop="moveP(event,'Waiting')"></div>
+  <div id="room" class="box" ondragover="allow(event)" ondrop="moveP(event,curRoom)"></div>
+
+  <script>
+    const PEOPLE = [
+      "👑👸 Queen Ivy", "👑👧 Princess Lily", "👑🤴 King Milo", "👑👦 Prince Nolan",
+      "👩 Mom", "👨 Dad", "👧🏻💇‍♀️ Ali", "🧑 Evan",
+      "🧚 Fairy 1", "✨ Fairy 2", "🌸 Fairy 3", "🦋 Fairy 4", "🍄 Fairy 5", "🌟 Fairy 6", "🌈 Fairy 7"
+    ];
+    const FOODS = ["🍕 Pizza", "🍰 Cake", "🍓 Berry", "🍪 Cookie", "🍎 Apple"];
+    const ORNS = ["🔴", "🔵", "🟡", "🟢", "🟣", "⭐", "💖", "🎀", "❄️", "🔔", "🍭", "🍬"];
+
+    const outfits = {}, locs = {};
+    PEOPLE.forEach(p => { outfits[p] = "👕 Normal"; locs[p] = "Waiting"; });
+
+    let curRoom = "Kitchen", tree = [], ans = 1, onWinFn = null;
+    let dancing = false, angle = 0, timer = null, picked = null;
+
+    const chip = p => `<span class="item${dancing ? " dancing" : ""}" style="transform:rotate(${angle}deg)" draggable="true" ondragstart="drag(event,'P:${p}')">${p} (${outfits[p]})</span>`;
+
+    function drawPeople() {
+      const w = PEOPLE.filter(p => locs[p] === "Waiting");
+      document.getElementById("people").innerHTML = "<strong>Everyone:</strong><br>" +
+        (w.length ? w.map(chip).join("") : "<em>Everyone is inside a room!</em>");
+    }
+
+    function drawRoomP() {
+      const el = document.getElementById("roomPeople");
+      if (!el) return;
+      const h = PEOPLE.filter(p => locs[p] === curRoom);
+      el.innerHTML = `<strong>In ${curRoom}:</strong><br>` +
+        (h.length ? h.map(chip).join("") : "<em>Drag someone here to stay!</em>");
+    }
+
+    function turnAll() { angle = (angle + 90) % 360; drawPeople(); drawRoomP(); }
+    function toggleDance() { dancing = !dancing; drawPeople(); drawRoomP(); }
+
+    function openClothes(p) {
+      picked = p;
+      document.getElementById("clothesTitle").textContent = `👗 ${p} (${outfits[p]}):`;
+      document.getElementById("clothesPop").style.display = "block";
+    }
+    function closeClothes() { picked = null; document.getElementById("clothesPop").style.display = "none"; }
+
+    function setOut(o) {
+      if (!picked) return;
+      outfits[picked] = o;
+      drawPeople(); openRoom("Bedrooms"); openClothes(picked);
+    }
+
+    function tryDress() {
+      if (!picked) return;
+      const p = picked;
+      runMath(`unlock 👗 Ballroom dress for ${p}`, () => {
+        outfits[p] = "👗 Ballroom";
+        drawPeople(); openRoom("Bedrooms"); openClothes(p);
+      });
+    }
+
+    function askRoom(r) { runMath(`enter ${r}`, () => openRoom(r)); }
+
+    function runMath(label, win) {
+      onWinFn = win;
+      const a = Math.floor(Math.random() * 5) + 1, b = Math.floor(Math.random() * 5) + 1;
+      ans = a + b;
+      document.getElementById("mathQ").textContent = `🔒 ${label}: ${a} + ${b} = ?`;
+      document.getElementById("mathMsg").textContent = "";
+      const box = document.getElementById("mathBtns");
+      box.innerHTML = "";
+      for (let n = 1; n <= 10; n++) {
+        const btn = document.createElement("button");
+        btn.textContent = n;
+        btn.onclick = () => {
+          if (n === ans) { const fn = onWinFn; hideMath(); if (fn) fn(); }
+          else document.getElementById("mathMsg").textContent = "Try again!";
+        };
+        box.appendChild(btn);
+      }
+      document.getElementById("mathBox").style.display = "block";
+    }
+
+    function hideMath() { onWinFn = null; document.getElementById("mathBox").style.display = "none"; }
+
+    function startMusic() {
+      stopMusic();
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx(), notes = [261.63, 329.63, 392.00, 523.25];
+      let i = 0;
+      timer = setInterval(() => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "triangle"; o.frequency.value = notes[i++ % 4];
+        g.gain.setValueAtTime(0.08, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(); o.stop(ctx.currentTime + 0.24);
+      }, 260);
+    }
+
+    function stopMusic() { if (timer) { clearInterval(timer); timer = null; } }
+
+    function drag(e, v) { e.dataTransfer.setData("text", v); }
+    function allow(e) { e.preventDefault(); }
+
+    function moveP(e, dest) {
+      e.preventDefault();
+      const v = e.dataTransfer.getData("text");
+      if (v.startsWith("P:")) { locs[v.slice(2)] = dest; drawPeople(); drawRoomP(); }
+      return v;
+    }
+
+    function renderFood() {
+      const el = document.getElementById("foodList");
+      if (!el) return;
+      el.innerHTML = FOODS.map(f =>
+        `<span class="item" style="transform:rotate(${angle}deg)" draggable="true" ondragstart="drag(event,'F:${f}'); setTimeout(renderFood, 10);">${f}</span>`
+      ).join("");
+    }
+
+    function clearTree() {
+      tree = [];
+      const el = document.getElementById("tlist");
+      if (el) el.textContent = "";
+    }
+
+    function openRoom(name) {
+      curRoom = name;
+      let html = "";
+      if (name === "Kitchen") {
+        html = `<p>🖼️ Family Picture: 👨‍👩‍👧‍👦💖</p><div id="foodList"></div>
+          <div class="zone" ondragover="allow(event)" ondrop="dropTrash(event)">🗑️ Garbage Can</div><p id="msg"></p>`;
+      } else if (name === "Bathroom") {
+        html = `<div class="zone" ondragover="allow(event)" ondrop="dropToilet(event)">🚽 Toilet</div>
+          <button onclick="document.getElementById('tmsg').textContent='WHOOSH! 💦'">🚿 Flush</button><p id="tmsg"></p>`;
+      } else if (name === "Bedrooms") {
+        html = PEOPLE.map(p => `<div class="bed-p" onclick="openClothes('${p}')">🛏️ ${p} — <strong>${outfits[p]}</strong></div>`).join("");
+      } else if (name === "Ballroom") {
+        html = `<p>🎶 Fancy music! Dancing time! 💖</p>`;
+      } else if (name === "Family Room") {
+        html = `<div>${ORNS.map(o => `<span class="item" draggable="true" ondragstart="drag(event,'O:${o}')">${o}</span>`).join("")}</div>
+          <button onclick="clearTree()">🧹 Clear Tree</button>
+          <div class="tree" ondragover="allow(event)" ondrop="dropTree(event)">🎄🎄🎄 HUGE TREE 🎄🎄🎄<br><span id="tlist">${tree.join(" ")}</span></div>`;
+      } else {
+        html = `<p>🌈🌊💖 Swim time!</p>`;
+      }
+      document.getElementById("room").innerHTML = `<h2>${name}</h2>${html}<div id="roomPeople" class="zone"></div>`;
+      if (name === "Kitchen") renderFood();
+      drawRoomP();
+    }
+
+    function dropTrash(e) { e.preventDefault(); const v = e.dataTransfer.getData("text"); if (v.startsWith("F:")) document.getElementById("msg").textContent = "Tossed " + v.slice(2); }
+    function dropToilet(e) { const v = moveP(e, "Bathroom"); if (v.startsWith("P:")) document.getElementById("tmsg").textContent = v.slice(2) + " is on the toilet!"; }
+    function dropTree(e) { e.preventDefault(); const v = e.dataTransfer.getData("text"); if (v.startsWith("O:")) { tree.push(v.slice(2)); document.getElementById("tlist").textContent = tree.join(" "); } }
+
+    drawPeople();
+    openRoom("Kitchen");
+  </script>
+</body>
+</html>
