@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Royal ❤️🌈⭐</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #ffb3d9;
+      color: #2b193d;
+      padding: 20px;
+    }
+    .board {
+      display: grid;
+      grid-template-rows: repeat(8, 48px);
+      gap: 7px;
+      justify-content: center;
+      margin: 14px auto;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: repeat(5, 48px);
+      gap: 7px;
+    }
+    .tile {
+      border: 2px solid #9d4edd;
+      border-radius: 10px;
+      font-size: 24px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff5fa;
+    }
+    .correct { background: #ff4da6; border-color: #c9186a; color: white; }
+    .present { background: #b565ff; border-color: #7209b7; color: white; }
+    .absent { background: #72efdd; border-color: #2ec4b6; color: #1d3557; }
+    .controls {
+      margin: 10px auto;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .action-btn {
+      font-size: 15px;
+      font-weight: bold;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 2px solid #9d4edd;
+      background: #fff5fa;
+      color: #2b193d;
+      cursor: pointer;
+    }
+    .keyboard {
+      max-width: 560px;
+      margin: 14px auto 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+    }
+    .key-row {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+    }
+    .key {
+      min-width: 38px;
+      height: 44px;
+      padding: 0 8px;
+      font-size: 16px;
+      font-weight: bold;
+      border-radius: 8px;
+      border: 2px solid #9d4edd;
+      background: #ffe6f2;
+      color: #2b193d;
+      cursor: pointer;
+    }
+    .key.wide {
+      min-width: 64px;
+      font-size: 13px;
+      background: #ff4da6;
+      color: white;
+    }
+    #currentGuess {
+      font-size: 20px;
+      font-weight: bold;
+      letter-spacing: 4px;
+      min-height: 28px;
+      margin: 6px 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>❤️🌈⭐ ROYAL ⭐🌈❤️</h1>
+  <p>💖 Pink = right spot &nbsp;|&nbsp; 💜 Purple = wrong spot &nbsp;|&nbsp; 💙 Blue = not in word ⭐</p>
+
+  <div class="controls">
+    <button class="action-btn" onclick="showHint()">🌟 Royal Hint</button>
+    <button class="action-btn" onclick="resetGame()">🌈 Play Again</button>
+  </div>
+
+  <div class="board" id="board"></div>
+  <div id="currentGuess"></div>
+  <p id="message">💖 You have 8 tries! Click keys or type on your keyboard.</p>
+  <div class="keyboard" id="keyboard"></div>
+
+  <script>
+    const words = [
+      {
+        word: "CROWN",
+        hints: [
+          "Worn on a king or queen's head 👑",
+          "Often shiny with jewels or gold ⭐",
+          "Starts with the letter C 💖",
+          "Ends with the letter N 🌈",
+          "Has the letter O in it ❤️"
+        ]
+      },
+      {
+        word: "ROYAL",
+        hints: [
+          "Belonging to a king or queen 💖",
+          "Fits right into the name of this game ⭐",
+          "Starts with the letter R 🌈",
+          "Ends with the letter L ❤️",
+          "Has the letter A inside 💖"
+        ]
+      },
+      {
+        word: "NOBLE",
+        hints: [
+          "Someone of high rank in a kingdom ⭐",
+          "Can also mean kind and brave ❤️",
+          "Starts with the letter N 🌈",
+          "Ends with the letter E 💖",
+          "Has the letter B in it ⭐"
+        ]
+      },
+      {
+        word: "TORCH",
+        hints: [
+          "A bright light carried in a castle 🌈",
+          "Has a glowing flame at the top ⭐",
+          "Starts with the letter T 💖",
+          "Ends with the letter H ❤️",
+          "Has the letter R in it 🌈"
+        ]
+      }
+    ];
+    const maxTries = 8;
+    let currentGame = words[0];
+    let secretWord = currentGame.word;
+    let remainingHints = [];
+    let currentRow = 0;
+    let currentGuess = "";
+    let gameOver = false;
+
+    const rows = [
+      "QWERTYUIOP".split(""),
+      "ASDFGHJKL".split(""),
+      ["ENTER", ..."ZXCVBNM".split(""), "BACK"]
+    ];
+
+    function refillHints() {
+      remainingHints = [...currentGame.hints];
+      for (let i = remainingHints.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [remainingHints[i], remainingHints[j]] = [remainingHints[j], remainingHints[i]];
+      }
+    }
+
+    refillHints();
+
+    const board = document.getElementById("board");
+    for (let r = 0; r < maxTries; r++) {
+      const row = document.createElement("div");
+      row.className = "row";
+      for (let c = 0; c < 5; c++) {
+        const tile = document.createElement("div");
+        tile.className = "tile";
+        tile.id = `tile-${r}-${c}`;
+        row.appendChild(tile);
+      }
+      board.appendChild(row);
+    }
+
+    const keyboard = document.getElementById("keyboard");
+    rows.forEach((rowKeys) => {
+      const keyRow = document.createElement("div");
+      keyRow.className = "key-row";
+      rowKeys.forEach((label) => {
+        const btn = document.createElement("button");
+        btn.className = "key" + (label === "ENTER" || label === "BACK" ? " wide" : "");
+        btn.textContent = label;
+        btn.onclick = () => handleKey(label);
+        keyRow.appendChild(btn);
+      });
+      keyboard.appendChild(keyRow);
+    });
+
+    document.addEventListener("keydown", (event) => {
+      const key = event.key.toUpperCase();
+      if (key === "BACKSPACE") handleKey("BACK");
+      else if (key === "ENTER") handleKey("ENTER");
+      else if (/^[A-Z]$/.test(key)) handleKey(key);
+    });
+
+    function showHint() {
+      if (remainingHints.length === 0) {
+        refillHints();
+      }
+      const nextHint = remainingHints.pop();
+      document.getElementById("message").textContent = `⭐ Hint: ${nextHint}`;
+    }
+
+    function resetGame() {
+      const nextIndex = (words.indexOf(currentGame) + 1) % words.length;
+      currentGame = words[nextIndex];
+      secretWord = currentGame.word;
+      refillHints();
+      currentRow = 0;
+      currentGuess = "";
+      gameOver = false;
+      document.getElementById("currentGuess").textContent = "";
+      document.getElementById("message").textContent = "🌈 New royal word! You have 8 tries.";
+
+      for (let r = 0; r < maxTries; r++) {
+        for (let c = 0; c < 5; c++) {
+          const tile = document.getElementById(`tile-${r}-${c}`);
+          tile.textContent = "";
+          tile.className = "tile";
+        }
+      }
+    }
+
+    function updatePreview() {
+      document.getElementById("currentGuess").textContent = currentGuess;
+      for (let c = 0; c < 5; c++) {
+        const tile = document.getElementById(`tile-${currentRow}-${c}`);
+        if (tile) tile.textContent = currentGuess[c] || "";
+      }
+    }
+
+    function handleKey(key) {
+      if (gameOver || currentRow >= maxTries) return;
+      const message = document.getElementById("message");
+
+      if (key === "BACK") {
+        currentGuess = currentGuess.slice(0, -1);
+        updatePreview();
+      } else if (key === "ENTER") {
+        if (currentGuess.length !== 5) {
+          message.textContent = "⭐ Pick 5 letters first!";
+          return;
+        }
+        submitGuess();
+      } else if (currentGuess.length < 5) {
+        currentGuess += key;
+        updatePreview();
+      }
+    }
+
+    function submitGuess() {
+      const message = document.getElementById("message");
+
+      for (let i = 0; i < 5; i++) {
+        const tile = document.getElementById(`tile-${currentRow}-${i}`);
+        const letter = currentGuess[i];
+        tile.textContent = letter;
+
+        if (letter === secretWord[i]) {
+          tile.classList.add("correct");
+        } else if (secretWord.includes(letter)) {
+          tile.classList.add("present");
+        } else {
+          tile.classList.add("absent");
+        }
+      }
+
+      if (currentGuess === secretWord) {
+        message.textContent = "❤️🌈⭐ You won! Long live Royal! ⭐🌈❤️";
+        gameOver = true;
+        return;
+      }
+
+      currentRow++;
+      currentGuess = "";
+      if (currentRow === maxTries) {
+        message.textContent = `💖 Out of tries! The word was ${secretWord}. Click Play Again! 🌈`;
+        gameOver = true;
+      } else {
+        message.textContent = `🌈 Keep going! ${maxTries - currentRow} tries left.`;
+      }
+    }
+  </script>
+</body>
+</html>

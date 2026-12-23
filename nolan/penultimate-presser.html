@@ -1,0 +1,3211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Penultimate Presser</title>
+  <style>
+    :root {
+      --bg: #12151c;
+      --panel: #1c2230;
+      --panel-2: #252d40;
+      --text: #f3f6fc;
+      --muted: #9aa6bf;
+      --red-main: #e62e2d;
+      --red-light: #ff5c5c;
+      --red-dark: #9e1615;
+      --gold: #ffbe3b;
+      --green: #38d399;
+      --purple: #b37dff;
+      --cyan: #4de8ff;
+      --orange: #ff8c42;
+      --locked: #3a4254;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+    }
+
+    .important-red {
+      color: #ff5c5c;
+      font-weight: bold;
+    }
+
+    #title-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0d1016;
+      padding: 20px;
+    }
+
+    #title-screen.hidden {
+      display: none;
+    }
+
+    #giant-title-btn {
+      width: 100%;
+      height: 100%;
+      max-width: 1400px;
+      max-height: 900px;
+      border-radius: 28px;
+      border: 10px solid #e2e8f0;
+      background: radial-gradient(circle at 50% 35%, #ff6b6b, var(--red-main) 55%, var(--red-dark));
+      color: #ffffff;
+      font-size: clamp(2rem, 6vw, 4.5rem);
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 18px 0 #6e100f, 0 28px 60px rgba(230, 46, 45, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      text-align: center;
+      padding: 24px;
+      transition: transform 0.08s ease;
+    }
+
+    #giant-title-btn:active {
+      transform: scale(0.985);
+    }
+
+    .giant-sub {
+      font-size: clamp(1rem, 2.2vw, 1.5rem);
+      font-weight: bold;
+      color: #ffe8e8;
+    }
+
+    #menu-card {
+      position: relative;
+      display: none;
+      width: 100%;
+      max-width: 540px;
+      background: var(--panel);
+      border: 3px solid var(--gold);
+      border-radius: 18px;
+      padding: 28px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    }
+
+    #menu-card.visible {
+      display: block;
+    }
+
+    .menu-top-right {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+    }
+
+    .milestone-btn {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 2px solid var(--gold);
+      background: #2c2617;
+      color: var(--gold);
+      font-weight: bold;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .milestone-btn:hover {
+      background: #3d341e;
+    }
+
+    #menu-card h2 {
+      margin: 10px 0 8px;
+      font-size: 1.85rem;
+    }
+
+    .menu-btn {
+      width: 100%;
+      padding: 14px 16px;
+      margin-top: 12px;
+      border-radius: 12px;
+      border: 2px solid #485675;
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 1.05rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .menu-btn:hover:not(:disabled) {
+      border-color: var(--gold);
+      background: #2f3b56;
+    }
+
+    .menu-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    #difficulty-box {
+      display: none;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid #35415c;
+    }
+
+    #difficulty-box.visible {
+      display: block;
+    }
+
+    .mode-easy { border-color: var(--green); color: #b7ffdf; }
+    .mode-normal { border-color: var(--gold); color: #ffe9a8; }
+    .mode-hard { border-color: var(--red-light); color: #ffc7c7; }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 2rem;
+    }
+
+    .goal {
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .progress-wrap {
+      background: var(--panel);
+      border: 1px solid #2b3449;
+      border-radius: 999px;
+      height: 20px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--red-main), var(--gold), var(--green));
+      transition: width 0.2s ease;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background: var(--panel);
+      border-radius: 12px;
+      padding: 14px;
+      border: 1px solid #2b3449;
+    }
+
+    .label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .value {
+      font-size: 1.25rem;
+      font-weight: bold;
+    }
+
+    .money { color: var(--green); }
+    .gold { color: var(--gold); }
+    .purple { color: var(--purple); }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.05fr 205px 1.35fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .clicker-box {
+      background: var(--panel);
+      border-radius: 14px;
+      padding: 20px;
+      border: 1px solid #2b3449;
+      text-align: center;
+      position: relative;
+    }
+
+    .side-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--panel);
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid #2b3449;
+    }
+
+    .nav-btn {
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid #38445e;
+      background: var(--panel-2);
+      color: var(--text);
+      font-weight: bold;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .nav-btn.hidden-tab {
+      display: none;
+    }
+
+    .nav-btn:hover {
+      border-color: var(--gold);
+    }
+
+    .nav-btn.active {
+      background: #2f3b56;
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .button-stage {
+      position: relative;
+      width: 290px;
+      height: 250px;
+      margin: 12px auto 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #held-gun {
+      display: none;
+      position: absolute;
+      top: 26px;
+      left: 0;
+      background: #2b364d;
+      border: 2px solid var(--cyan);
+      color: #e8fbff;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.72rem;
+      font-weight: bold;
+      z-index: 6;
+      box-shadow: 0 0 12px rgba(77, 232, 255, 0.35);
+      transition: transform 0.08s ease;
+    }
+
+    #held-gun.equipped {
+      display: block;
+    }
+
+    #held-gun.firing {
+      transform: translateX(8px) scale(1.06);
+      border-color: var(--gold);
+    }
+
+    #red-button {
+      width: 184px;
+      height: 184px;
+      border-radius: 50%;
+      border: 8px solid #d4dce8;
+      background: radial-gradient(circle at 35% 28%, var(--red-light), var(--red-main) 62%, var(--red-dark));
+      color: white;
+      font-size: 1.15rem;
+      font-weight: bold;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      box-shadow:
+        0 10px 0 #780f0e,
+        0 16px 28px rgba(230, 46, 45, 0.4);
+      transition: transform 0.06s ease, box-shadow 0.06s ease, background 0.15s ease, color 0.15s ease;
+      user-select: none;
+      touch-action: manipulation;
+      z-index: 2;
+      padding: 10px;
+      line-height: 1.2;
+    }
+
+    #red-button:active,
+    #red-button.smacked {
+      transform: translateY(6px) scale(0.96);
+    }
+
+    #red-button.rage-active {
+      border-color: var(--gold);
+      box-shadow:
+        0 10px 0 #8a4b00,
+        0 0 30px rgba(255, 190, 59, 0.75);
+    }
+
+    #red-button.special-colored {
+      border-color: #ffffff;
+      box-shadow: 0 10px 0 rgba(0, 0, 0, 0.45), 0 0 26px rgba(255, 255, 255, 0.55);
+    }
+
+    #light-beam {
+      display: none;
+      position: absolute;
+      top: 34px;
+      left: 78px;
+      width: 68px;
+      height: 8px;
+      background: linear-gradient(90deg, var(--cyan), #ffffff);
+      box-shadow: 0 0 14px var(--cyan);
+      border-radius: 999px;
+      transform: rotate(18deg);
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    #light-beam.active {
+      display: block;
+    }
+
+    .bot-arm {
+      display: none;
+      position: absolute;
+      width: 80px;
+      height: 24px;
+      border-radius: 6px;
+      pointer-events: none;
+      z-index: 5;
+      font-size: 0.65rem;
+      font-weight: bold;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bot-arm.active { display: flex; }
+
+    #cardboard-bot {
+      top: 10px; right: 4px;
+      background: #c89b6e; border: 2px solid #8f653c; color: #422b14;
+      transform-origin: 74px 12px; transform: rotate(-28deg);
+    }
+    #metal-bot {
+      top: 10px; left: 4px;
+      background: #9aa7bd; border: 2px solid #5d687a; color: #151b26;
+      transform-origin: 6px 12px; transform: rotate(28deg);
+    }
+    #emerald-bot {
+      bottom: 10px; right: 4px;
+      background: #2ecc71; border: 2px solid #177a42; color: #072614;
+      transform-origin: 74px 12px; transform: rotate(28deg);
+    }
+    #ruby-bot {
+      bottom: 10px; left: 4px;
+      background: #ff3b6b; border: 2px solid #9e1436; color: #2b030d;
+      transform-origin: 6px 12px; transform: rotate(-28deg);
+    }
+
+    @keyframes swingRightDown {
+      0% { transform: rotate(-28deg); }
+      45% { transform: rotate(24deg) translate(-6px, 12px); }
+      100% { transform: rotate(-28deg); }
+    }
+    @keyframes swingLeftDown {
+      0% { transform: rotate(28deg); }
+      45% { transform: rotate(-24deg) translate(6px, 12px); }
+      100% { transform: rotate(28deg); }
+    }
+    @keyframes swingRightUp {
+      0% { transform: rotate(28deg); }
+      45% { transform: rotate(-24deg) translate(-6px, -12px); }
+      100% { transform: rotate(28deg); }
+    }
+    @keyframes swingLeftUp {
+      0% { transform: rotate(-28deg); }
+      45% { transform: rotate(24deg) translate(6px, -12px); }
+      100% { transform: rotate(-28deg); }
+    }
+
+    #cardboard-bot.swinging { animation: swingRightDown 0.28s ease-in-out; }
+    #metal-bot.swinging { animation: swingLeftDown 0.28s ease-in-out; }
+    #emerald-bot.swinging { animation: swingRightUp 0.28s ease-in-out; }
+    #ruby-bot.swinging { animation: swingLeftUp 0.28s ease-in-out; }
+
+    .press-o-matic-box {
+      background: var(--panel-2);
+      border: 1px solid #38445e;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+      text-align: left;
+    }
+
+    #convert-btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: var(--green);
+      color: #092016;
+      font-size: 0.98rem;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    #convert-btn:disabled {
+      background: var(--locked);
+      color: var(--muted);
+      cursor: not-allowed;
+    }
+
+    #rebirth-btn {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid var(--purple);
+      border-radius: 10px;
+      background: #2b1d42;
+      color: #f3e8ff;
+      font-size: 0.98rem;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    #rebirth-btn:disabled {
+      background: var(--locked);
+      border-color: #4d576e;
+      color: var(--muted);
+      cursor: not-allowed;
+    }
+
+    .meter-box {
+      display: none;
+      background: var(--panel-2);
+      border: 1px solid #3c4761;
+      border-radius: 10px;
+      padding: 10px;
+      margin: 8px 0;
+      text-align: left;
+    }
+
+    .meter-box.visible { display: block; }
+
+    .meter-bar {
+      height: 12px;
+      background: #12151c;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff6b35, var(--gold));
+      transition: width 0.08s ease;
+    }
+
+    .combo-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--orange), var(--gold));
+      transition: width 0.08s ease;
+    }
+
+    .heat-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--gold), var(--red-light));
+      transition: width 0.08s ease;
+    }
+
+    .tab-panel {
+      display: none;
+      background: var(--panel);
+      border-radius: 14px;
+      padding: 16px;
+      border: 1px solid #2b3449;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .tab-panel h2 {
+      margin: 0 0 8px;
+      font-size: 1.15rem;
+    }
+
+    .btn-upgrade-card {
+      background: var(--panel-2);
+      border: 1px solid #38445e;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mini-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mini-btn {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #4c5b7d;
+      background: #1a2130;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: bold;
+    }
+
+    .mini-btn:hover:not(:disabled) { border-color: var(--gold); }
+    .mini-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .buy-btn {
+      width: 100%;
+      text-align: left;
+      padding: 11px 14px;
+      margin-top: 8px;
+      border-radius: 10px;
+      border: 1px solid #38445e;
+      background: var(--panel-2);
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .buy-btn:hover:not(:disabled) { border-color: var(--red-light); }
+    .buy-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .cost {
+      font-weight: bold;
+      color: var(--green);
+      white-space: nowrap;
+    }
+
+    .perm-list {
+      font-size: 0.85rem;
+      color: #e6d6ff;
+      margin-top: 6px;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 10, 15, 0.82);
+      z-index: 150;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 600px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: var(--panel);
+      border: 2px solid var(--gold);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .inv-item {
+      background: var(--panel-2);
+      border: 1px solid #38445e;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .inv-item.equipped-row {
+      border-color: var(--cyan);
+    }
+
+    .ach-item {
+      background: var(--panel-2);
+      border: 1px solid #38445e;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ach-item.unlocked {
+      border-color: var(--gold);
+      background: #2a281d;
+    }
+
+    .ach-badge {
+      font-size: 0.78rem;
+      font-weight: bold;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #141822;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .ach-item.unlocked .ach-badge {
+      background: #3a3012;
+      color: var(--gold);
+    }
+
+    #ending-screen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: #000000;
+      color: #e8ecf5;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      text-align: center;
+    }
+
+    #ending-screen.active {
+      display: flex;
+    }
+
+    #ending-message {
+      max-width: 820px;
+      font-size: clamp(1.35rem, 3vw, 2.3rem);
+      line-height: 1.65;
+      letter-spacing: 0.4px;
+      color: #f0f3fa;
+    }
+
+    .shaky-word {
+      display: inline-block;
+      margin-right: 0.28em;
+      animation: wordShake 0.14s infinite alternate;
+    }
+
+    @keyframes wordShake {
+      0% { transform: translate(-1.5px, 1px) rotate(-0.8deg); }
+      50% { transform: translate(1.8px, -1.2px) rotate(0.9deg); }
+      100% { transform: translate(-1px, -1.5px) rotate(-0.6deg); }
+    }
+
+    #ending-popup {
+      display: none;
+      position: fixed;
+      top: 24px;
+      right: 24px;
+      z-index: 350;
+      background: #231e10;
+      border: 2px solid var(--gold);
+      color: var(--gold);
+      padding: 14px 18px;
+      border-radius: 12px;
+      font-weight: bold;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.85);
+      max-width: 340px;
+    }
+
+    #ending-popup.visible {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div id="title-screen" role="dialog" aria-modal="true" aria-label="The Penultimate Presser Title Screen">
+    <button id="giant-title-btn" type="button">
+      <span>The Penultimate Presser</span>
+      <span class="giant-sub">Press Anywhere On The Giant Button To Start</span>
+    </button>
+
+    <div id="menu-card">
+      <div class="menu-top-right">
+        <button class="milestone-btn" id="menu-milestones-btn" type="button">🏅 Milestones</button>
+      </div>
+      <h2>The Penultimate Presser</h2>
+      <div class="sub" id="menu-subtitle">Choose How You Want To Play</div>
+
+      <button class="menu-btn" id="new-game-btn" type="button">New Game</button>
+      <button class="menu-btn" id="continue-game-btn" type="button">Continue Game</button>
+
+      <div id="difficulty-box">
+        <div class="sub"><strong>Select Difficulty Mode</strong></div>
+        <button class="menu-btn mode-easy" id="mode-easy-btn" type="button">
+          Easy Mode <span class="sub" style="display:block;">Lower Prices <span class="important-red">0.5x Cost</span></span>
+        </button>
+        <button class="menu-btn mode-normal" id="mode-normal-btn" type="button">
+          Normal Mode <span class="sub" style="display:block;">Standard Prices <span class="important-red">1x Cost</span></span>
+        </button>
+        <button class="menu-btn mode-hard" id="mode-hard-btn" type="button">
+          Hard Mode <span class="sub" style="display:block;">Higher Prices <span class="important-red">2x Cost</span></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="top-bar">
+      <h1>The Penultimate Presser</h1>
+      <div class="mini-actions">
+        <span class="sub" id="mode-badge" style="margin-top:0; font-weight:bold; color:var(--gold);">Mode: Normal</span>
+        <button class="mini-btn" id="open-title-menu-btn" type="button">Title Screen</button>
+        <button class="milestone-btn" id="game-milestones-btn" type="button">🏅 Milestones</button>
+      </div>
+    </div>
+
+    <div class="goal">
+      Goal: <strong>100,000,000,000,000</strong> <span class="important-red">100 Trillion</span> Presses —
+      <span id="goal-pct">0.0000000000%</span>
+    </div>
+
+    <div class="progress-wrap" aria-hidden="true">
+      <div class="progress-fill" id="goal-bar"></div>
+    </div>
+
+    <div class="stats">
+      <div class="card">
+        <div class="label">Total Presses</div>
+        <div class="value" id="total-presses">0</div>
+      </div>
+      <div class="card">
+        <div class="label">Presses</div>
+        <div class="value" id="total-smacks">0</div>
+      </div>
+      <div class="card">
+        <div class="label">Money</div>
+        <div class="value money" id="money">$0</div>
+      </div>
+      <div class="card">
+        <div class="label">Rebirths</div>
+        <div class="value purple" id="rebirth-count">0</div>
+      </div>
+      <div class="card">
+        <div class="label">Avg Presses / Sec</div>
+        <div class="value gold" id="pps">0</div>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <div class="clicker-box">
+        <div class="sub" id="power-info">Tap Power: 1 | Smack Mult: 1x</div>
+        <div class="sub" id="equipped-gun-label">Hand: Empty <span class="important-red">Press Space For Inventory</span></div>
+        <div class="sub" id="special-color-status">Special Color: None <span class="important-red">Click Colored Button With Mouse!</span></div>
+
+        <div class="meter-box visible" id="combo-box">
+          <div class="sub" id="combo-status" style="margin-top: 0; color: var(--orange);">
+            Combo: 0 / 10 <span class="important-red">+0 Bonus Presses</span>
+          </div>
+          <div class="meter-bar">
+            <div class="combo-fill" id="combo-fill"></div>
+          </div>
+        </div>
+
+        <div class="meter-box" id="gun-heat-box">
+          <div class="sub" id="gun-heat-status" style="margin-top: 0; color: var(--cyan);">
+            Gun Heat: 0% — Hold F To Shoot
+          </div>
+          <div class="meter-bar">
+            <div class="heat-fill" id="gun-heat-fill"></div>
+          </div>
+        </div>
+
+        <div class="button-stage">
+          <div id="held-gun" aria-hidden="true">Hand: Gun</div>
+          <div id="light-beam" aria-hidden="true"></div>
+          <div id="cardboard-bot" class="bot-arm" aria-hidden="true">Box</div>
+          <div id="metal-bot" class="bot-arm" aria-hidden="true">Metal</div>
+          <div id="emerald-bot" class="bot-arm" aria-hidden="true">Gem</div>
+          <div id="ruby-bot" class="bot-arm" aria-hidden="true">Ruby</div>
+          <button id="red-button" type="button">Press</button>
+        </div>
+
+        <div class="sub" id="afk-status">AFK Mode: Not Unlocked Yet</div>
+
+        <div class="meter-box" id="rage-box">
+          <div class="sub" id="rage-status" style="margin-top: 0; color: var(--gold);">
+            Rage Mode: Click Rapidly To Fill The Bar!
+          </div>
+          <div class="meter-bar">
+            <div class="meter-fill" id="rage-fill"></div>
+          </div>
+        </div>
+
+        <div class="press-o-matic-box">
+          <div><strong>Press-O-Matic</strong> <span class="sub" id="chance-info"><span class="important-red">$0.25/Press, 1x</span></span></div>
+          <div class="sub" id="banked-presses">Presses Ready To Convert: 0</div>
+          <button id="convert-btn" type="button">Put Presses Into Press-O-Matic</button>
+        </div>
+
+        <button id="rebirth-btn" type="button">Rebirth</button>
+        <div class="sub" id="rebirth-req"></div>
+        <div class="perm-list" id="perm-upgrades">Permanent Upgrades: None Yet</div>
+      </div>
+
+      <div class="side-nav" role="tablist" aria-label="Upgrade Sections">
+        <button class="nav-btn active" data-tab="button-tab" type="button">Button Upgrades</button>
+        <button class="nav-btn" data-tab="combo-tab" type="button">Combos</button>
+        <button class="nav-btn" data-tab="gun-tab" type="button">Gun Upgrades</button>
+        <button class="nav-btn hidden-tab" id="rage-tab-btn" data-tab="rage-tab" type="button">Ragemode Upgrades</button>
+        <button class="nav-btn" data-tab="smackbot-tab" type="button">Smack Bots</button>
+        <button class="nav-btn" data-tab="mult-tab" type="button">Multipliers</button>
+        <button class="nav-btn" id="open-inv-btn" type="button">Inventory <span class="important-red">Space</span></button>
+      </div>
+
+      <div>
+        <div class="tab-panel active" id="button-tab">
+          <h2>Button Upgrades</h2>
+          <div class="sub" id="hold-status">Hold-To-Press: Locked <span class="important-red">Tap Only</span></div>
+          <button class="buy-btn" id="buy-hold-btn" type="button"></button>
+          <div class="sub" style="margin-top: 12px;">
+            Special Button Colors: Iron &rarr; Emerald &rarr; Gold &rarr; Ruby &rarr; Sapphire &rarr; Platinum
+          </div>
+          <div class="sub"><strong>Chance</strong> Means How Often That Color Appears. Click With Your Mouse To Claim!</div>
+          <div id="special-button-upgrades"></div>
+        </div>
+
+        <div class="tab-panel" id="combo-tab">
+          <h2>Combos</h2>
+          <div class="sub" id="combo-summary">Streak Timer: 2.0s | Max Streak: 10 | Bonus Power: +0%</div>
+          <div id="combo-upgrades-list"></div>
+        </div>
+
+        <div class="tab-panel" id="gun-tab">
+          <h2>Gun Upgrades</h2>
+          <div class="sub" id="gun-summary">Gun Owned: None <span class="important-red">You Can Only Own 1 Gun</span></div>
+          <div class="sub">Each Gun Shoots A Different Colored Beam. <strong>Hold F</strong> To Shoot. Upgrade <strong>+Cooler</strong> So It Takes Longer To Overheat!</div>
+          <div id="gun-shop-list"></div>
+        </div>
+
+        <div class="tab-panel" id="rage-tab">
+          <h2>Ragemode Upgrades</h2>
+          <div class="sub" id="rage-summary">Rage Charge: +6% / Click | Rage Time: 30s | Rage Mult: 10x</div>
+          <div id="rage-upgrades-list"></div>
+        </div>
+
+        <div class="tab-panel" id="smackbot-tab">
+          <h2>Smack Bots</h2>
+          <div class="sub" id="bots-summary"></div>
+          <div id="smackbot-shop-list"></div>
+        </div>
+
+        <div class="tab-panel" id="mult-tab">
+          <h2>Multipliers</h2>
+          <div class="sub" id="multiplier-status">Current Press-O-Matic Level: 1x <span class="important-red">Smack Multiplier: 1x</span></div>
+          <button class="buy-btn" id="buy-mult-btn" type="button"></button>
+
+          <div class="sub" style="margin-top: 14px;"><strong>Hot Tubs &amp; Mega Smack Multipliers</strong></div>
+          <div id="hottub-shop-list"></div>
+
+          <button class="buy-btn" id="buy-engine-btn" type="button"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gun Inventory Modal -->
+  <div class="modal-backdrop" id="inventory-backdrop" role="dialog" aria-modal="true" aria-labelledby="inv-title">
+    <div class="modal-card" style="border-color: var(--cyan);">
+      <div class="modal-header">
+        <h2 id="inv-title">Gun Inventory</h2>
+        <div class="mini-actions">
+          <button class="mini-btn" id="unequip-gun-btn" type="button">Unequip</button>
+          <button class="mini-btn" id="close-inv-btn" type="button">Close <span class="important-red">Space</span></button>
+        </div>
+      </div>
+      <div class="sub">You Can Only Own 1 Gun At A Time. Click It To Put In Your Hand, Then <strong>Hold F</strong> To Shoot!</div>
+      <div id="inventory-list"></div>
+    </div>
+  </div>
+
+  <!-- Milestones & Achievements Modal -->
+  <div class="modal-backdrop" id="milestones-backdrop" role="dialog" aria-modal="true" aria-labelledby="milestones-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="milestones-title">🏅 Milestones &amp; Achievements</h2>
+        <button class="mini-btn" id="close-milestones-btn" type="button">Close</button>
+      </div>
+      <div class="sub" id="achievements-count-summary">Unlocked: 0 / 13</div>
+      <div id="achievements-list"></div>
+    </div>
+  </div>
+
+  <!-- 100 Trillion Ending Screen -->
+  <div id="ending-screen" aria-live="polite">
+    <div id="ending-message"></div>
+  </div>
+
+  <div id="ending-popup" role="status">
+    🏅 Achievement Unlocked: Good Job! Your Done! Allll.... Done
+  </div>
+
+  <script>
+    const GOAL = 100_000_000_000_000;
+    const LAST_PRESS_TARGET = GOAL - 1;
+    const SMACK_INTERVAL_MS = 1500;
+    const HOLD_REPEAT_MS = 80;
+    const BASE_HOLD_UPGRADE_COST = 500;
+    const SAVE_KEY = "penultimate_presser_save_v9";
+    const GUN_RELOAD_MS = 1800;
+
+    const ENDING_TEXT =
+      `Well, good job. You pressed the button one hundred trillion times. But, what's left to do now? Your not hear anymore. Don't you remember? When you finally finished pressing the button the floor below you opened up and you fell alllll the way down. To where you are now.`;
+
+    const MODE_MULT = {
+      easy: 0.5,
+      normal: 1,
+      hard: 2
+    };
+
+    const MODE_LABELS = {
+      easy: "Easy Mode",
+      normal: "Normal Mode",
+      hard: "Hard Mode"
+    };
+
+    let gameMode = "normal";
+    let hasSavedGame = false;
+    let gameFinished = false;
+    let isLastPressWiped = false;
+    let endingSequenceRunning = false;
+    let endingTimeouts = [];
+
+    let audioCtx = null;
+    let scaryLoopInterval = null;
+    let scaryMasterGain = null;
+    let lastBotSoundMs = 0;
+    let lastGunSoundMs = 0;
+
+    function ensureAudioContext() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return null;
+      if (!audioCtx) {
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function createNoiseBuffer(ctx, durationSec) {
+      const sampleRate = ctx.sampleRate;
+      const length = Math.max(1, Math.floor(sampleRate * durationSec));
+      const buffer = ctx.createBuffer(1, length, sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < length; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      return buffer;
+    }
+
+    function playTone({ freqStart, freqEnd, duration = 0.08, type = "sine", volume = 0.12, delay = 0 }) {
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = type;
+      osc.frequency.setValueAtTime(Math.max(25, freqStart), now);
+      if (typeof freqEnd === "number") {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(25, freqEnd), now + duration);
+      }
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(volume, now + Math.min(0.015, duration * 0.25));
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.01);
+    }
+
+    function playButtonPressSfx(streak = 1, isRage = false) {
+      const pitchBoost = Math.min(260, streak * 10);
+      playTone({
+        freqStart: (isRage ? 290 : 190) + pitchBoost,
+        freqEnd: (isRage ? 520 : 115) + pitchBoost * 0.5,
+        duration: 0.065,
+        type: isRage ? "sawtooth" : "triangle",
+        volume: 0.11
+      });
+    }
+
+    function playComboAdvanceSfx(streak) {
+      const base = 360 + Math.min(540, streak * 24);
+      playTone({ freqStart: base, freqEnd: base * 1.18, duration: 0.055, type: "sine", volume: 0.07 });
+    }
+
+    function playComboResetSfx() {
+      playTone({ freqStart: 310, freqEnd: 135, duration: 0.18, type: "triangle", volume: 0.08 });
+    }
+
+    function playSpecialColorSfx() {
+      playTone({ freqStart: 520, freqEnd: 880, duration: 0.09, type: "sine", volume: 0.12, delay: 0 });
+      playTone({ freqStart: 780, freqEnd: 1180, duration: 0.11, type: "triangle", volume: 0.1, delay: 0.06 });
+    }
+
+    function playRageStartSfx() {
+      playTone({ freqStart: 180, freqEnd: 640, duration: 0.24, type: "sawtooth", volume: 0.13, delay: 0 });
+      playTone({ freqStart: 270, freqEnd: 960, duration: 0.24, type: "square", volume: 0.07, delay: 0.05 });
+    }
+
+    function playGunShotSfx(gunKey) {
+      const nowMs = performance.now();
+      if (nowMs - lastGunSoundMs < 55) return;
+      lastGunSoundMs = nowMs;
+
+      const profiles = {
+        lightsaver: { f1: 920, f2: 420, type: "sawtooth", dur: 0.06, vol: 0.07 },
+        blaster:    { f1: 1240, f2: 260, type: "square", dur: 0.065, vol: 0.065 },
+        plasma:     { f1: 560, f2: 140, type: "sawtooth", dur: 0.085, vol: 0.08 },
+        solar:      { f1: 1480, f2: 680, type: "triangle", dur: 0.075, vol: 0.08 },
+        cosmic:     { f1: 1750, f2: 490, type: "sine", dur: 0.07, vol: 0.085 }
+      };
+      const p = profiles[gunKey] || profiles.lightsaver;
+      playTone({ freqStart: p.f1, freqEnd: p.f2, duration: p.dur, type: p.type, volume: p.vol });
+    }
+
+    function playGunOverheatSfx() {
+      playTone({ freqStart: 740, freqEnd: 220, duration: 0.22, type: "sawtooth", volume: 0.12, delay: 0 });
+      playTone({ freqStart: 520, freqEnd: 160, duration: 0.22, type: "square", volume: 0.07, delay: 0.08 });
+    }
+
+    function playGunReloadedSfx() {
+      playTone({ freqStart: 440, freqEnd: 660, duration: 0.09, type: "sine", volume: 0.09, delay: 0 });
+      playTone({ freqStart: 660, freqEnd: 880, duration: 0.1, type: "sine", volume: 0.09, delay: 0.08 });
+    }
+
+    function playSmackBotSfx() {
+      const nowMs = performance.now();
+      if (nowMs - lastBotSoundMs < 180) return;
+      lastBotSoundMs = nowMs;
+      playTone({ freqStart: 130, freqEnd: 68, duration: 0.07, type: "triangle", volume: 0.065 });
+    }
+
+    function playBuyUpgradeSfx() {
+      playTone({ freqStart: 520, freqEnd: 780, duration: 0.075, type: "triangle", volume: 0.1, delay: 0 });
+      playTone({ freqStart: 780, freqEnd: 1040, duration: 0.09, type: "sine", volume: 0.1, delay: 0.06 });
+    }
+
+    function playCashConvertSfx() {
+      playTone({ freqStart: 660, freqEnd: 990, duration: 0.08, type: "sine", volume: 0.11, delay: 0 });
+      playTone({ freqStart: 990, freqEnd: 1320, duration: 0.12, type: "triangle", volume: 0.1, delay: 0.07 });
+    }
+
+    function playRebirthSfx() {
+      playTone({ freqStart: 220, freqEnd: 440, duration: 0.18, type: "triangle", volume: 0.12, delay: 0 });
+      playTone({ freqStart: 330, freqEnd: 660, duration: 0.2, type: "sine", volume: 0.12, delay: 0.12 });
+      playTone({ freqStart: 440, freqEnd: 880, duration: 0.26, type: "triangle", volume: 0.13, delay: 0.24 });
+    }
+
+    function playUiClickSfx() {
+      playTone({ freqStart: 460, freqEnd: 540, duration: 0.04, type: "sine", volume: 0.06 });
+    }
+
+    function startScaryMusic() {
+      stopScaryMusic();
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+
+      scaryMasterGain = ctx.createGain();
+      scaryMasterGain.gain.setValueAtTime(0.38, ctx.currentTime);
+      scaryMasterGain.connect(ctx.destination);
+
+      let step = 0;
+
+      const playScaryPhrase = () => {
+        if (!ctx || !scaryMasterGain) return;
+        const now = ctx.currentTime;
+
+        const chords = [
+          [36.71, 38.89, 146.83, 155.56, 220.0],
+          [32.70, 34.65, 130.81, 185.00, 277.18],
+          [36.71, 51.91, 146.83, 207.65, 293.66],
+          [30.87, 32.70, 123.47, 174.61, 246.94]
+        ];
+        const notes = chords[step % chords.length];
+
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const filter = ctx.createBiquadFilter();
+          const gain = ctx.createGain();
+
+          osc.type = idx < 2 ? "sawtooth" : "triangle";
+          osc.frequency.setValueAtTime(freq, now);
+          osc.frequency.linearRampToValueAtTime(freq * (idx % 2 === 0 ? 0.96 : 1.03), now + 2.3);
+
+          filter.type = "lowpass";
+          filter.frequency.setValueAtTime(idx < 2 ? 190 : 720, now);
+          filter.frequency.exponentialRampToValueAtTime(idx < 2 ? 110 : 340, now + 2.3);
+
+          const peak = idx < 2 ? 0.12 : 0.06;
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(peak, now + 0.55);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.35);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(scaryMasterGain);
+          osc.start(now);
+          osc.stop(now + 2.4);
+        });
+
+        [0, 0.28].forEach((offset, beatIdx) => {
+          const hbTime = now + offset;
+          const hbOsc = ctx.createOscillator();
+          const hbGain = ctx.createGain();
+          hbOsc.type = "sine";
+          hbOsc.frequency.setValueAtTime(beatIdx === 0 ? 78 : 66, hbTime);
+          hbOsc.frequency.exponentialRampToValueAtTime(34, hbTime + 0.16);
+
+          hbGain.gain.setValueAtTime(0.0001, hbTime);
+          hbGain.gain.linearRampToValueAtTime(beatIdx === 0 ? 0.24 : 0.16, hbTime + 0.02);
+          hbGain.gain.exponentialRampToValueAtTime(0.0001, hbTime + 0.18);
+
+          hbOsc.connect(hbGain);
+          hbGain.connect(scaryMasterGain);
+          hbOsc.start(hbTime);
+          hbOsc.stop(hbTime + 0.2);
+        });
+
+        const windSrc = ctx.createBufferSource();
+        windSrc.buffer = createNoiseBuffer(ctx, 2.2);
+        const windFilter = ctx.createBiquadFilter();
+        windFilter.type = "bandpass";
+        windFilter.frequency.setValueAtTime(420, now);
+        windFilter.Q.setValueAtTime(4.5, now);
+
+        const windGain = ctx.createGain();
+        windGain.gain.setValueAtTime(0.0001, now);
+        windGain.gain.linearRampToValueAtTime(0.05, now + 0.7);
+        windGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.15);
+
+        windSrc.connect(windFilter);
+        windFilter.connect(windGain);
+        windGain.connect(scaryMasterGain);
+        windSrc.start(now);
+        windSrc.stop(now + 2.2);
+
+        step += 1;
+      };
+
+      playScaryPhrase();
+      scaryLoopInterval = setInterval(playScaryPhrase, 1850);
+    }
+
+    function stopScaryMusic() {
+      if (scaryLoopInterval) {
+        clearInterval(scaryLoopInterval);
+        scaryLoopInterval = null;
+      }
+      if (scaryMasterGain) {
+        try {
+          scaryMasterGain.disconnect();
+        } catch (_) {}
+        scaryMasterGain = null;
+      }
+    }
+
+    function playHighPitchedScream() {
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+
+      const now = ctx.currentTime;
+      const dur = 1.65;
+
+      const master = ctx.createGain();
+      master.gain.setValueAtTime(0.001, now);
+      master.gain.linearRampToValueAtTime(0.6, now + 0.03);
+      master.gain.setValueAtTime(0.52, now + 0.7);
+      master.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      master.connect(ctx.destination);
+
+      const formant1 = ctx.createBiquadFilter();
+      formant1.type = "bandpass";
+      formant1.frequency.setValueAtTime(920, now);
+      formant1.frequency.linearRampToValueAtTime(650, now + dur);
+      formant1.Q.setValueAtTime(3.2, now);
+
+      const formant2 = ctx.createBiquadFilter();
+      formant2.type = "bandpass";
+      formant2.frequency.setValueAtTime(2150, now);
+      formant2.frequency.linearRampToValueAtTime(1400, now + dur);
+      formant2.Q.setValueAtTime(4.0, now);
+
+      const formantGain = ctx.createGain();
+      formantGain.gain.setValueAtTime(1.45, now);
+
+      formant1.connect(formantGain);
+      formant2.connect(formantGain);
+      formantGain.connect(master);
+
+      const noise = ctx.createBufferSource();
+      noise.buffer = createNoiseBuffer(ctx, dur);
+      const noiseGain = ctx.createGain();
+      noiseGain.gain.setValueAtTime(0.58, now);
+      noiseGain.gain.exponentialRampToValueAtTime(0.12, now + dur);
+      noise.connect(noiseGain);
+      noiseGain.connect(formant1);
+      noiseGain.connect(formant2);
+
+      const lfo = ctx.createOscillator();
+      const lfoGain = ctx.createGain();
+      lfo.type = "sine";
+      lfo.frequency.setValueAtTime(28, now);
+      lfoGain.gain.setValueAtTime(40, now);
+      lfo.connect(lfoGain);
+
+      [1.0, 2.01].forEach((mult, idx) => {
+        const voiceOsc = ctx.createOscillator();
+        voiceOsc.type = idx === 0 ? "sawtooth" : "triangle";
+        voiceOsc.frequency.setValueAtTime(680 * mult, now);
+        voiceOsc.frequency.exponentialRampToValueAtTime(880 * mult, now + 0.16);
+        voiceOsc.frequency.exponentialRampToValueAtTime(320 * mult, now + dur);
+
+        lfoGain.connect(voiceOsc.frequency);
+
+        const vGain = ctx.createGain();
+        vGain.gain.setValueAtTime(idx === 0 ? 0.36 : 0.18, now);
+
+        voiceOsc.connect(vGain);
+        vGain.connect(formant1);
+        vGain.connect(formant2);
+
+        voiceOsc.start(now);
+        voiceOsc.stop(now + dur + 0.02);
+      });
+
+      lfo.start(now);
+      noise.start(now);
+      lfo.stop(now + dur + 0.02);
+      noise.stop(now + dur + 0.02);
+    }
+
+    function clearEndingTimers() {
+      endingTimeouts.forEach((id) => clearTimeout(id));
+      endingTimeouts = [];
+      stopScaryMusic();
+    }
+
+    function scheduleEndingTimeout(fn, delayMs) {
+      const id = setTimeout(fn, delayMs);
+      endingTimeouts.push(id);
+      return id;
+    }
+
+    function getPrice(baseCost) {
+      return Math.max(1, Math.round(baseCost * (MODE_MULT[gameMode] ?? 1)));
+    }
+
+    function switchToTab(targetId) {
+      const targetBtn = document.querySelector(`.nav-btn[data-tab="${targetId}"]`);
+      const targetPanel = document.getElementById(targetId);
+      if (!targetBtn || !targetPanel || targetBtn.classList.contains("hidden-tab")) {
+        targetId = "button-tab";
+      }
+      document.querySelectorAll(".nav-btn[data-tab]").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+      document.querySelector(`.nav-btn[data-tab="${targetId}"]`).classList.add("active");
+      document.getElementById(targetId).classList.add("active");
+    }
+
+    document.querySelectorAll(".nav-btn[data-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        playUiClickSfx();
+        const targetId = btn.getAttribute("data-tab");
+        switchToTab(targetId);
+      });
+    });
+
+    const comboState = {
+      streak: 0,
+      timeLeftSec: 0,
+      durationLv: 0,
+      maxStreakLv: 0,
+      powerLv: 0,
+      decaySaveLv: 0
+    };
+
+    const rageUpgrades = {
+      chargeLv: 0,
+      durationLv: 0,
+      powerLv: 0
+    };
+
+    function getRageChargePerClick() {
+      return 6 + rageUpgrades.chargeLv * 3;
+    }
+
+    function getRageDurationSec() {
+      return 30 + rageUpgrades.durationLv * 5;
+    }
+
+    function getRageMultValue() {
+      return 10 + rageUpgrades.powerLv * 5;
+    }
+
+    function getRageChargeCost() {
+      return getPrice(Math.floor(10_000 * Math.pow(2.4, rageUpgrades.chargeLv)));
+    }
+
+    function getRageDurationCost() {
+      return getPrice(Math.floor(25_000 * Math.pow(2.5, rageUpgrades.durationLv)));
+    }
+
+    function getRagePowerCost() {
+      return getPrice(Math.floor(60_000 * Math.pow(2.7, rageUpgrades.powerLv)));
+    }
+
+    function getComboDurationSec() {
+      return 2.0 + comboState.durationLv * 0.5;
+    }
+
+    function getComboMaxStreak() {
+      return 10 + comboState.maxStreakLv * 5;
+    }
+
+    function getComboBonusPerStreak() {
+      const mult = 1 + comboState.powerLv * 0.1;
+      const rebirthComboMult = getRebirthComboMultiplier();
+      return Math.floor(comboState.streak * mult * rebirthComboMult * getEngineMultiplier() * getRebirthPressMultiplier());
+    }
+
+    function getComboDurationCost() {
+      return getPrice(Math.floor(200 * Math.pow(2.2, comboState.durationLv)));
+    }
+
+    function getComboMaxStreakCost() {
+      return getPrice(Math.floor(400 * Math.pow(2.4, comboState.maxStreakLv)));
+    }
+
+    function getComboPowerCost() {
+      return getPrice(Math.floor(600 * Math.pow(2.5, comboState.powerLv)));
+    }
+
+    function getComboDecaySaveCost() {
+      return getPrice(Math.floor(1_500 * Math.pow(2.7, comboState.decaySaveLv)));
+    }
+
+    const SPECIAL_BUTTON_DEFS = [
+      { key: "iron",     name: "Iron Color",     bg: "radial-gradient(circle at 35% 28%, #cfd6e0, #8f9aa8 65%, #5b6470)", textColor: "#10131a", labelColor: "#b8c2d0", basePoints: 25,         baseWeight: 35, baseCost: 250 },
+      { key: "emerald",  name: "Emerald Color",  bg: "radial-gradient(circle at 35% 28%, #6ef0a4, #2ecc71 65%, #178546)", textColor: "#072614", labelColor: "#4ee38e", basePoints: 250,        baseWeight: 24, baseCost: 5_000 },
+      { key: "gold",     name: "Gold Color",     bg: "radial-gradient(circle at 35% 28%, #ffe485, #ffbe3b 65%, #b87900)", textColor: "#241600", labelColor: "#ffd257", basePoints: 2_500,      baseWeight: 18, baseCost: 120_000 },
+      { key: "ruby",     name: "Ruby Color",     bg: "radial-gradient(circle at 35% 28%, #ff7a9b, #ff3b6b 65%, #a81036)", textColor: "#ffffff", labelColor: "#ff698e", basePoints: 35_000,     baseWeight: 12, baseCost: 3_500_000 },
+      { key: "sapphire", name: "Sapphire Color", bg: "radial-gradient(circle at 35% 28%, #8cc6ff, #3b8eff 65%, #164fb3)", textColor: "#ffffff", labelColor: "#78baff", basePoints: 500_000,    baseWeight: 7,  baseCost: 150_000_000 },
+      { key: "platinum", name: "Platinum Color", bg: "radial-gradient(circle at 35% 28%, #ffffff, #dce7f2 65%, #9fb0c2)", textColor: "#10161f", labelColor: "#e8f1fa", basePoints: 10_000_000, baseWeight: 4,  baseCost: 8_000_000_000 }
+    ];
+
+    const specialButtonState = {};
+    for (const def of SPECIAL_BUTTON_DEFS) {
+      specialButtonState[def.key] = { pointsLv: 0, chanceLv: 0 };
+    }
+
+    const GUN_DEFS = [
+      { key: "lightsaver", name: "Lightsaver Gun", desc: "Cyan Beam 1 Base Press/Beam",      beamColor: "#4de8ff", basePower: 1,     intervalMs: 120, baseHeatSec: 6.0, baseCost: 2_500 },
+      { key: "blaster",    name: "Laser Blaster",  desc: "Red Beam 5 Base Presses/Shot",      beamColor: "#ff4d4d", basePower: 5,     intervalMs: 110, baseHeatSec: 6.5, baseCost: 180_000 },
+      { key: "plasma",     name: "Plasma Cannon",  desc: "Purple Beam 40 Base Presses/Shot",  beamColor: "#c06bff", basePower: 40,    intervalMs: 100, baseHeatSec: 7.0, baseCost: 25_000_000 },
+      { key: "solar",      name: "Solar Beam",     desc: "Gold Beam 350 Base Presses/Shot",   beamColor: "#ffbe3b", basePower: 350,   intervalMs: 90,  baseHeatSec: 7.5, baseCost: 4_000_000_000 },
+      { key: "cosmic",     name: "Cosmic Rifle",   desc: "Emerald Beam 3,500 Base Presses", beamColor: "#38d399", basePower: 3_500, intervalMs: 75,  baseHeatSec: 8.0, baseCost: 750_000_000_000 }
+    ];
+
+    const gunState = {};
+    for (const g of GUN_DEFS) {
+      gunState[g.key] = { owned: false, speedLv: 0, powerLv: 0, coolLv: 0 };
+    }
+
+    let ownedGunKey = null;
+    let equippedGunKey = null;
+    let isHoldingF = false;
+    let gunHeat = 0;
+    let gunReloading = false;
+
+    const SMACKBOT_DEFS = [
+      { key: "cardboard", name: "Cardboard Smack Bot", basePower: 1,           baseCost: 60,                   growth: 2.4 },
+      { key: "metal",     name: "Metal Smack Bot",     basePower: 100,         baseCost: 25_000,               growth: 2.8 },
+      { key: "emerald",   name: "Emerald Smack Bot",   basePower: 1_000,       baseCost: 15_000_000,           growth: 3.2 },
+      { key: "ruby",      name: "Ruby Smack Bot",      basePower: 10_000,      baseCost: 25_000_000_000,       growth: 3.6 },
+      { key: "diamond",   name: "Diamond Smack Bot",   basePower: 100_000,     baseCost: 5_000_000_000_000,    growth: 3.8 },
+      { key: "sapphire",  name: "Sapphire Smack Bot",  basePower: 1_000_000,   baseCost: 250_000_000_000_000,  growth: 4.0 },
+      { key: "platinum",  name: "Platinum Smack Bot",  basePower: 10_000_000,  baseCost: 10_000_000_000_000_000, growth: 4.2 },
+      { key: "obsidian",  name: "Obsidian Smack Bot",  basePower: 50_000_000,  baseCost: 100_000_000_000_000_000, growth: 4.4 },
+      { key: "void",      name: "Void Smack Bot",      basePower: 250_000_000, baseCost: 1_000_000_000_000_000_000, growth: 4.6 }
+    ];
+
+    const botState = {};
+    for (const b of SMACKBOT_DEFS) {
+      botState[b.key] = { count: 0 };
+    }
+
+    const HOTTUB_DEFS = [
+      { key: "bubble",   name: "Bubble Hot Tub",   mult: 2,  cost: 5_000_000 },
+      { key: "jacuzzi",  name: "Jacuzzi Hot Tub",  mult: 3,  cost: 500_000_000_000 },
+      { key: "megaTub",  name: "Mega Hot Tub",     mult: 5,  cost: 50_000_000_000_000_000 }
+    ];
+
+    const hotTubState = {};
+    for (const t of HOTTUB_DEFS) {
+      hotTubState[t.key] = { owned: false };
+    }
+
+    const MULT_COSTS = {
+      2: 150,
+      3: 2_500,
+      4: 45_000,
+      5: 850_000,
+      6: 18_000_000,
+      7: 450_000_000,
+      8: 12_000_000_000,
+      9: 350_000_000_000,
+      10: 10_000_000_000_000,
+      11: 300_000_000_000_000,
+      12: 9_000_000_000_000_000
+    };
+
+    const BASE_ENGINE_COST = 25_000_000_000_000;
+
+    let activeSpecialKey = null;
+    let specialHideTimeout = null;
+
+    let totalPresses = 0;
+    let totalSmacks = 0;
+    let bankedPresses = 0;
+    let money = 0;
+    let specialColorsClaimed = 0;
+
+    let rebirthCount = 0;
+    let hasAfkUpgrade = false;
+    let hasRageUpgrade = false;
+
+    let idleSeconds = 0;
+    let afkActive = false;
+
+    let rageMeter = 0;
+    let rageSecondsLeft = 0;
+
+    let hasHoldUpgrade = false;
+    let holdTimer = null;
+
+    let pressOMaticLevel = 1;
+    let hasCarEngine = false;
+
+    function resetRunStateForNewGame() {
+      clearEndingTimers();
+      endingSequenceRunning = false;
+      gameFinished = false;
+      isLastPressWiped = false;
+      document.getElementById("ending-screen").classList.remove("active");
+      document.getElementById("ending-popup").classList.remove("visible");
+
+      stopHolding();
+      isHoldingF = false;
+      clearSpecialColor();
+      ownedGunKey = null;
+      equippedGunKey = null;
+      gunHeat = 0;
+      gunReloading = false;
+      comboState.streak = 0;
+      comboState.timeLeftSec = 0;
+      comboState.durationLv = 0;
+      comboState.maxStreakLv = 0;
+      comboState.powerLv = 0;
+      comboState.decaySaveLv = 0;
+
+      rageUpgrades.chargeLv = 0;
+      rageUpgrades.durationLv = 0;
+      rageUpgrades.powerLv = 0;
+
+      rebirthCount = 0;
+      hasAfkUpgrade = false;
+      hasRageUpgrade = false;
+      hasHoldUpgrade = false;
+      pressOMaticLevel = 1;
+      hasCarEngine = false;
+
+      totalPresses = 0;
+      totalSmacks = 0;
+      bankedPresses = 0;
+      money = 0;
+      specialColorsClaimed = 0;
+      idleSeconds = 0;
+      afkActive = false;
+      rageMeter = 0;
+      rageSecondsLeft = 0;
+
+      for (const def of SPECIAL_BUTTON_DEFS) {
+        specialButtonState[def.key] = { pointsLv: 0, chanceLv: 0 };
+      }
+      for (const g of GUN_DEFS) {
+        gunState[g.key] = { owned: false, speedLv: 0, powerLv: 0, coolLv: 0 };
+      }
+      for (const b of SMACKBOT_DEFS) {
+        botState[b.key].count = 0;
+      }
+      for (const t of HOTTUB_DEFS) {
+        hotTubState[t.key].owned = false;
+      }
+      animateAllActiveBots();
+      switchToTab("button-tab");
+    }
+
+    function getRebirthPressMultiplier() {
+      let mult = 1;
+      if (rebirthCount >= 3) mult *= 2;
+      if (rebirthCount >= 8) mult *= 5;
+      if (rebirthCount >= 10) mult *= 10;
+      return mult;
+    }
+
+    function getRebirthCashMultiplier() {
+      let mult = 1;
+      if (rebirthCount >= 4) mult *= 1.5;
+      if (rebirthCount >= 9) mult *= 3;
+      if (rebirthCount >= 10) mult *= 2;
+      return mult;
+    }
+
+    function getRebirthSmackMultiplier() {
+      return rebirthCount >= 5 ? 2.5 : 1;
+    }
+
+    function getRebirthGunCoolMultiplier() {
+      return rebirthCount >= 6 ? 2 : 1;
+    }
+
+    function getRebirthComboMultiplier() {
+      return rebirthCount >= 7 ? 2 : 1;
+    }
+
+    const ACHIEVEMENT_DEFS = [
+      { id: "p_100",       title: "First Hundred",                    desc: "Reach 100 Total Presses", check: () => totalPresses >= 100 },
+      { id: "p_10k",       title: "Ten Thousand Club",                desc: "Reach 10,000 Total Presses", check: () => totalPresses >= 10_000 },
+      { id: "p_1m",        title: "Millionaire Presser",              desc: "Reach 1,000,000 Total Presses", check: () => totalPresses >= 1_000_000 },
+      { id: "p_1b",        title: "Billionaire Presser",              desc: "Reach 1,000,000,000 Total Presses", check: () => totalPresses >= 1_000_000_000 },
+      { id: "p_1t",        title: "Trillionaire",                     desc: "Reach 1,000,000,000,000 Total Presses", check: () => totalPresses >= 1_000_000_000_000 },
+      { id: "p_100t",      title: "Penultimate Legend",               desc: "Reach 100,000,000,000,000 Presses", check: () => totalPresses >= GOAL || gameFinished },
+      { id: "smack_500",   title: "Press Apprentice",                 desc: "Do 500 Total Presses", check: () => totalSmacks >= 500 },
+      { id: "cash_10k",    title: "Pocket Change",                    desc: "Earn $10,000 Total Money", check: () => money >= 10_000 },
+      { id: "gun_owned",   title: "Beam In Hand",                     desc: "Buy Any Gun For Your Hand", check: () => Boolean(ownedGunKey) },
+      { id: "color_10",    title: "Color Hunter",                     desc: "Click 10 Special Colored Buttons", check: () => specialColorsClaimed >= 10 },
+      { id: "rebirth_1",   title: "Reborn Once",                      desc: "Complete Your First Rebirth", check: () => rebirthCount >= 1 },
+      { id: "engine_tub",  title: "Hot Tub & Engine",                 desc: "Own A Hot Tub And The Car Engine", check: () => hasCarEngine && HOTTUB_DEFS.some((t) => hotTubState[t.key].owned) },
+      { id: "all_done",    title: "Good Job! Your Done! Allll.... Done", desc: "Reach 100 Trillion Presses And Finish The Journey", check: () => gameFinished }
+    ];
+
+    function wipeAllCurrentAndPermanentUpgrades() {
+      stopHolding();
+      isHoldingF = false;
+      clearSpecialColor();
+      ownedGunKey = null;
+      equippedGunKey = null;
+      gunHeat = 0;
+      gunReloading = false;
+      comboState.streak = 0;
+      comboState.timeLeftSec = 0;
+      comboState.durationLv = 0;
+      comboState.maxStreakLv = 0;
+      comboState.powerLv = 0;
+      comboState.decaySaveLv = 0;
+
+      rageUpgrades.chargeLv = 0;
+      rageUpgrades.durationLv = 0;
+      rageUpgrades.powerLv = 0;
+
+      rebirthCount = 0;
+      hasAfkUpgrade = false;
+      hasRageUpgrade = false;
+      hasHoldUpgrade = false;
+      pressOMaticLevel = 1;
+      hasCarEngine = false;
+      bankedPresses = 0;
+      money = 0;
+      idleSeconds = 0;
+      afkActive = false;
+      rageMeter = 0;
+      rageSecondsLeft = 0;
+
+      for (const def of SPECIAL_BUTTON_DEFS) {
+        specialButtonState[def.key] = { pointsLv: 0, chanceLv: 0 };
+      }
+      for (const g of GUN_DEFS) {
+        gunState[g.key] = { owned: false, speedLv: 0, powerLv: 0, coolLv: 0 };
+      }
+      for (const b of SMACKBOT_DEFS) {
+        botState[b.key].count = 0;
+      }
+      for (const t of HOTTUB_DEFS) {
+        hotTubState[t.key].owned = false;
+      }
+      animateAllActiveBots();
+      switchToTab("button-tab");
+    }
+
+    function checkLastPressWipe() {
+      if (isLastPressWiped || endingSequenceRunning || gameFinished) return;
+      if (totalPresses >= LAST_PRESS_TARGET) {
+        totalPresses = LAST_PRESS_TARGET;
+        isLastPressWiped = true;
+        wipeAllCurrentAndPermanentUpgrades();
+        saveGame();
+      }
+    }
+
+    function saveGame() {
+      const payload = {
+        gameMode,
+        gameFinished,
+        isLastPressWiped,
+        totalPresses,
+        totalSmacks,
+        bankedPresses,
+        money,
+        specialColorsClaimed,
+        rebirthCount,
+        hasAfkUpgrade,
+        hasRageUpgrade,
+        hasHoldUpgrade,
+        pressOMaticLevel,
+        hasCarEngine,
+        ownedGunKey,
+        equippedGunKey,
+        comboUpgrades: {
+          durationLv: comboState.durationLv,
+          maxStreakLv: comboState.maxStreakLv,
+          powerLv: comboState.powerLv,
+          decaySaveLv: comboState.decaySaveLv
+        },
+        rageUpgrades: {
+          chargeLv: rageUpgrades.chargeLv,
+          durationLv: rageUpgrades.durationLv,
+          powerLv: rageUpgrades.powerLv
+        },
+        specialButtonState,
+        gunState,
+        botState,
+        hotTubState
+      };
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+        hasSavedGame = !gameFinished;
+      } catch (_) {}
+    }
+
+    function loadGame() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return false;
+        const data = JSON.parse(raw);
+        gameMode = MODE_MULT[data.gameMode] ? data.gameMode : "normal";
+        gameFinished = Boolean(data.gameFinished);
+        isLastPressWiped = Boolean(data.isLastPressWiped);
+        totalPresses = Number(data.totalPresses) || 0;
+        totalSmacks = Number(data.totalSmacks) || 0;
+        bankedPresses = Number(data.bankedPresses) || 0;
+        money = Number(data.money) || 0;
+        specialColorsClaimed = Number(data.specialColorsClaimed) || 0;
+        rebirthCount = Number(data.rebirthCount) || 0;
+        hasAfkUpgrade = Boolean(data.hasAfkUpgrade);
+        hasRageUpgrade = Boolean(data.hasRageUpgrade);
+        hasHoldUpgrade = Boolean(data.hasHoldUpgrade);
+        pressOMaticLevel = Number(data.pressOMaticLevel) || 1;
+        hasCarEngine = Boolean(data.hasCarEngine);
+        ownedGunKey = data.ownedGunKey || null;
+        equippedGunKey = data.equippedGunKey || null;
+
+        if (data.comboUpgrades) {
+          comboState.durationLv = Number(data.comboUpgrades.durationLv) || 0;
+          comboState.maxStreakLv = Number(data.comboUpgrades.maxStreakLv) || 0;
+          comboState.powerLv = Number(data.comboUpgrades.powerLv) || 0;
+          comboState.decaySaveLv = Number(data.comboUpgrades.decaySaveLv) || 0;
+        }
+        if (data.rageUpgrades) {
+          rageUpgrades.chargeLv = Number(data.rageUpgrades.chargeLv) || 0;
+          rageUpgrades.durationLv = Number(data.rageUpgrades.durationLv) || 0;
+          rageUpgrades.powerLv = Number(data.rageUpgrades.powerLv) || 0;
+        }
+
+        for (const def of SPECIAL_BUTTON_DEFS) {
+          if (data.specialButtonState && data.specialButtonState[def.key]) {
+            specialButtonState[def.key] = {
+              pointsLv: Number(data.specialButtonState[def.key].pointsLv) || 0,
+              chanceLv: Number(data.specialButtonState[def.key].chanceLv) || 0
+            };
+          }
+        }
+        for (const g of GUN_DEFS) {
+          if (data.gunState && data.gunState[g.key]) {
+            gunState[g.key] = {
+              owned: Boolean(data.gunState[g.key].owned),
+              speedLv: Number(data.gunState[g.key].speedLv) || 0,
+              powerLv: Number(data.gunState[g.key].powerLv) || 0,
+              coolLv: Number(data.gunState[g.key].coolLv) || 0
+            };
+          }
+        }
+        for (const b of SMACKBOT_DEFS) {
+          if (data.botState && data.botState[b.key]) {
+            botState[b.key] = { count: Number(data.botState[b.key].count) || 0 };
+          }
+        }
+        for (const t of HOTTUB_DEFS) {
+          if (data.hotTubState && data.hotTubState[t.key]) {
+            hotTubState[t.key] = { owned: Boolean(data.hotTubState[t.key].owned) };
+          }
+        }
+
+        if (!gameFinished && totalPresses >= LAST_PRESS_TARGET) {
+          totalPresses = LAST_PRESS_TARGET;
+          isLastPressWiped = true;
+          wipeAllCurrentAndPermanentUpgrades();
+        }
+
+        hasSavedGame = !gameFinished;
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function startNewGame(selectedMode) {
+      gameMode = selectedMode;
+      resetRunStateForNewGame();
+      saveGame();
+      document.getElementById("title-screen").classList.add("hidden");
+      updateUI();
+    }
+
+    function openTitleScreen(showMenuCard = false) {
+      stopHolding();
+      isHoldingF = false;
+      const titleEl = document.getElementById("title-screen");
+      const giantBtn = document.getElementById("giant-title-btn");
+      const menuCard = document.getElementById("menu-card");
+      const diffBox = document.getElementById("difficulty-box");
+      const contBtn = document.getElementById("continue-game-btn");
+      const subEl = document.getElementById("menu-subtitle");
+
+      titleEl.classList.remove("hidden");
+      giantBtn.style.display = showMenuCard ? "none" : "flex";
+      menuCard.classList.toggle("visible", showMenuCard);
+      diffBox.classList.remove("visible");
+      contBtn.disabled = !hasSavedGame || gameFinished;
+      subEl.textContent = gameFinished
+        ? "You Finished All 100 Trillion Presses — Continue Locked!"
+        : "Choose How You Want To Play";
+    }
+
+    function startHundredTrillionEnding() {
+      if (endingSequenceRunning) return;
+      endingSequenceRunning = true;
+      stopHolding();
+      isHoldingF = false;
+      clearSpecialColor();
+      clearEndingTimers();
+
+      const endingScreen = document.getElementById("ending-screen");
+      const endingMsg = document.getElementById("ending-message");
+      const popup = document.getElementById("ending-popup");
+
+      endingMsg.innerHTML = "";
+      popup.classList.remove("visible");
+      endingScreen.classList.add("active");
+
+      startScaryMusic();
+
+      scheduleEndingTimeout(() => {
+        stopScaryMusic();
+        const words = ENDING_TEXT.split(" ");
+        const wordIntervalMs = 560;
+
+        words.forEach((word, index) => {
+          scheduleEndingTimeout(() => {
+            const span = document.createElement("span");
+            span.className = "shaky-word";
+            span.textContent = word;
+            endingMsg.appendChild(span);
+          }, index * wordIntervalMs);
+        });
+
+        const messageTotalMs = words.length * wordIntervalMs + 800;
+
+        scheduleEndingTimeout(() => {
+          startScaryMusic();
+        }, messageTotalMs);
+
+        scheduleEndingTimeout(() => {
+          stopScaryMusic();
+          playHighPitchedScream();
+
+          scheduleEndingTimeout(() => {
+            gameFinished = true;
+            hasSavedGame = false;
+            saveGame();
+            popup.classList.add("visible");
+            endingScreen.classList.remove("active");
+            openTitleScreen(true);
+            updateUI();
+
+            scheduleEndingTimeout(() => {
+              popup.classList.remove("visible");
+              endingSequenceRunning = false;
+            }, 5000);
+          }, 1650);
+        }, messageTotalMs + 12_000);
+      }, 22_000);
+    }
+
+    function toggleMilestonesModal(forceState = null) {
+      const backdrop = document.getElementById("milestones-backdrop");
+      const shouldOpen = forceState !== null ? forceState : !backdrop.classList.contains("open");
+      backdrop.classList.toggle("open", shouldOpen);
+      if (shouldOpen) {
+        stopHolding();
+        isHoldingF = false;
+        renderMilestonesModal();
+      }
+    }
+
+    function renderMilestonesModal() {
+      const unlockedCount = ACHIEVEMENT_DEFS.filter((a) => a.check()).length;
+      document.getElementById("achievements-count-summary").textContent =
+        `Unlocked: ${unlockedCount} / ${ACHIEVEMENT_DEFS.length}`;
+
+      document.getElementById("achievements-list").innerHTML = ACHIEVEMENT_DEFS.map((ach) => {
+        const done = ach.check();
+        return `
+          <div class="ach-item ${done ? "unlocked" : ""}">
+            <div>
+              <div><strong>${done ? "🏅 " : "🔒 "}${ach.title}</strong></div>
+              <div class="sub">${ach.desc}</div>
+            </div>
+            <div class="ach-badge">${done ? "Unlocked" : "Locked"}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function getActiveSpecialDef() {
+      if (!activeSpecialKey) return null;
+      return SPECIAL_BUTTON_DEFS.find((d) => d.key === activeSpecialKey) || null;
+    }
+
+    function getEquippedGunDef() {
+      if (!equippedGunKey || !gunState[equippedGunKey].owned) {
+        equippedGunKey = null;
+        return null;
+      }
+      return GUN_DEFS.find((g) => g.key === equippedGunKey) || null;
+    }
+
+    function getGunHeatDurationSec(g) {
+      const coolLv = gunState[g.key].coolLv || 0;
+      return g.baseHeatSec * (1 + coolLv * 0.35) * getRebirthGunCoolMultiplier();
+    }
+
+    function getGunReloadDurationMs() {
+      return rebirthCount >= 6 ? Math.floor(GUN_RELOAD_MS * 0.65) : GUN_RELOAD_MS;
+    }
+
+    function toggleInventory(forceState = null) {
+      const backdrop = document.getElementById("inventory-backdrop");
+      const shouldOpen = forceState !== null ? forceState : !backdrop.classList.contains("open");
+      backdrop.classList.toggle("open", shouldOpen);
+      if (shouldOpen) {
+        isHoldingF = false;
+        stopHolding();
+        renderInventoryModal();
+      }
+    }
+
+    window.addEventListener("keydown", (e) => {
+      const tag = document.activeElement ? document.activeElement.tagName : "";
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
+
+      if (endingSequenceRunning) return;
+
+      if (e.code === "Escape") {
+        toggleInventory(false);
+        toggleMilestonesModal(false);
+        return;
+      }
+
+      if (!document.getElementById("title-screen").classList.contains("hidden")) return;
+      if (document.getElementById("milestones-backdrop").classList.contains("open")) return;
+
+      if (e.code === "Space") {
+        e.preventDefault();
+        playUiClickSfx();
+        toggleInventory();
+      } else if (e.code === "KeyF") {
+        e.preventDefault();
+        if (!document.getElementById("inventory-backdrop").classList.contains("open")) {
+          isHoldingF = true;
+          updateUI();
+        }
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      if (e.code === "KeyF") {
+        isHoldingF = false;
+        updateUI();
+      }
+    });
+
+    window.addEventListener("blur", () => {
+      isHoldingF = false;
+      stopHolding();
+    });
+
+    function getHotTubSmackMultiplier() {
+      let mult = 1;
+      for (const t of HOTTUB_DEFS) {
+        if (hotTubState[t.key].owned) mult *= t.mult;
+      }
+      return mult;
+    }
+
+    function getEngineMultiplier() {
+      return hasCarEngine ? 2 : 1;
+    }
+
+    function getRageMultiplier() {
+      return rageSecondsLeft > 0 ? getRageMultValue() : 1;
+    }
+
+    function getTapPower() {
+      return 1 * getEngineMultiplier() * getRageMultiplier() * getRebirthPressMultiplier();
+    }
+
+    function getSmackBatchPresses() {
+      let baseSmackPower = 0;
+      for (const b of SMACKBOT_DEFS) {
+        baseSmackPower += botState[b.key].count * b.basePower;
+      }
+      return baseSmackPower * getHotTubSmackMultiplier() * getRebirthSmackMultiplier() * getEngineMultiplier() * getRebirthPressMultiplier();
+    }
+
+    function getGunIntervalMs(g) {
+      const st = gunState[g.key];
+      return Math.max(30, Math.floor(g.intervalMs * Math.pow(0.86, st.speedLv)));
+    }
+
+    function getHeldGunShotPresses() {
+      const g = getEquippedGunDef();
+      if (!g || !isHoldingF || gunReloading) return 0;
+      const st = gunState[g.key];
+      const powerMult = Math.pow(1.4, st.powerLv);
+      return g.basePower * powerMult * getEngineMultiplier() * getRebirthPressMultiplier();
+    }
+
+    function getGunBuyCost(g) {
+      return getPrice(g.baseCost);
+    }
+
+    function getGunSpeedCost(g) {
+      return getPrice(Math.floor(g.baseCost * 1.4 * Math.pow(2.5, gunState[g.key].speedLv)));
+    }
+
+    function getGunPowerCost(g) {
+      return getPrice(Math.floor(g.baseCost * 1.6 * Math.pow(2.6, gunState[g.key].powerLv)));
+    }
+
+    function getGunCoolCost(g) {
+      return getPrice(Math.floor(g.baseCost * 1.25 * Math.pow(2.3, gunState[g.key].coolLv)));
+    }
+
+    function getBotCost(b) {
+      return getPrice(Math.floor(b.baseCost * Math.pow(b.growth, botState[b.key].count)));
+    }
+
+    function getSpecialPoints(def) {
+      const st = specialButtonState[def.key];
+      return Math.floor(def.basePoints * Math.pow(1.65, st.pointsLv) * getEngineMultiplier() * getRebirthPressMultiplier());
+    }
+
+    function getSpecialWeight(def) {
+      const st = specialButtonState[def.key];
+      return def.baseWeight * (1 + st.chanceLv * 0.45);
+    }
+
+    function getSpecialPointUpgradeCost(def) {
+      return getPrice(Math.floor(def.baseCost * Math.pow(2.4, specialButtonState[def.key].pointsLv)));
+    }
+
+    function getSpecialChanceUpgradeCost(def) {
+      return getPrice(Math.floor(def.baseCost * 1.3 * Math.pow(2.3, specialButtonState[def.key].chanceLv)));
+    }
+
+    function getRebirthRequirement(nextRebirthNum) {
+      return {
+        pressesReq: Math.floor(250_000 * Math.pow(38, nextRebirthNum - 1)),
+        moneyReq: getPrice(Math.floor(50_000 * Math.pow(50, nextRebirthNum - 1)))
+      };
+    }
+
+    function getRebirthPerkSummary(rebirthNum) {
+      if (rebirthNum === 1) return "Permanent AFK Mode 10s Idle = Auto Click + Smack Bots";
+      if (rebirthNum === 2) return "Permanent Rage Mode & Ragemode Upgrades Tab";
+      if (rebirthNum === 3) return "Rebirth Surge: Permanent 2x All Presses";
+      if (rebirthNum === 4) return "Deep Pockets: Permanent 1.5x Money From Press-O-Matic";
+      if (rebirthNum === 5) return "Turbo Smacks: Permanent 2.5x Smack Bot Output";
+      if (rebirthNum === 6) return "Cryo Guns: Permanent 2x Gun Heat Time & Faster Reload";
+      if (rebirthNum === 7) return "Combo Overdrive: Permanent 2x Combo Bonus Presses";
+      if (rebirthNum === 8) return "Hyper Surge: Permanent 5x All Presses";
+      if (rebirthNum === 9) return "Golden Vault: Permanent 3x Money From Press-O-Matic";
+      if (rebirthNum === 10) return "Titan Ascendancy: Permanent 10x All Presses & 2x Money";
+      return "Greater Ascendancy: Stack More Rebirths Toward 100 Trillion";
+    }
+
+    function getAvgPressesPerSec() {
+      const smackPps = getSmackBatchPresses() / (SMACK_INTERVAL_MS / 1000);
+      const afkClickRatePerSec = hasHoldUpgrade ? (1000 / HOLD_REPEAT_MS) : 1;
+      const afkPps = (hasAfkUpgrade && afkActive)
+        ? (1 * getEngineMultiplier() * getRebirthPressMultiplier() * afkClickRatePerSec)
+        : 0;
+      const g = getEquippedGunDef();
+      const heldGunPps = (g && !gunReloading)
+        ? ((g.basePower * Math.pow(1.4, gunState[g.key].powerLv) * getEngineMultiplier() * getRebirthPressMultiplier()) / (getGunIntervalMs(g) / 1000))
+        : 0;
+      return smackPps + afkPps + (isHoldingF ? heldGunPps : 0);
+    }
+
+    function getMoneyFromPresses(pressCount) {
+      return (pressCount / 4) * pressOMaticLevel * getRebirthCashMultiplier();
+    }
+
+    function formatNum(num) {
+      return Math.floor(num).toLocaleString("en-US");
+    }
+
+    function formatMoney(num) {
+      if (Number.isInteger(num)) return "$" + num.toLocaleString("en-US");
+      return "$" + num.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function triggerButtonVisualSmack() {
+      const btn = document.getElementById("red-button");
+      btn.classList.remove("smacked");
+      void btn.offsetWidth;
+      btn.classList.add("smacked");
+      setTimeout(() => btn.classList.remove("smacked"), 120);
+    }
+
+    function flashLightBeam(beamColor) {
+      const beam = document.getElementById("light-beam");
+      const gunEl = document.getElementById("held-gun");
+      beam.style.background = `linear-gradient(90deg, ${beamColor}, #ffffff)`;
+      beam.style.boxShadow = `0 0 14px ${beamColor}`;
+      gunEl.style.borderColor = beamColor;
+      beam.classList.add("active");
+      gunEl.classList.add("firing");
+      setTimeout(() => {
+        beam.classList.remove("active");
+        gunEl.classList.remove("firing");
+      }, 65);
+    }
+
+    function animateBot(id, count) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (count <= 0) {
+        el.classList.remove("active");
+        return;
+      }
+      el.classList.add("active");
+      el.classList.remove("swinging");
+      void el.offsetWidth;
+      el.classList.add("swinging");
+    }
+
+    function animateAllActiveBots() {
+      animateBot("cardboard-bot", botState.cardboard.count);
+      animateBot("metal-bot", botState.metal.count);
+      animateBot("emerald-bot", botState.emerald.count);
+      animateBot("ruby-bot", botState.ruby.count);
+    }
+
+    function resetIdleTimer() {
+      idleSeconds = 0;
+      afkActive = false;
+    }
+
+    function addPresses(amount, smacksAdded = 0) {
+      if (endingSequenceRunning || gameFinished) return;
+      totalPresses += amount;
+      bankedPresses += amount;
+      totalSmacks += smacksAdded;
+      if (totalPresses >= LAST_PRESS_TARGET) {
+        totalPresses = LAST_PRESS_TARGET;
+        checkLastPressWipe();
+      }
+    }
+
+    function handleUserClickChargeRage() {
+      if (!hasRageUpgrade || rageSecondsLeft > 0) return;
+      rageMeter = Math.min(100, rageMeter + getRageChargePerClick());
+      if (rageMeter >= 100) {
+        rageMeter = 0;
+        rageSecondsLeft = getRageDurationSec();
+        playRageStartSfx();
+      }
+    }
+
+    function advanceComboOnPress() {
+      const maxStreak = getComboMaxStreak();
+      comboState.streak = Math.min(maxStreak, comboState.streak + 1);
+      comboState.timeLeftSec = getComboDurationSec();
+      playComboAdvanceSfx(comboState.streak);
+      return getComboBonusPerStreak();
+    }
+
+    function pressButtonOnce() {
+      if (endingSequenceRunning || gameFinished) return;
+
+      if (isLastPressWiped && totalPresses >= LAST_PRESS_TARGET) {
+        totalPresses = GOAL;
+        totalSmacks += 1;
+        playButtonPressSfx(1, false);
+        triggerButtonVisualSmack();
+        updateUI();
+        startHundredTrillionEnding();
+        return;
+      }
+
+      resetIdleTimer();
+      const specialDef = getActiveSpecialDef();
+      if (specialDef) {
+        specialColorsClaimed += 1;
+        playSpecialColorSfx();
+        advanceComboOnPress();
+        addPresses(getSpecialPoints(specialDef), 1);
+        clearSpecialColor();
+      } else {
+        playButtonPressSfx(comboState.streak, rageSecondsLeft > 0);
+        handleUserClickChargeRage();
+        const comboBonus = advanceComboOnPress();
+        addPresses(getTapPower() + comboBonus, 1);
+      }
+      triggerButtonVisualSmack();
+      updateUI();
+    }
+
+    function stopHolding() {
+      if (holdTimer !== null) {
+        clearInterval(holdTimer);
+        holdTimer = null;
+      }
+    }
+
+    function clearSpecialColor() {
+      activeSpecialKey = null;
+      if (specialHideTimeout) {
+        clearTimeout(specialHideTimeout);
+        specialHideTimeout = null;
+      }
+    }
+
+    function trySpawnSpecialColor() {
+      if (activeSpecialKey) return;
+      const totalWeight = SPECIAL_BUTTON_DEFS.reduce((sum, def) => sum + getSpecialWeight(def), 0);
+      let roll = Math.random() * totalWeight;
+      let chosen = SPECIAL_BUTTON_DEFS[0];
+
+      for (const def of SPECIAL_BUTTON_DEFS) {
+        roll -= getSpecialWeight(def);
+        if (roll <= 0) {
+          chosen = def;
+          break;
+        }
+      }
+
+      activeSpecialKey = chosen.key;
+      if (specialHideTimeout) clearTimeout(specialHideTimeout);
+      specialHideTimeout = setTimeout(() => {
+        clearSpecialColor();
+        updateUI();
+      }, 3500);
+      updateUI();
+    }
+
+    function performRebirth() {
+      const nextNum = rebirthCount + 1;
+      const { pressesReq, moneyReq } = getRebirthRequirement(nextNum);
+      if (totalPresses < pressesReq || money < moneyReq) return;
+
+      playRebirthSfx();
+      stopHolding();
+      clearSpecialColor();
+      ownedGunKey = null;
+      equippedGunKey = null;
+      isHoldingF = false;
+      gunHeat = 0;
+      gunReloading = false;
+      comboState.streak = 0;
+      comboState.timeLeftSec = 0;
+      rebirthCount = nextNum;
+
+      if (rebirthCount >= 1) hasAfkUpgrade = true;
+      if (rebirthCount >= 2) hasRageUpgrade = true;
+
+      totalPresses = 0;
+      totalSmacks = 0;
+      bankedPresses = 0;
+      money = 0;
+      pressOMaticLevel = 1;
+      hasHoldUpgrade = false;
+      hasCarEngine = false;
+
+      for (const g of GUN_DEFS) {
+        gunState[g.key] = { owned: false, speedLv: 0, powerLv: 0, coolLv: 0 };
+      }
+      for (const b of SMACKBOT_DEFS) {
+        botState[b.key].count = 0;
+      }
+      botState.metal.count = 1;
+
+      for (const t of HOTTUB_DEFS) {
+        hotTubState[t.key].owned = false;
+      }
+
+      idleSeconds = 0;
+      afkActive = false;
+      rageMeter = 0;
+      rageSecondsLeft = 0;
+
+      animateAllActiveBots();
+      saveGame();
+      updateUI();
+    }
+
+    function renderInventoryModal() {
+      const list = document.getElementById("inventory-list");
+      const gun = ownedGunKey ? GUN_DEFS.find((g) => g.key === ownedGunKey) : null;
+
+      if (!gun || !gunState[gun.key].owned) {
+        list.innerHTML = `<div class="sub" style="margin-top:12px;">You Don't Own A Gun Yet. Buy 1 Gun In Gun Upgrades!</div>`;
+        return;
+      }
+
+      const isEq = equippedGunKey === gun.key;
+      const st = gunState[gun.key];
+      list.innerHTML = `
+        <div class="inv-item ${isEq ? "equipped-row" : ""}">
+          <div>
+            <div><strong>${gun.name}</strong> <span class="important-red">${gun.desc}</span></div>
+            <div class="sub">Speed Lv.${st.speedLv} &bull; Power Lv.${st.powerLv} &bull; Cooler Lv.${st.coolLv} <span class="important-red">${getGunHeatDurationSec(gun).toFixed(1)}s Heat Time</span></div>
+          </div>
+          <button class="mini-btn" data-equip-gun="${gun.key}" type="button">
+            ${isEq ? "In Hand <span class='important-red'>Click To Unequip</span>" : "Hold In Hand"}
+          </button>
+        </div>
+      `;
+
+      list.querySelectorAll("[data-equip-gun]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          playUiClickSfx();
+          const key = btn.getAttribute("data-equip-gun");
+          equippedGunKey = equippedGunKey === key ? null : key;
+          gunHeat = 0;
+          gunReloading = false;
+          saveGame();
+          updateUI();
+          renderInventoryModal();
+        });
+      });
+    }
+
+    function renderRageTab() {
+      const chargeAmt = getRageChargePerClick();
+      const durSec = getRageDurationSec();
+      const multVal = getRageMultValue();
+
+      document.getElementById("rage-summary").textContent =
+        `Rage Charge: +${chargeAmt}% / Click | Rage Time: ${durSec}s | Rage Mult: ${multVal}x`;
+
+      const chargeCost = getRageChargeCost();
+      const durCost = getRageDurationCost();
+      const pwrCost = getRagePowerCost();
+
+      const items = [
+        {
+          id: "rage-charge",
+          title: "+Rage Charge",
+          sub: `Currently +${chargeAmt}% Per Click <span class="important-red">Lv.${rageUpgrades.chargeLv}</span> — +3% Per Level`,
+          cost: chargeCost,
+          onBuy: () => { rageUpgrades.chargeLv += 1; }
+        },
+        {
+          id: "rage-dur",
+          title: "+Rage Duration",
+          sub: `Currently ${durSec}s Active Time <span class="important-red">Lv.${rageUpgrades.durationLv}</span> — +5s Per Level`,
+          cost: durCost,
+          onBuy: () => { rageUpgrades.durationLv += 1; }
+        },
+        {
+          id: "rage-pwr",
+          title: "+Rage Multiplier",
+          sub: `Currently ${multVal}x Presses During Rage <span class="important-red">Lv.${rageUpgrades.powerLv}</span> — +5x Per Level`,
+          cost: pwrCost,
+          onBuy: () => { rageUpgrades.powerLv += 1; }
+        }
+      ];
+
+      const list = document.getElementById("rage-upgrades-list");
+      list.innerHTML = items.map((item) => `
+        <button class="buy-btn" data-rage-buy="${item.id}" type="button" ${money < item.cost ? "disabled" : ""}>
+          <div>
+            <div>Buy <strong>${item.title}</strong></div>
+            <div class="sub">${item.sub}</div>
+          </div>
+          <div class="cost">${formatMoney(item.cost)}</div>
+        </button>
+      `).join("");
+
+      list.querySelectorAll("[data-rage-buy]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          resetIdleTimer();
+          const id = btn.getAttribute("data-rage-buy");
+          const item = items.find((x) => x.id === id);
+          if (item && money >= item.cost) {
+            money -= item.cost;
+            item.onBuy();
+            playBuyUpgradeSfx();
+            saveGame();
+            updateUI();
+          }
+        });
+      });
+    }
+
+    function renderComboTab() {
+      const durationSec = getComboDurationSec().toFixed(1);
+      const maxStreak = getComboMaxStreak();
+      const powerPct = comboState.powerLv * 10;
+      const decaySavePct = Math.min(85, comboState.decaySaveLv * 15);
+
+      document.getElementById("combo-summary").textContent =
+        `Streak Timer: ${durationSec}s | Max Streak: ${maxStreak} | Bonus Power: +${powerPct}% | Decay Slow: ${decaySavePct}%`;
+
+      const durCost = getComboDurationCost();
+      const maxCost = getComboMaxStreakCost();
+      const pwrCost = getComboPowerCost();
+      const saveCost = getComboDecaySaveCost();
+
+      const upgrades = [
+        {
+          id: "combo-dur",
+          title: "+Streak Time",
+          sub: `Currently ${durationSec}s Before Reset <span class="important-red">Lv.${comboState.durationLv}</span> — +0.5s Per Level`,
+          cost: durCost,
+          onBuy: () => { comboState.durationLv += 1; }
+        },
+        {
+          id: "combo-max",
+          title: "+Max Streak",
+          sub: `Currently Up To ${maxStreak} Combo <span class="important-red">Lv.${comboState.maxStreakLv}</span> — +5 Max Streak Per Level`,
+          cost: maxCost,
+          onBuy: () => { comboState.maxStreakLv += 1; }
+        },
+        {
+          id: "combo-pwr",
+          title: "+Combo Power",
+          sub: `Currently +${powerPct}% Bonus Presses From Streak <span class="important-red">Lv.${comboState.powerLv}</span> — +10% Per Level`,
+          cost: pwrCost,
+          onBuy: () => { comboState.powerLv += 1; }
+        },
+        {
+          id: "combo-save",
+          title: "Auto-Keep Streak",
+          sub: `Currently Slows Timer Drain By ${decaySavePct}% <span class="important-red">Lv.${comboState.decaySaveLv}</span> — +15% Per Level`,
+          cost: saveCost,
+          onBuy: () => { comboState.decaySaveLv += 1; }
+        }
+      ];
+
+      const list = document.getElementById("combo-upgrades-list");
+      list.innerHTML = upgrades.map((u) => `
+        <button class="buy-btn" data-combo-buy="${u.id}" type="button" ${money < u.cost ? "disabled" : ""}>
+          <div>
+            <div>Buy <strong>${u.title}</strong></div>
+            <div class="sub">${u.sub}</div>
+          </div>
+          <div class="cost">${formatMoney(u.cost)}</div>
+        </button>
+      `).join("");
+
+      list.querySelectorAll("[data-combo-buy]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          resetIdleTimer();
+          const id = btn.getAttribute("data-combo-buy");
+          const item = upgrades.find((x) => x.id === id);
+          if (item && money >= item.cost) {
+            money -= item.cost;
+            item.onBuy();
+            playBuyUpgradeSfx();
+            saveGame();
+            updateUI();
+          }
+        });
+      });
+    }
+
+    function renderButtonTab() {
+      const holdCost = getPrice(BASE_HOLD_UPGRADE_COST);
+      const holdBtn = document.getElementById("buy-hold-btn");
+      document.getElementById("hold-status").innerHTML = hasHoldUpgrade
+        ? `Hold-To-Press: Unlocked <span class="important-red">Hold &amp; AFK Clicks Are Rapid!</span>`
+        : `Hold-To-Press: Locked <span class="important-red">Tap Only</span>`;
+
+      if (!hasHoldUpgrade) {
+        holdBtn.disabled = money < holdCost;
+        holdBtn.innerHTML = `<div><div>Buy <strong>Hold-To-Press</strong></div><div class="sub">Hold Button Down &amp; Boost AFK Clicks Rapidly</div></div><div class="cost">${formatMoney(holdCost)}</div>`;
+      } else {
+        holdBtn.disabled = true;
+        holdBtn.innerHTML = `<div><div><strong>Hold-To-Press</strong> Owned</div><div class="sub">Rapid Hold &amp; Rapid AFK Active</div></div><div class="cost">Owned</div>`;
+      }
+
+      const container = document.getElementById("special-button-upgrades");
+      const totalWeight = SPECIAL_BUTTON_DEFS.reduce((sum, def) => sum + getSpecialWeight(def), 0);
+
+      container.innerHTML = SPECIAL_BUTTON_DEFS.map((def) => {
+        const st = specialButtonState[def.key];
+        const pts = getSpecialPoints(def);
+        const chancePct = ((getSpecialWeight(def) / totalWeight) * 100).toFixed(1);
+        const ptCost = getSpecialPointUpgradeCost(def);
+        const chanceCost = getSpecialChanceUpgradeCost(def);
+
+        return `
+          <div class="btn-upgrade-card">
+            <div>
+              <div><strong style="color:${def.labelColor};">${def.name}</strong></div>
+              <div class="sub">+${formatNum(pts)} Presses <span class="important-red">Pts Lv.${st.pointsLv}</span> &bull; ${chancePct}% Chance <span class="important-red">Chance Lv.${st.chanceLv}</span></div>
+            </div>
+            <div class="mini-actions">
+              <button class="mini-btn" data-sp-pt="${def.key}" ${money < ptCost ? "disabled" : ""}>+Points <span class="important-red">${formatMoney(ptCost)}</span></button>
+              <button class="mini-btn" data-sp-chance="${def.key}" ${money < chanceCost ? "disabled" : ""}>+Chance <span class="important-red">${formatMoney(chanceCost)}</span></button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      container.querySelectorAll("[data-sp-pt]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          resetIdleTimer();
+          const def = SPECIAL_BUTTON_DEFS.find((d) => d.key === btn.getAttribute("data-sp-pt"));
+          const cost = getSpecialPointUpgradeCost(def);
+          if (money >= cost) {
+            money -= cost;
+            specialButtonState[def.key].pointsLv += 1;
+            playBuyUpgradeSfx();
+            saveGame();
+            updateUI();
+          }
+        });
+      });
+
+      container.querySelectorAll("[data-sp-chance]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          resetIdleTimer();
+          const def = SPECIAL_BUTTON_DEFS.find((d) => d.key === btn.getAttribute("data-sp-chance"));
+          const cost = getSpecialChanceUpgradeCost(def);
+          if (money >= cost) {
+            money -= cost;
+            specialButtonState[def.key].chanceLv += 1;
+            playBuyUpgradeSfx();
+            saveGame();
+            updateUI();
+          }
+        });
+      });
+    }
+
+    function renderGunTab() {
+      const currentGun = ownedGunKey ? GUN_DEFS.find((g) => g.key === ownedGunKey) : null;
+      document.getElementById("gun-summary").innerHTML = currentGun
+        ? `Gun Owned: ${currentGun.name} <span class="important-red">Max 1 Gun — Buying Another Replaces It</span>`
+        : `Gun Owned: None <span class="important-red">You Can Only Own 1 Gun</span>`;
+
+      const list = document.getElementById("gun-shop-list");
+      list.innerHTML = GUN_DEFS.map((g) => {
+        const st = gunState[g.key];
+        const buyCost = getGunBuyCost(g);
+        const spdCost = getGunSpeedCost(g);
+        const pwrCost = getGunPowerCost(g);
+        const coolCost = getGunCoolCost(g);
+        const intervalSec = (getGunIntervalMs(g) / 1000).toFixed(2);
+        const heatDurSec = getGunHeatDurationSec(g).toFixed(1);
+        const buyLabel = st.owned
+          ? `Owned <span class="important-red">1 Max</span>`
+          : (ownedGunKey ? `Switch To This Gun <span class="important-red">${formatMoney(buyCost)}</span>` : `Buy <span class="important-red">${formatMoney(buyCost)}</span>`);
+
+        return `
+          <div class="btn-upgrade-card">
+            <div style="width:100%;">
+              <div><strong style="color:${g.beamColor};">${g.name}</strong> ${st.owned ? '<span class="important-red">Equipped Slot Owned</span>' : ""}</div>
+              <div class="sub"><span class="important-red">${g.desc}</span> &bull; Fire: ${intervalSec}s &bull; Heat Limit: ${heatDurSec}s <span class="important-red">Spd Lv.${st.speedLv}, Pwr Lv.${st.powerLv}, Cool Lv.${st.coolLv}</span></div>
+              <div class="mini-actions" style="margin-top:8px;">
+                <button class="mini-btn" data-gun-buy="${g.key}" ${st.owned || money < buyCost ? "disabled" : ""}>${buyLabel}</button>
+                <button class="mini-btn" data-gun-spd="${g.key}" ${!st.owned || money < spdCost ? "disabled" : ""}>+Faster <span class="important-red">${formatMoney(spdCost)}</span></button>
+                <button class="mini-btn" data-gun-pwr="${g.key}" ${!st.owned || money < pwrCost ? "disabled" : ""}>+Presses <span class="important-red">${formatMoney(pwrCost)}</span></button>
+                <button class="mini-btn" data-gun-cool="${g.key}" ${!st.owned || money < coolCost ? "disabled" : ""}>+Cooler <span class="important-red">${formatMoney(coolCost)}</span></button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      list.querySelectorAll("[data-gun-buy]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          resetIdleTimer();
+          const g = GUN_DEFS.find((item) => item.key === btn.getAttribute("data-gun-buy"));
+          const cost = getGunBuyCost(g);
+          if (!gunState[g.key].owned && money >= cost) {
+            money -= cost;
+            for (const item of GUN_DEFS) {
+              gunState[item.key].owned = false;
+            }
+            gunState[g.key].owned = true;
+            ownedGunKey = g.key;
+            equippedGunKey = g.key;
+            gunHeat = 0;
+            gunReloading = false;
+            playBuyUpgradeSfx();
+            saveGame();
+            updateUI();
+          }
+        });
+      });
+
+      list.querySelectorAll("[data-gun-spd]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          resetIdleTimer();
+          const g = GUN_DEFS.find((item) => item.key === btn.getAttribute("data-gun-spd"));
+          const cost = getGunSpeedCost(g);
+          if (gunState[g.key].owned && money >= cost) {
+            money -= cost;
+            gunState[g.key].speedLv += 1;
+            playBuyUpgradeSfx();
+            saveGame();
+            updateUI();
+          }
+        });
+      });
+
+      list.querySelectorAll("[data-gun-pwr]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          resetIdleTimer();
+          const g = GUN_DEFS.find((item) => item.key === btn.getAttribute("data-gun-pwr"));
+          const cost = getGunPowerCost(g);
+          if (gunState[g.key].owned && money >= cost) {
+            money -= cost;
+            gunState[g.key].powerLv += 1;
+            playBuyUpgradeSfx();
+            saveGame();
+            updateUI();
+          }
+        });
+      });
+
+      list.querySelectorAll("[data-gun-cool]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          resetIdleTimer();
+          const g = GUN_DEFS.find((item) => item.key === btn.getAttribute("data-gun-cool"));
+          const cost = getGunCoolCost(g);
+          if (gunState[g.key].owned && money >= cost) {
+            money -= cost;
+            gunState[g.key].coolLv += 1;
+            playBuyUpgradeSfx();
+            saveGame();
+            updateUI();
+          }
+        });
+      });
+    }
+
+    function renderSmackbotTab() {
+      document.getElementById("bots-summary").textContent =
+        SMACKBOT_DEFS.map((b) => `${b.name.split(" ")[0]}: ${botState[b.key].count}`).join(" | ");
+
+      const list = document.getElementById("smackbot-shop-list");
+      list.innerHTML = SMACKBOT_DEFS.map((b) => {
+        const count = botState[b.key].count;
+        const cost = getBotCost(b);
+        return `
+          <button class="buy-btn" data-bot-buy="${b.key}" type="button" ${money < cost ? "disabled" : ""}>
+            <div>
+              <div>Buy <strong>${b.name}</strong> <span class="important-red">#${count + 1}</span></div>
+              <div class="sub">${formatNum(b.basePower)} Base Presses Per Smack</div>
+            </div>
+            <div class="cost">${formatMoney(cost)}</div>
+          </button>
+        `;
+      }).join("");
+
+      list.querySelectorAll("[data-bot-buy]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          resetIdleTimer();
+          const b = SMACKBOT_DEFS.find((item) => item.key === btn.getAttribute("data-bot-buy"));
+          const cost = getBotCost(b);
+          if (money >= cost) {
+            money -= cost;
+            botState[b.key].count += 1;
+            playBuyUpgradeSfx();
+            animateAllActiveBots();
+            saveGame();
+            updateUI();
+          }
+        });
+      });
+    }
+
+    function renderMultipliersTab() {
+      const multBtn = document.getElementById("buy-mult-btn");
+      document.getElementById("multiplier-status").innerHTML =
+        `Current Press-O-Matic Level: 1x <span class="important-red">Smack Multiplier: ${getHotTubSmackMultiplier()}x</span>`;
+      document.getElementById("multiplier-status").innerHTML =
+        `Current Press-O-Matic Level: ${pressOMaticLevel}x <span class="important-red">Smack Multiplier: ${getHotTubSmackMultiplier()}x</span>`;
+
+      if (pressOMaticLevel < 12) {
+        const nextLevel = pressOMaticLevel + 1;
+        const cost = getPrice(MULT_COSTS[nextLevel]);
+        multBtn.disabled = money < cost;
+        multBtn.innerHTML = `<div><div>Upgrade Press-O-Matic To <strong>${nextLevel}x</strong></div><div class="sub">Unlocks After ${pressOMaticLevel}x</div></div><div class="cost">${formatMoney(cost)}</div>`;
+      } else {
+        multBtn.disabled = true;
+        multBtn.innerHTML = `<div><div>Press-O-Matic Maxed At <strong>12x</strong></div><div class="sub">All Multipliers Unlocked!</div></div><div class="cost">Max</div>`;
+      }
+
+      const tubList = document.getElementById("hottub-shop-list");
+      tubList.innerHTML = HOTTUB_DEFS.map((t) => {
+        const owned = hotTubState[t.key].owned;
+        const tubCost = getPrice(t.cost);
+        return `
+          <button class="buy-btn" data-tub-buy="${t.key}" type="button" ${owned || money < tubCost ? "disabled" : ""}>
+            <div>
+              <div>Buy <strong>${t.name}</strong></div>
+              <div class="sub">Multiplies All Your Smacks By <strong>${t.mult}x</strong></div>
+            </div>
+            <div class="cost">${owned ? "Owned" : formatMoney(tubCost)}</div>
+          </button>
+        `;
+      }).join("");
+
+      tubList.querySelectorAll("[data-tub-buy]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          resetIdleTimer();
+          const t = HOTTUB_DEFS.find((item) => item.key === btn.getAttribute("data-tub-buy"));
+          const tubCost = getPrice(t.cost);
+          if (!hotTubState[t.key].owned && money >= tubCost) {
+            money -= tubCost;
+            hotTubState[t.key].owned = true;
+            playBuyUpgradeSfx();
+            saveGame();
+            updateUI();
+          }
+        });
+      });
+
+      const engineCost = getPrice(BASE_ENGINE_COST);
+      const engineBtn = document.getElementById("buy-engine-btn");
+      if (!hasCarEngine) {
+        engineBtn.disabled = money < engineCost;
+        engineBtn.innerHTML = `<div><div>Buy <strong>Car Engine</strong></div><div class="sub">2x Taps, Smacks &amp; Guns</div></div><div class="cost">${formatMoney(engineCost)}</div>`;
+      } else {
+        engineBtn.disabled = true;
+        engineBtn.innerHTML = `<div><div><strong>Car Engine</strong> Owned</div><div class="sub">2x Boost Active</div></div><div class="cost">Owned</div>`;
+      }
+    }
+
+    function updateUI() {
+      const rageTabBtn = document.getElementById("rage-tab-btn");
+      rageTabBtn.classList.toggle("hidden-tab", !hasRageUpgrade);
+      const activeTabBtn = document.querySelector(".nav-btn.active");
+      if (activeTabBtn && activeTabBtn.classList.contains("hidden-tab")) {
+        switchToTab("button-tab");
+      }
+
+      document.getElementById("mode-badge").textContent = `Mode: ${MODE_LABELS[gameMode] || "Normal Mode"}`;
+      document.getElementById("continue-game-btn").disabled = !hasSavedGame || gameFinished;
+
+      const pct = Math.min(100, (totalPresses / GOAL) * 100);
+      document.getElementById("goal-bar").style.width = `${pct}%`;
+      document.getElementById("goal-pct").textContent = `${pct.toFixed(10)}%`;
+
+      document.getElementById("total-presses").textContent = formatNum(totalPresses);
+      document.getElementById("total-smacks").textContent = formatNum(totalSmacks);
+      document.getElementById("money").textContent = formatMoney(money);
+      document.getElementById("rebirth-count").textContent = formatNum(rebirthCount);
+      document.getElementById("pps").textContent = getAvgPressesPerSec().toFixed(1);
+
+      const maxStreak = getComboMaxStreak();
+      const bonusPresses = getComboBonusPerStreak();
+      const dur = getComboDurationSec();
+      const comboPct = comboState.streak > 0
+        ? Math.min(100, Math.max(0, (comboState.timeLeftSec / dur) * 100))
+        : 0;
+      document.getElementById("combo-fill").style.width = `${comboPct}%`;
+      document.getElementById("combo-status").innerHTML = comboState.streak > 0
+        ? `Combo: ${comboState.streak} / ${maxStreak} <span class="important-red">+${formatNum(bonusPresses)} Bonus Presses</span>`
+        : `Combo: 0 / ${maxStreak} <span class="important-red">Press Button To Start Streak!</span>`;
+
+      const eqGun = getEquippedGunDef();
+      const heldGunEl = document.getElementById("held-gun");
+      const heatBox = document.getElementById("gun-heat-box");
+      const heatFill = document.getElementById("gun-heat-fill");
+      const heatStatus = document.getElementById("gun-heat-status");
+
+      heldGunEl.classList.toggle("equipped", Boolean(eqGun));
+      heatBox.classList.toggle("visible", Boolean(eqGun));
+
+      if (eqGun) {
+        heldGunEl.textContent = `Hand: ${eqGun.name}`;
+        heldGunEl.style.borderColor = eqGun.beamColor;
+        heatFill.style.width = `${Math.min(100, Math.max(0, gunHeat))}%`;
+        if (gunReloading) {
+          heatStatus.innerHTML = `Gun Overheated! Reloading <span class="important-red">${(getGunReloadDurationMs() / 1000).toFixed(1)}s</span>...`;
+          heatStatus.style.color = "var(--red-light)";
+        } else {
+          heatStatus.innerHTML = `Gun Heat: ${Math.floor(gunHeat)}% <span class="important-red">Limit: ${getGunHeatDurationSec(eqGun).toFixed(1)}s</span> — ${isHoldingF ? "Firing!" : "Hold F"}`;
+          heatStatus.style.color = "var(--cyan)";
+        }
+      } else {
+        gunHeat = 0;
+        gunReloading = false;
+      }
+
+      document.getElementById("equipped-gun-label").innerHTML = eqGun
+        ? `Hand: ${eqGun.name} <span class="important-red">${gunReloading ? "Reloading..." : (isHoldingF ? "Shooting With F!" : "Hold F To Shoot")}</span>`
+        : `Hand: Empty <span class="important-red">Press Space For Inventory</span>`;
+
+      const specialDef = getActiveSpecialDef();
+      const redBtn = document.getElementById("red-button");
+      const specialStatusEl = document.getElementById("special-color-status");
+
+      if (isLastPressWiped && totalPresses >= LAST_PRESS_TARGET) {
+        redBtn.classList.remove("special-colored");
+        redBtn.classList.remove("rage-active");
+        redBtn.style.background = "";
+        redBtn.style.color = "white";
+        redBtn.textContent = "Final Press";
+        specialStatusEl.innerHTML = `Last Press Left! All Upgrades Gone — <span class="important-red">Press The Button!</span>`;
+      } else if (specialDef) {
+        redBtn.classList.add("special-colored");
+        redBtn.classList.remove("rage-active");
+        redBtn.style.background = specialDef.bg;
+        redBtn.style.color = specialDef.textColor;
+        redBtn.textContent = `${specialDef.name}\n+${formatNum(getSpecialPoints(specialDef))}`;
+        specialStatusEl.textContent = `Special Color: ${specialDef.name} — Click Button With Mouse!`;
+      } else {
+        redBtn.classList.remove("special-colored");
+        redBtn.style.background = "";
+        redBtn.style.color = "white";
+        redBtn.classList.toggle("rage-active", rageSecondsLeft > 0);
+        redBtn.textContent = rageSecondsLeft > 0 ? `Rage! ${getRageMultValue()}x` : "Press";
+        specialStatusEl.innerHTML = `Special Color: None <span class="important-red">Click Colored Button With Mouse!</span>`;
+      }
+
+      document.getElementById("power-info").textContent =
+        `Tap Power: ${formatNum(getTapPower())} | Smack Mult: ${getHotTubSmackMultiplier()}x` +
+        (rageSecondsLeft > 0 ? ` | Rage ${rageSecondsLeft}s` : "");
+
+      const afkEl = document.getElementById("afk-status");
+      if (!hasAfkUpgrade) {
+        afkEl.innerHTML = `AFK Mode: Locked <span class="important-red">Unlock On Rebirth 1</span>`;
+      } else if (afkActive) {
+        afkEl.innerHTML = hasHoldUpgrade
+          ? `AFK Mode: Active! Rapid Clicking <span class="important-red">Hold Upgrade</span> + Smack Bots`
+          : `AFK Mode: Active! Clicking + Smack Bots <span class="important-red">While Idle</span>`;
+      } else {
+        afkEl.innerHTML = `AFK Mode: Do Nothing For <span class="important-red">${Math.max(0, 10 - idleSeconds)}s</span> To Activate`;
+      }
+
+      const rageBox = document.getElementById("rage-box");
+      rageBox.classList.toggle("visible", hasRageUpgrade);
+      if (hasRageUpgrade) {
+        const rageFill = document.getElementById("rage-fill");
+        const rageStatus = document.getElementById("rage-status");
+        const durTotal = getRageDurationSec();
+        if (rageSecondsLeft > 0) {
+          rageFill.style.width = `${(rageSecondsLeft / durTotal) * 100}%`;
+          rageStatus.innerHTML = `Rage Mode Active: <span class="important-red">${getRageMultValue()}x Presses Per Click!</span> ${rageSecondsLeft}s Left`;
+        } else {
+          rageFill.style.width = `${rageMeter}%`;
+          rageStatus.textContent = `Rage Meter: ${rageMeter}% — Click Rapidly To Fill To 100%!`;
+        }
+      }
+
+      const perPressMoney = 0.25 * pressOMaticLevel * getRebirthCashMultiplier();
+      document.getElementById("chance-info").innerHTML = `<span class="important-red">${formatMoney(perPressMoney)}/Press, ${pressOMaticLevel}x</span>`;
+      document.getElementById("banked-presses").textContent = `Presses Ready To Convert: ${formatNum(bankedPresses)}`;
+
+      const convertBtn = document.getElementById("convert-btn");
+      const previewCash = getMoneyFromPresses(bankedPresses);
+      convertBtn.disabled = bankedPresses <= 0;
+      convertBtn.innerHTML = bankedPresses > 0
+        ? `Convert Presses <span class="important-red">+${formatMoney(previewCash)}</span>`
+        : `Convert Presses <span class="important-red">$0</span>`;
+
+      const nextRebirth = rebirthCount + 1;
+      const { pressesReq, moneyReq } = getRebirthRequirement(nextRebirth);
+      const rebirthBtn = document.getElementById("rebirth-btn");
+      rebirthBtn.disabled = !(totalPresses >= pressesReq && money >= moneyReq);
+      rebirthBtn.innerHTML = `Rebirth ${nextRebirth} <span class="important-red">Starts W/ 1 Metal Smack Bot</span>`;
+
+      document.getElementById("rebirth-req").textContent =
+        `Needs ${formatNum(pressesReq)} Presses & ${formatMoney(moneyReq)} -> ${getRebirthPerkSummary(nextRebirth)}`;
+
+      const perms = [];
+      if (hasAfkUpgrade) perms.push("AFK Mode R1");
+      if (hasRageUpgrade) perms.push("Rage Mode R2");
+      if (rebirthCount >= 3) perms.push("Rebirth Surge 2x R3");
+      if (rebirthCount >= 4) perms.push("Deep Pockets 1.5x Cash R4");
+      if (rebirthCount >= 5) perms.push("Turbo Smacks 2.5x R5");
+      if (rebirthCount >= 6) perms.push("Cryo Guns 2x Heat R6");
+      if (rebirthCount >= 7) perms.push("Combo Overdrive 2x R7");
+      if (rebirthCount >= 8) perms.push("Hyper Surge 5x R8");
+      if (rebirthCount >= 9) perms.push("Golden Vault 3x Cash R9");
+      if (rebirthCount >= 10) perms.push("Titan Ascendancy 10x Presses & 2x Cash R10");
+      document.getElementById("perm-upgrades").textContent =
+        `Permanent Upgrades: ${perms.length ? perms.join(", ") : "None Yet"}`;
+
+      renderButtonTab();
+      renderComboTab();
+      renderGunTab();
+      renderRageTab();
+      renderSmackbotTab();
+      renderMultipliersTab();
+      if (document.getElementById("inventory-backdrop").classList.contains("open")) {
+        renderInventoryModal();
+      }
+      if (document.getElementById("milestones-backdrop").classList.contains("open")) {
+        renderMilestonesModal();
+      }
+    }
+
+    document.getElementById("giant-title-btn").addEventListener("click", () => {
+      ensureAudioContext();
+      playUiClickSfx();
+      openTitleScreen(true);
+    });
+
+    document.getElementById("open-title-menu-btn").addEventListener("click", () => {
+      playUiClickSfx();
+      openTitleScreen(true);
+    });
+
+    document.getElementById("menu-milestones-btn").addEventListener("click", () => {
+      playUiClickSfx();
+      toggleMilestonesModal(true);
+    });
+
+    document.getElementById("game-milestones-btn").addEventListener("click", () => {
+      playUiClickSfx();
+      toggleMilestonesModal(true);
+    });
+
+    document.getElementById("close-milestones-btn").addEventListener("click", () => {
+      playUiClickSfx();
+      toggleMilestonesModal(false);
+    });
+
+    document.getElementById("new-game-btn").addEventListener("click", () => {
+      playUiClickSfx();
+      document.getElementById("difficulty-box").classList.toggle("visible");
+    });
+
+    document.getElementById("continue-game-btn").addEventListener("click", () => {
+      ensureAudioContext();
+      playUiClickSfx();
+      if (!hasSavedGame || gameFinished) return;
+      document.getElementById("title-screen").classList.add("hidden");
+      updateUI();
+    });
+
+    document.getElementById("mode-easy-btn").addEventListener("click", () => {
+      ensureAudioContext();
+      startNewGame("easy");
+    });
+    document.getElementById("mode-normal-btn").addEventListener("click", () => {
+      ensureAudioContext();
+      startNewGame("normal");
+    });
+    document.getElementById("mode-hard-btn").addEventListener("click", () => {
+      ensureAudioContext();
+      startNewGame("hard");
+    });
+
+    const redButton = document.getElementById("red-button");
+    redButton.addEventListener("pointerdown", (e) => {
+      if (endingSequenceRunning || gameFinished) return;
+      ensureAudioContext();
+      e.preventDefault();
+      pressButtonOnce();
+      stopHolding();
+      if (hasHoldUpgrade && !isLastPressWiped) {
+        holdTimer = setInterval(() => pressButtonOnce(), HOLD_REPEAT_MS);
+      }
+    });
+
+    document.getElementById("open-inv-btn").addEventListener("click", () => {
+      playUiClickSfx();
+      toggleInventory(true);
+    });
+    document.getElementById("close-inv-btn").addEventListener("click", () => {
+      playUiClickSfx();
+      toggleInventory(false);
+    });
+    document.getElementById("unequip-gun-btn").addEventListener("click", () => {
+      playUiClickSfx();
+      equippedGunKey = null;
+      gunHeat = 0;
+      gunReloading = false;
+      saveGame();
+      updateUI();
+      renderInventoryModal();
+    });
+
+    window.addEventListener("pointerup", stopHolding);
+    window.addEventListener("pointercancel", stopHolding);
+    redButton.addEventListener("pointerleave", stopHolding);
+
+    document.getElementById("rebirth-btn").addEventListener("click", performRebirth);
+
+    document.getElementById("buy-hold-btn").addEventListener("click", () => {
+      resetIdleTimer();
+      const holdCost = getPrice(BASE_HOLD_UPGRADE_COST);
+      if (!hasHoldUpgrade && money >= holdCost) {
+        money -= holdCost;
+        hasHoldUpgrade = true;
+        playBuyUpgradeSfx();
+        saveGame();
+        updateUI();
+      }
+    });
+
+    document.getElementById("convert-btn").addEventListener("click", () => {
+      resetIdleTimer();
+      if (bankedPresses <= 0) return;
+      money += getMoneyFromPresses(bankedPresses);
+      bankedPresses = 0;
+      playCashConvertSfx();
+      saveGame();
+      updateUI();
+    });
+
+    document.getElementById("buy-mult-btn").addEventListener("click", () => {
+      resetIdleTimer();
+      if (pressOMaticLevel >= 12) return;
+      const nextLevel = pressOMaticLevel + 1;
+      const cost = getPrice(MULT_COSTS[nextLevel]);
+      if (money >= cost) {
+        money -= cost;
+        pressOMaticLevel = nextLevel;
+        playBuyUpgradeSfx();
+        saveGame();
+        updateUI();
+      }
+    });
+
+    document.getElementById("buy-engine-btn").addEventListener("click", () => {
+      resetIdleTimer();
+      const engineCost = getPrice(BASE_ENGINE_COST);
+      if (!hasCarEngine && money >= engineCost) {
+        money -= engineCost;
+        hasCarEngine = true;
+        playBuyUpgradeSfx();
+        saveGame();
+        updateUI();
+      }
+    });
+
+    setInterval(() => {
+      if (endingSequenceRunning || gameFinished) return;
+      if (!document.getElementById("title-screen").classList.contains("hidden")) return;
+      if (comboState.streak <= 0) return;
+
+      const decaySaveFactor = Math.max(0.15, 1 - comboState.decaySaveLv * 0.15);
+      comboState.timeLeftSec -= 0.05 * decaySaveFactor;
+      if (comboState.timeLeftSec <= 0) {
+        comboState.streak = 0;
+        comboState.timeLeftSec = 0;
+        playComboResetSfx();
+      }
+      updateUI();
+    }, 50);
+
+    const gunShotElapsed = {};
+    for (const g of GUN_DEFS) {
+      gunShotElapsed[g.key] = 0;
+    }
+
+    setInterval(() => {
+      if (endingSequenceRunning || gameFinished) return;
+      if (!document.getElementById("title-screen").classList.contains("hidden")) return;
+      const eqGun = getEquippedGunDef();
+      if (!eqGun) return;
+
+      const dtSec = 0.04;
+      const heatDuration = getGunHeatDurationSec(eqGun);
+      const reloadDurationSec = getGunReloadDurationMs() / 1000;
+
+      if (gunReloading) {
+        gunHeat = Math.max(0, gunHeat - (100 / reloadDurationSec) * dtSec);
+        if (gunHeat <= 0) {
+          gunReloading = false;
+          playGunReloadedSfx();
+        }
+        updateUI();
+        return;
+      }
+
+      if (isHoldingF) {
+        gunHeat = Math.min(100, gunHeat + (100 / heatDuration) * dtSec);
+        if (gunHeat >= 100) {
+          gunReloading = true;
+          playGunOverheatSfx();
+          updateUI();
+          return;
+        }
+
+        gunShotElapsed[eqGun.key] += 40;
+        const interval = getGunIntervalMs(eqGun);
+        if (gunShotElapsed[eqGun.key] >= interval) {
+          gunShotElapsed[eqGun.key] = 0;
+          const shotPresses = getHeldGunShotPresses();
+          if (shotPresses > 0) {
+            resetIdleTimer();
+            addPresses(shotPresses, 1);
+            flashLightBeam(eqGun.beamColor);
+            playGunShotSfx(eqGun.key);
+            updateUI();
+          }
+        }
+      } else if (gunHeat > 0) {
+        gunHeat = Math.max(0, gunHeat - 22 * dtSec);
+        updateUI();
+      }
+    }, 40);
+
+    setInterval(() => {
+      if (endingSequenceRunning || gameFinished) return;
+      if (!document.getElementById("title-screen").classList.contains("hidden")) return;
+      const batch = getSmackBatchPresses();
+      if (batch > 0) {
+        const activeBotCount = SMACKBOT_DEFS.reduce((s, b) => s + botState[b.key].count, 0);
+        addPresses(batch, activeBotCount);
+        triggerButtonVisualSmack();
+        animateAllActiveBots();
+        playSmackBotSfx();
+        updateUI();
+      }
+    }, SMACK_INTERVAL_MS);
+
+    setInterval(() => {
+      if (endingSequenceRunning || gameFinished) return;
+      if (!document.getElementById("title-screen").classList.contains("hidden")) return;
+      if (Math.random() < 0.65) {
+        trySpawnSpecialColor();
+      }
+    }, 2500);
+
+    setInterval(() => {
+      if (endingSequenceRunning || gameFinished) return;
+      if (!document.getElementById("title-screen").classList.contains("hidden")) return;
+      if (hasAfkUpgrade && afkActive && hasHoldUpgrade) {
+        addPresses(1 * getEngineMultiplier() * getRebirthPressMultiplier(), 1);
+        triggerButtonVisualSmack();
+        updateUI();
+      }
+    }, HOLD_REPEAT_MS);
+
+    setInterval(() => {
+      if (endingSequenceRunning || gameFinished) return;
+      if (!document.getElementById("title-screen").classList.contains("hidden")) return;
+      idleSeconds += 1;
+      if (hasAfkUpgrade && idleSeconds >= 10) {
+        afkActive = true;
+        if (!hasHoldUpgrade) {
+          addPresses(1 * getEngineMultiplier() * getRebirthPressMultiplier(), 1);
+          triggerButtonVisualSmack();
+        }
+      }
+
+      if (rageSecondsLeft > 0) {
+        rageSecondsLeft -= 1;
+      } else if (hasRageUpgrade && rageMeter > 0) {
+        rageMeter = Math.max(0, rageMeter - 5);
+      }
+
+      saveGame();
+      updateUI();
+    }, 1000);
+
+    loadGame();
+    openTitleScreen(false);
+    updateUI();
+  </script>
+</body>
+</html>
