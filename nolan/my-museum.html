@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>My Museum</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #1e1b4b;
+      color: white;
+      padding: 20px;
+      margin: 0;
+    }
+    body.theater-mode {
+      background: #090305;
+    }
+    .rainbow-title {
+      background: linear-gradient(90deg, #ff595e, #ffca3a, #8ac926, #1982c4, #b5179e, #ff595e);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: rainbow-move 5s linear infinite;
+      display: inline-block;
+    }
+    @keyframes rainbow-move {
+      0% { background-position: 0% center; }
+      100% { background-position: 200% center; }
+    }
+    .panel {
+      border: 3px solid #94a3b8;
+      background: #2e2966;
+      padding: 14px;
+      margin: 12px 0;
+      border-radius: 10px;
+    }
+    body.theater-mode .panel {
+      border-color: #dc2626;
+      background: #1a0508;
+    }
+    .start-box {
+      max-width: 480px;
+      margin: 60px auto;
+      text-align: center;
+      padding: 28px;
+    }
+    .hidden {
+      display: none;
+    }
+    .frame-Iron { border-color: #e2e8f0; background: #273244; }
+    .frame-Emerald { border-color: #6ee7b7; background: #123832; }
+    .frame-Gold { border-color: #fde047; background: #473712; }
+    .frame-Ruby { border-color: #fda4af; background: #4c1428; }
+    body.theater-mode .frame-None { border-color: #991b1b; background: #170507; }
+    body.theater-mode .frame-Iron { border-color: #fca5a5; background: #2b0a0e; }
+    body.theater-mode .frame-Emerald { border-color: #f87171; background: #380b12; }
+    body.theater-mode .frame-Gold { border-color: #ef4444; background: #470c15; }
+    body.theater-mode .frame-Ruby { border-color: #dc2626; background: #590d19; }
+    button {
+      padding: 9px 14px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 8px;
+      margin-right: 6px;
+      border-radius: 6px;
+    }
+    body.theater-mode button {
+      background: #991b1b;
+      color: white;
+      border: 2px solid #ef4444;
+    }
+    body.theater-mode button:disabled {
+      background: #26090d;
+      color: #9ca3af;
+      border-color: #5c141d;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <div id="startScreen" class="panel start-box">
+    <h1 class="rainbow-title">MY MUSEUM</h1>
+    <p id="startText">First time playing? Create a new game to begin!</p>
+    <button id="continueBtn" class="hidden">Continue Game</button>
+    <button id="newGameBtn">Create New Game</button>
+  </div>
+
+  <div id="mainGame" class="hidden">
+    <h1 id="gameTopTitle" class="rainbow-title">PICTURE ARCADE</h1>
+    <p>
+      World: <strong id="worldName">Picture Arcade</strong> |
+      <span id="moneyName">Gollers</span>: <strong id="moneyValue">1000</strong> |
+      Income: +<strong id="incomeValue">1</strong> <span id="incomeName">Gollers</span> every <strong id="tickSpeed">1.0</strong>s |
+      Mode: <strong id="modeText">Playing</strong>
+    </p>
+
+    <button id="togglePauseBtn">Pause Menu</button>
+
+    <div id="worldPortal" class="panel hidden">
+      <h2>Are you ready to move on to the next world?</h2>
+      <p>You have all 20 pictures in this world! Your money will reset to 1,000 Watchers in Picture Theater.</p>
+      <button id="goTheaterBtn">Move to Picture Theater</button>
+    </div>
+
+    <div id="pausePanel" class="panel hidden">
+      <h2>Pause Options</h2>
+      <p id="pauseNote">Choose what happens while you are away:</p>
+      <button id="pauseStopBtn">Full Pause - Stop Money</button>
+      <button id="afkEarnBtn">AFK - Keep Earning Money</button>
+      <button id="playOnBtn">Resume Playing</button>
+    </div>
+
+    <h2 class="rainbow-title">Side Upgrades</h2>
+    <div class="panel">
+      <button id="speedHalfBtn">Upgrade to 0.5s - 2,500 Gollers</button>
+      <button id="speedQuarterBtn">Upgrade to 0.25s - 18,000 Gollers</button>
+      <button id="multUpgradeBtn">Multiplier +20% - <span id="multPrice">2500</span> <span class="currWord">Gollers</span></button>
+      <button id="tipUpgradeBtn">Bonus Tip +<span id="tipGain">10</span> - <span id="tipPrice">1500</span> <span class="currWord">Gollers</span></button>
+    </div>
+
+    <h2 id="shopHeading" class="rainbow-title">Picture Arcade Picture Shop</h2>
+    <div id="shopList"></div>
+
+    <h2 class="rainbow-title">Your Gallery</h2>
+    <div id="galleryList"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "myMuseumSaveClean_v2";
+
+    const FRAMES = [
+      { name: "None", mult: 1, factor: 120 },
+      { name: "Iron", mult: 8, factor: 150 },
+      { name: "Emerald", mult: 20, factor: 200 },
+      { name: "Gold", mult: 75, factor: 260 },
+      { name: "Ruby", mult: 350, factor: null }
+    ];
+
+    const WORLD_DATA = [
+      {
+        id: "arcade",
+        topTitle: "PICTURE ARCADE",
+        name: "Picture Arcade",
+        currency: "Gollers",
+        shopTitle: "Picture Arcade Picture Shop",
+        halfCost: 2500,
+        quarterCost: 18000,
+        multStart: 2500,
+        tipStart: 1500,
+        tipStep: 10,
+        starter: { title: "Golden Pier Sunset", baseRate: 1, cost: 50, frameIdx: 0 },
+        shop: [
+          { title: "Coral Reef Party", rate: 3, cost: 120 },
+          { title: "Rainbow Canopy", rate: 6, cost: 350 },
+          { title: "Midnight Arcade", rate: 12, cost: 800 },
+          { title: "Stormy Beacon", rate: 20, cost: 1600 },
+          { title: "Neon Coaster Loop", rate: 32, cost: 3200 },
+          { title: "Prism Crystal Cave", rate: 48, cost: 6000 },
+          { title: "Comet Over Saturn", rate: 65, cost: 11000 },
+          { title: "Sunfire Phoenix", rate: 85, cost: 20000 },
+          { title: "Aurora Skybridge", rate: 130, cost: 38000 },
+          { title: "Skyline Megacity", rate: 200, cost: 72000 },
+          { title: "Starlight Nebula", rate: 320, cost: 135000 },
+          { title: "Chrono Vortex", rate: 500, cost: 250000 },
+          { title: "Supernova Crown", rate: 800, cost: 480000 },
+          { title: "Volcano Forge", rate: 1200, cost: 850000 },
+          { title: "Glacier Palace", rate: 1800, cost: 1500000 },
+          { title: "Galaxy Lighthouse", rate: 2700, cost: 2600000 },
+          { title: "Celestial Throne", rate: 4200, cost: 4500000 },
+          { title: "Astral Observatory", rate: 6500, cost: 8000000 },
+          { title: "Infinity Prism Palace", rate: 10000, cost: 14500000 }
+        ]
+      },
+      {
+        id: "theater",
+        topTitle: "PICTURE THEATER",
+        name: "Picture Theater",
+        currency: "Watchers",
+        shopTitle: "Picture Theater Picture Shop",
+        halfCost: 150000,
+        quarterCost: 1200000,
+        multStart: 150000,
+        tipStart: 90000,
+        tipStep: 500,
+        starter: { title: "Desert Canyon Trail", baseRate: 25, cost: 1000, frameIdx: 0 },
+        shop: [
+          { title: "Misty Pine Ridge", rate: 60, cost: 2500 },
+          { title: "Sunken Pirate Cove", rate: 120, cost: 6000 },
+          { title: "Hidden Jungle Ruins", rate: 220, cost: 14000 },
+          { title: "Northern Fjords", rate: 380, cost: 32000 },
+          { title: "Amber Autumn Valley", rate: 620, cost: 70000 },
+          { title: "Cloudtop Citadel", rate: 1000, cost: 150000 },
+          { title: "Crimson Sand Dunes", rate: 1600, cost: 320000 },
+          { title: "Emerald Lagoon", rate: 2500, cost: 680000 },
+          { title: "Ancient Clocktower", rate: 4000, cost: 1400000 },
+          { title: "Frostbite Summit", rate: 6200, cost: 2900000 },
+          { title: "Golden Savanna", rate: 9500, cost: 6000000 },
+          { title: "Shadowed Grotto", rate: 14500, cost: 12500000 },
+          { title: "Sunlit Orchard", rate: 22000, cost: 25000000 },
+          { title: "Twin Waterfall Gorge", rate: 34000, cost: 50000000 },
+          { title: "Marble Colosseum", rate: 52000, cost: 100000000 },
+          { title: "Moonlit Harbor", rate: 80000, cost: 200000000 },
+          { title: "Crystalized Mesa", rate: 125000, cost: 400000000 },
+          { title: "Skyward Observatory", rate: 195000, cost: 800000000 },
+          { title: "Grand Horizon Peak", rate: 300000, cost: 1600000000 }
+        ]
+      }
+    ];
+
+    let inGame = false;
+    let worldIdx = 0;
+    let money = 1000;
+    let gallery = [{ ...WORLD_DATA[0].starter }];
+    let activeShop = WORLD_DATA[0].shop.slice(0, 3);
+    let waitingShop = WORLD_DATA[0].shop.slice(3);
+    let tickMs = 1000;
+    let multLevel = 0;
+    let multPrice = WORLD_DATA[0].multStart;
+    let tipTotal = 0;
+    let tipPrice = WORLD_DATA[0].tipStart;
+    let mode = "playing";
+    let pauseOpen = false;
+    let loopId = null;
+
+    function clonePic(pic) {
+      return {
+        title: pic.title,
+        baseRate: pic.baseRate,
+        cost: pic.cost,
+        frameIdx: pic.frameIdx || 0
+      };
+    }
+
+    function newGameData() {
+      worldIdx = 0;
+      money = 1000;
+      gallery = [clonePic(WORLD_DATA[0].starter)];
+      activeShop = WORLD_DATA[0].shop.slice(0, 3);
+      waitingShop = WORLD_DATA[0].shop.slice(3);
+      tickMs = 1000;
+      multLevel = 0;
+      multPrice = WORLD_DATA[0].multStart;
+      tipTotal = 0;
+      tipPrice = WORLD_DATA[0].tipStart;
+      mode = "playing";
+      pauseOpen = false;
+    }
+
+    function writeSave() {
+      if (!inGame) return;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          worldIdx, money, gallery, activeShop, waitingShop,
+          tickMs, multLevel, multPrice, tipTotal, tipPrice, mode
+        }));
+      } catch (err) {}
+    }
+
+    function readSave() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const d = JSON.parse(raw);
+        worldIdx = d.worldIdx === 1 ? 1 : 0;
+        const w = WORLD_DATA[worldIdx];
+        money = typeof d.money === "number" ? d.money : 1000;
+        gallery = Array.isArray(d.gallery) && d.gallery.length ? d.gallery : [clonePic(w.starter)];
+        activeShop = Array.isArray(d.activeShop) ? d.activeShop : w.shop.slice(0, 3);
+        waitingShop = Array.isArray(d.waitingShop) ? d.waitingShop : w.shop.slice(3);
+        tickMs = typeof d.tickMs === "number" ? d.tickMs : 1000;
+        multLevel = typeof d.multLevel === "number" ? d.multLevel : 0;
+        multPrice = typeof d.multPrice === "number" ? d.multPrice : w.multStart;
+        tipTotal = typeof d.tipTotal === "number" ? d.tipTotal : 0;
+        tipPrice = typeof d.tipPrice === "number" ? d.tipPrice : w.tipStart;
+        mode = d.mode || "playing";
+        pauseOpen = false;
+        return true;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function checkSaveExists() {
+      try {
+        return localStorage.getItem(STORAGE_KEY) !== null;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function calcIncome() {
+      let total = 0;
+      for (let i = 0; i < gallery.length; i++) {
+        total += gallery[i].baseRate * FRAMES[gallery[i].frameIdx].mult;
+      }
+      const mult = 1 + multLevel * 0.2;
+      return Math.round(total * mult + tipTotal);
+    }
+
+    function calcFrameCost(item) {
+      const f = FRAMES[item.frameIdx];
+      if (!f || f.factor === null) return null;
+      return Math.round(item.baseRate * f.mult * f.factor);
+    }
+
+    function startIncomeLoop() {
+      if (loopId) clearInterval(loopId);
+      if (!inGame || mode === "paused") return;
+      loopId = setInterval(function() {
+        money += calcIncome();
+        writeSave();
+        renderGame();
+      }, tickMs);
+    }
+
+    function openGameScreen() {
+      inGame = true;
+      document.getElementById("startScreen").classList.add("hidden");
+      document.getElementById("mainGame").classList.remove("hidden");
+      writeSave();
+      startIncomeLoop();
+      renderGame();
+    }
+
+    function renderStartScreen() {
+      inGame = false;
+      if (loopId) clearInterval(loopId);
+      document.body.className = "";
+      document.getElementById("mainGame").classList.add("hidden");
+      document.getElementById("startScreen").classList.remove("hidden");
+
+      const contBtn = document.getElementById("continueBtn");
+      const textEl = document.getElementById("startText");
+      if (checkSaveExists()) {
+        contBtn.classList.remove("hidden");
+        textEl.textContent = "Continue your saved game or create a new game:";
+      } else {
+        contBtn.classList.add("hidden");
+        textEl.textContent = "First time playing? Create a new game to begin!";
+      }
+    }
+
+    function renderGame() {
+      const w = WORLD_DATA[worldIdx];
+      const curr = w.currency;
+
+      document.body.className = w.id === "theater" ? "theater-mode" : "";
+      document.getElementById("gameTopTitle").textContent = w.topTitle;
+      document.getElementById("worldName").textContent = w.name;
+      document.getElementById("moneyName").textContent = curr;
+      document.getElementById("incomeName").textContent = curr;
+      document.getElementById("shopHeading").textContent = w.shopTitle;
+      document.getElementById("tipGain").textContent = w.tipStep;
+
+      document.querySelectorAll(".currWord").forEach(function(el) {
+        el.textContent = curr;
+      });
+
+      document.getElementById("moneyValue").textContent = money;
+      document.getElementById("incomeValue").textContent = calcIncome();
+      document.getElementById("tickSpeed").textContent = (tickMs / 1000).toFixed(2).replace(/\.?0+$/, "");
+
+      const portalEl = document.getElementById("worldPortal");
+      if (gallery.length >= 20 && worldIdx + 1 < WORLD_DATA.length) {
+        portalEl.classList.remove("hidden");
+      } else {
+        portalEl.classList.add("hidden");
+      }
+
+      const modeEl = document.getElementById("modeText");
+      const noteEl = document.getElementById("pauseNote");
+      if (mode === "paused") {
+        modeEl.textContent = "Paused";
+        noteEl.textContent = "Game is paused. Money is stopped.";
+      } else if (mode === "afk") {
+        modeEl.textContent = "AFK";
+        noteEl.textContent = "AFK is on. You are away and still earning money.";
+      } else {
+        modeEl.textContent = "Playing";
+        noteEl.textContent = "Choose what happens while you are away:";
+      }
+
+      document.getElementById("pausePanel").classList.toggle("hidden", !pauseOpen);
+      document.getElementById("multPrice").textContent = multPrice;
+      document.getElementById("tipPrice").textContent = tipPrice;
+
+      const halfBtn = document.getElementById("speedHalfBtn");
+      halfBtn.disabled = tickMs <= 500 || money < w.halfCost;
+      halfBtn.textContent = tickMs <= 500 ? "Speed: 0.5s - Unlocked" : "Upgrade to 0.5s - " + w.halfCost + " " + curr;
+
+      const quarterBtn = document.getElementById("speedQuarterBtn");
+      quarterBtn.disabled = tickMs > 500 || tickMs <= 250 || money < w.quarterCost;
+      quarterBtn.textContent = tickMs <= 250 ? "Speed: 0.25s - Unlocked" : "Upgrade to 0.25s - " + w.quarterCost + " " + curr;
+
+      document.getElementById("multUpgradeBtn").disabled = money < multPrice;
+      document.getElementById("tipUpgradeBtn").disabled = money < tipPrice;
+
+      const shopDiv = document.getElementById("shopList");
+      shopDiv.innerHTML = "";
+      activeShop.forEach(function(pic) {
+        const box = document.createElement("div");
+        box.className = "panel";
+
+        const info = document.createElement("div");
+        info.innerHTML = "<strong>" + pic.title + "</strong> | Base: +" + pic.rate + " " + curr + "/tick | Cost: " + pic.cost + " " + curr;
+
+        const buyBtn = document.createElement("button");
+        buyBtn.textContent = "Buy - " + pic.cost + " " + curr;
+        buyBtn.disabled = money < pic.cost;
+        buyBtn.onclick = function() {
+          const i = activeShop.indexOf(pic);
+          if (i === -1 || money < pic.cost) return;
+          money -= pic.cost;
+          gallery.push({ title: pic.title, baseRate: pic.rate, cost: pic.cost, frameIdx: 0 });
+          activeShop.splice(i, 1);
+          if (waitingShop.length > 0) activeShop.push(waitingShop.shift());
+          writeSave();
+          renderGame();
+        };
+
+        box.appendChild(info);
+        box.appendChild(buyBtn);
+        shopDiv.appendChild(box);
+      });
+
+      const galDiv = document.getElementById("galleryList");
+      galDiv.innerHTML = "";
+      gallery.forEach(function(item) {
+        const frame = FRAMES[item.frameIdx];
+        const nextFrame = FRAMES[item.frameIdx + 1];
+        const rateNow = item.baseRate * frame.mult;
+        const upgCost = calcFrameCost(item);
+
+        const box = document.createElement("div");
+        box.className = "panel frame-" + frame.name;
+
+        const info = document.createElement("div");
+        info.innerHTML = "<strong>" + item.title + "</strong> | Frame: " + frame.name + " | Income: +" + rateNow + " " + curr + "/tick";
+        box.appendChild(info);
+
+        if (nextFrame && upgCost !== null) {
+          const upgBtn = document.createElement("button");
+          upgBtn.textContent = "Upgrade to " + nextFrame.name + " - " + upgCost + " " + curr;
+          upgBtn.disabled = money < upgCost;
+          upgBtn.onclick = function() {
+            if (money < upgCost) return;
+            money -= upgCost;
+            item.frameIdx += 1;
+            writeSave();
+            renderGame();
+          };
+          box.appendChild(upgBtn);
+        } else {
+          const doneLabel = document.createElement("div");
+          doneLabel.textContent = "Max Frame: Ruby";
+          box.appendChild(doneLabel);
+        }
+
+        galDiv.appendChild(box);
+      });
+    }
+
+    document.getElementById("newGameBtn").onclick = function() {
+      newGameData();
+      openGameScreen();
+    };
+
+    document.getElementById("continueBtn").onclick = function() {
+      readSave();
+      openGameScreen();
+    };
+
+    document.getElementById("goTheaterBtn").onclick = function() {
+      if (worldIdx + 1 >= WORLD_DATA.length) return;
+      worldIdx = 1;
+      const w = WORLD_DATA[1];
+      money = 1000;
+      gallery = [clonePic(w.starter)];
+      activeShop = w.shop.slice(0, 3);
+      waitingShop = w.shop.slice(3);
+      tickMs = 1000;
+      multLevel = 0;
+      multPrice = w.multStart;
+      tipTotal = 0;
+      tipPrice = w.tipStart;
+      startIncomeLoop();
+      writeSave();
+      renderGame();
+    };
+
+    document.getElementById("togglePauseBtn").onclick = function() {
+      pauseOpen = !pauseOpen;
+      renderGame();
+    };
+
+    document.getElementById("pauseStopBtn").onclick = function() {
+      mode = "paused";
+      startIncomeLoop();
+      writeSave();
+      renderGame();
+    };
+
+    document.getElementById("afkEarnBtn").onclick = function() {
+      mode = "afk";
+      startIncomeLoop();
+      writeSave();
+      renderGame();
+    };
+
+    document.getElementById("playOnBtn").onclick = function() {
+      mode = "playing";
+      pauseOpen = false;
+      startIncomeLoop();
+      writeSave();
+      renderGame();
+    };
+
+    document.getElementById("speedHalfBtn").onclick = function() {
+      const w = WORLD_DATA[worldIdx];
+      if (tickMs > 500 && money >= w.halfCost) {
+        money -= w.halfCost;
+        tickMs = 500;
+        startIncomeLoop();
+        writeSave();
+        renderGame();
+      }
+    };
+
+    document.getElementById("speedQuarterBtn").onclick = function() {
+      const w = WORLD_DATA[worldIdx];
+      if (tickMs === 500 && money >= w.quarterCost) {
+        money -= w.quarterCost;
+        tickMs = 250;
+        startIncomeLoop();
+        writeSave();
+        renderGame();
+      }
+    };
+
+    document.getElementById("multUpgradeBtn").onclick = function() {
+      if (money >= multPrice) {
+        money -= multPrice;
+        multLevel += 1;
+        multPrice = Math.round(multPrice * 2.4);
+        writeSave();
+        renderGame();
+      }
+    };
+
+    document.getElementById("tipUpgradeBtn").onclick = function() {
+      const w = WORLD_DATA[worldIdx];
+      if (money >= tipPrice) {
+        money -= tipPrice;
+        tipTotal += w.tipStep;
+        tipPrice = Math.round(tipPrice * 2.2);
+        writeSave();
+        renderGame();
+      }
+    };
+
+    renderStartScreen();
+  </script>
+</body>
+</html>

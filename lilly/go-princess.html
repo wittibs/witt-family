@@ -1,0 +1,1151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Go Princess</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  button { min-height: 2.75rem; font-family: inherit; }
+  body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+</style>
+<style>
+  :root{
+    --ink:#5b2348; --muted:#8a5578; --panel:rgba(255,255,255,.88); --panel-solid:#fff7fb;
+    --line:#f6c6dd; --pink:#ff2e88; --pink-dark:#d81b6f; --gold:#ffb703; --purple:#7b2ff7;
+    --shadow:0 10px 28px rgba(150,40,110,.18);
+    --sky:linear-gradient(180deg,#ffd9ec 0%,#f3dcff 42%,#d8f3ff 78%,#fff0d6 100%);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --ink:#ffeef8; --muted:#eec9e2; --panel:rgba(62,26,72,.90); --panel-solid:#3e1a48;
+      --line:#7a3a6e; --shadow:0 10px 28px rgba(0,0,0,.45);
+      --sky:linear-gradient(180deg,#2b1240 0%,#3a1c5c 45%,#1d2a5e 80%,#123a4d 100%);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Nunito",system-ui,sans-serif; color:var(--ink);
+    background:var(--sky); background-attachment:fixed; min-height:100vh;
+    overflow-x:hidden; -webkit-tap-highlight-color:transparent;
+  }
+  h1,h2,.display{font-family:"Baloo 2","Nunito",sans-serif}
+  .bg-decor{position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden}
+  .bg-rainbow{position:absolute; top:-14vw; right:-16vw; width:62vw; max-width:640px; opacity:.55}
+  .bg-castle{position:absolute; bottom:0; left:-10px; width:230px; opacity:.20}
+  .bg-castle.right{left:auto; right:-16px; transform:scaleX(-1)}
+  .twinkle{position:absolute; width:14px; height:14px; background:#fff;
+    clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);
+    animation:tw 2.6s ease-in-out infinite}
+  @keyframes tw{0%,100%{transform:scale(.45) rotate(0deg);opacity:.35}50%{transform:scale(1.15) rotate(35deg);opacity:1}}
+  .wrap{position:relative; z-index:1; max-width:1020px; margin:0 auto; padding:14px 14px 34px}
+
+  /* ---------- top bar ---------- */
+  .topbar{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px}
+  .title{margin:0; font-size:clamp(1.9rem,6vw,2.9rem); line-height:1; font-weight:800; letter-spacing:.01em;
+    background:linear-gradient(92deg,#ff2e88,#ff7a18 30%,#e6a800 52%,#12a150 72%,#2563eb);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 2px 0 rgba(255,255,255,.75))}
+  .title-sub{font-weight:900; color:var(--muted); font-size:.95rem; margin-top:2px}
+  .top-actions{margin-left:auto; display:flex; gap:8px; flex-wrap:wrap}
+  .pill-btn{border:2px solid var(--line); background:var(--panel); color:var(--ink);
+    border-radius:999px; padding:8px 16px; font-weight:900; font-size:.95rem; cursor:pointer;
+    box-shadow:0 3px 0 rgba(180,60,130,.25)}
+  .pill-btn:active{transform:translateY(2px); box-shadow:none}
+  .pill-btn.primary{background:linear-gradient(180deg,#ff5fa2,#ff2e88); color:#fff; border-color:#ff8fbf}
+
+  /* ---------- score ---------- */
+  .scorebar{display:flex; gap:10px; margin-bottom:12px}
+  .score{flex:1; background:var(--panel); border:2px solid var(--line); border-radius:18px;
+    padding:8px 14px; display:flex; align-items:center; gap:10px; box-shadow:var(--shadow)}
+  .score .who{font-family:"Baloo 2"; font-weight:800; font-size:1.1rem; line-height:1.05}
+  .score .what{font-size:.8rem; font-weight:800; color:var(--muted)}
+  .score .num{margin-left:auto; font-family:"Baloo 2"; font-size:2rem; font-weight:800; line-height:1}
+  .score.lily .num{color:var(--pink)} .score.ivy .num{color:#0e9f7a}
+  .score .avatar{width:46px; height:46px; border-radius:50%; overflow:hidden; flex:none;
+    border:3px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,.2)}
+  .score .avatar svg{width:100%; height:100%; display:block}
+
+  /* ---------- zones ---------- */
+  .zone{background:var(--panel); border:2px solid var(--line); border-radius:24px;
+    padding:14px; box-shadow:var(--shadow); margin-bottom:12px}
+  .zone-head{display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+  .zone-head h2{margin:0; font-size:1.25rem; font-weight:800}
+  .bubble{position:relative; background:#fff; color:#5b2348; border:2.5px solid #f3a8cb;
+    border-radius:18px; padding:9px 15px; font-weight:900; font-size:1.02rem; max-width:520px;
+    box-shadow:0 4px 0 rgba(230,120,175,.35)}
+  .bubble::before{content:""; position:absolute; left:-11px; top:50%; width:16px; height:16px;
+    background:#fff; border-left:2.5px solid #f3a8cb; border-bottom:2.5px solid #f3a8cb;
+    transform:translateY(-50%) rotate(45deg); border-bottom-left-radius:4px}
+  .bubble.pop{animation:bpop .35s ease}
+  @keyframes bpop{0%{transform:scale(.86)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+  .ivy-avatar{width:64px; height:64px; border-radius:50%; overflow:hidden; flex:none;
+    border:3px solid #b8ecd9; box-shadow:0 3px 10px rgba(0,0,0,.2); background:#e4fff4}
+  .ivy-avatar svg{width:100%; height:100%; display:block}
+  .lily-avatar{width:56px; height:56px; border-radius:50%; overflow:hidden; flex:none;
+    border:3px solid #ffc2dd; box-shadow:0 3px 10px rgba(0,0,0,.2); background:#ffe0ef}
+  .lily-avatar svg{width:100%; height:100%; display:block}
+
+  .backs{display:flex; flex-wrap:wrap; padding:12px 4px 2px; min-height:86px; align-items:flex-start}
+  .back-card{width:58px; height:82px; border-radius:10px; margin-right:-16px; flex:none;
+    box-shadow:0 4px 10px rgba(120,20,80,.35); transform:rotate(var(--tilt,0deg));
+    transition:transform .25s ease}
+  .backs .back-card:last-child{margin-right:0}
+  .hand-count{font-weight:900; color:var(--muted); font-size:.9rem}
+
+  /* card back art (Princess Lily: blonde sparkling hair, rainbow crown, gems) */
+  .cardback{position:relative; overflow:hidden; border:3px solid #fff; outline:2px solid #ff8fbf;
+    background:
+      radial-gradient(circle at 18% 14%, rgba(255,255,255,.9) 0 3px, transparent 4px),
+      radial-gradient(circle at 84% 22%, rgba(255,255,255,.9) 0 3px, transparent 4px),
+      radial-gradient(circle at 76% 82%, rgba(255,255,255,.85) 0 3px, transparent 4px),
+      radial-gradient(circle at 12% 78%, rgba(255,255,255,.85) 0 3px, transparent 4px),
+      linear-gradient(160deg,#ff8fbf 0%,#ff2e88 34%,#b565f0 68%,#4cc9f0 100%)}
+  .cardback .oval{position:absolute; inset:7% 11% 16%; background:linear-gradient(180deg,#fff5fa,#ffe0ef);
+    border-radius:50%; border:3px solid #ffd166; overflow:hidden;
+    box-shadow:inset 0 0 0 3px #ff8fbf, 0 3px 8px rgba(0,0,0,.25)}
+  .cardback .oval svg{width:118%; height:118%; margin:-4% 0 0 -9%; display:block}
+  .cardback .back-label{position:absolute; left:0; right:0; bottom:3.5%; text-align:center;
+    font-family:"Baloo 2"; font-weight:800; color:#fff; font-size:.62rem; letter-spacing:.04em;
+    text-shadow:0 1px 3px rgba(120,0,60,.8)}
+  .cardback .gem{position:absolute; width:9px; height:9px; transform:rotate(45deg);
+    border:1.5px solid rgba(255,255,255,.9); border-radius:2px}
+  .cardback.big .back-label{font-size:.95rem}
+  .cardback.big .gem{width:13px; height:13px}
+
+  /* ---------- middle ---------- */
+  .middle{display:flex; gap:14px; align-items:stretch; margin-bottom:12px}
+  .pile-box{background:var(--panel); border:2px solid var(--line); border-radius:24px;
+    box-shadow:var(--shadow); padding:12px 16px; display:flex; align-items:center; gap:14px; flex:none}
+  .pile{position:relative; width:76px; height:106px; flex:none}
+  .pile .back-card{position:absolute; inset:0; width:76px; height:106px; margin:0; border-radius:12px}
+  .pile .back-card:nth-child(1){transform:rotate(-6deg) translate(-4px,2px)}
+  .pile .back-card:nth-child(2){transform:rotate(4deg) translate(4px,1px)}
+  .pile .back-card:nth-child(3){transform:rotate(0deg)}
+  .pile-count{position:absolute; right:-12px; top:-12px; z-index:2; background:var(--gold); color:#5b3a00;
+    font-family:"Baloo 2"; font-weight:800; font-size:1.05rem; min-width:36px; height:36px;
+    border-radius:999px; display:flex; align-items:center; justify-content:center;
+    border:3px solid #fff; box-shadow:0 3px 8px rgba(0,0,0,.25); padding:0 6px}
+  .pile-label{font-family:"Baloo 2"; font-weight:800; font-size:1.1rem; line-height:1.15}
+  .pile-sub{font-size:.85rem; font-weight:800; color:var(--muted)}
+  .message-box{flex:1; background:var(--panel); border:2px solid var(--line); border-radius:24px;
+    box-shadow:var(--shadow); padding:12px 18px; display:flex; flex-direction:column; justify-content:center; gap:6px}
+  .turn-pill{align-self:flex-start; font-weight:900; font-size:.82rem; letter-spacing:.03em;
+    padding:4px 12px; border-radius:999px; color:#fff; background:var(--pink)}
+  .turn-pill.ivy-turn{background:#0e9f7a}
+  .message{font-size:clamp(1.08rem,3.4vw,1.35rem); font-weight:900; line-height:1.3}
+  .go-princess-btn{display:none; margin-top:6px; align-self:flex-start; border:none; cursor:pointer;
+    background:linear-gradient(180deg,#ff7ab5,#ff2e88); color:#fff; font-family:"Baloo 2";
+    font-weight:800; font-size:1.35rem; padding:12px 30px; border-radius:999px;
+    box-shadow:0 6px 0 #b3125f, 0 12px 22px rgba(255,46,136,.4); animation:glowpulse 1.1s ease-in-out infinite}
+  .go-princess-btn.show{display:inline-block}
+  .go-princess-btn:active{transform:translateY(4px); box-shadow:0 2px 0 #b3125f}
+  @keyframes glowpulse{0%,100%{box-shadow:0 6px 0 #b3125f, 0 0 0 0 rgba(255,183,3,.85)}
+    50%{box-shadow:0 6px 0 #b3125f, 0 0 0 12px rgba(255,183,3,0)}}
+
+  /* ---------- player hand ---------- */
+  .instruction{font-weight:900; color:var(--muted); margin:2px 0 0; font-size:.98rem}
+  .hand{display:flex; flex-wrap:wrap; gap:12px; justify-content:center; padding:16px 2px 6px}
+  .card{width:118px; padding:0; border:none; background:none; cursor:pointer; text-align:center;
+    border-radius:18px; transition:transform .18s ease; position:relative}
+  .card .face{display:block; border-radius:18px; overflow:hidden; background:#fff;
+    border:3.5px solid var(--accent,#ff8fbf); box-shadow:0 7px 16px rgba(120,20,80,.28)}
+  .card .art{display:block; background:var(--cardbg,#ffe0ef)}
+  .card .art svg{width:100%; display:block}
+  .card .name{display:block; font-family:"Baloo 2"; font-weight:800; font-size:.98rem; line-height:1.1;
+    color:#5b2348; padding:6px 4px 1px}
+  .card .role{display:block; font-size:.72rem; font-weight:900; letter-spacing:.09em;
+    text-transform:uppercase; color:#b0528a; padding-bottom:8px}
+  .card:hover:not(:disabled), .card:focus-visible{transform:translateY(-8px) rotate(-1deg)}
+  .card:focus-visible{outline:4px solid var(--gold); outline-offset:3px}
+  .card:disabled{cursor:default}
+  .card.askable .face{box-shadow:0 7px 16px rgba(120,20,80,.28), 0 0 0 3px rgba(255,183,3,.0)}
+  .card.askable:hover .face{box-shadow:0 12px 22px rgba(120,20,80,.35), 0 0 0 4px var(--gold)}
+  .card.give-me{transform:translateY(-8px)}
+  .card.give-me .face{animation:giveme .9s ease-in-out infinite}
+  @keyframes giveme{0%,100%{box-shadow:0 0 0 5px var(--gold), 0 0 18px 3px rgba(255,183,3,.55)}
+    50%{box-shadow:0 0 0 6px var(--gold), 0 0 34px 10px rgba(255,183,3,.95)}}
+  .card.new-card .face{box-shadow:0 0 0 5px #4cc9f0, 0 0 24px 5px rgba(76,201,240,.7)}
+  .card.deal-in{animation:dealin .55s cubic-bezier(.2,1.4,.4,1) both}
+  @keyframes dealin{from{transform:translateY(-46px) rotate(-7deg) scale(.7); opacity:0}
+    to{transform:none; opacity:1}}
+  .card.wrong{animation:wrong .4s ease}
+  @keyframes wrong{0%,100%{transform:none}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+  .empty-hand{font-weight:900; color:var(--muted); padding:26px 10px; font-size:1.05rem; text-align:center}
+
+  /* ---------- pairs ---------- */
+  .pairs-row{display:flex; align-items:flex-start; gap:10px; margin-top:10px; flex-wrap:wrap}
+  .pairs-label{font-weight:900; font-size:.88rem; color:var(--muted); padding-top:8px; min-width:86px}
+  .pairs{display:flex; flex-wrap:wrap; gap:8px; flex:1}
+  .pair-chip{display:flex; align-items:center; gap:2px; background:#fff; border:2.5px solid var(--accent,#ffb3d1);
+    border-radius:14px; padding:3px 10px 3px 4px; box-shadow:0 3px 8px rgba(120,20,80,.18)}
+  .pair-chip .mini{width:34px; height:40px; border-radius:8px; overflow:hidden; background:var(--cardbg,#ffe0ef); flex:none}
+  .pair-chip .mini svg{width:100%; height:100%; display:block}
+  .pair-chip .mini + .mini{margin-left:-16px; border:2px solid #fff}
+  .pair-chip .pname{font-family:"Baloo 2"; font-weight:800; font-size:.86rem; color:#5b2348; margin-left:5px; line-height:1.05}
+  .pair-chip.just-made{animation:pairpop .7s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes pairpop{0%{transform:scale(.4) rotate(-8deg)}60%{transform:scale(1.18) rotate(3deg)}100%{transform:scale(1)}}
+  .no-pairs{font-weight:800; color:var(--muted); font-size:.92rem; padding-top:8px}
+
+  /* ---------- celebration banner ---------- */
+  .celebrate{position:fixed; left:50%; top:22%; transform:translate(-50%,-50%) scale(.6);
+    z-index:40; pointer-events:none; opacity:0; text-align:center;
+    font-family:"Baloo 2"; font-weight:800; font-size:clamp(1.7rem,6.5vw,2.7rem); color:#fff;
+    background:linear-gradient(92deg,#ff2e88,#b565f0,#4cc9f0); padding:14px 34px; border-radius:999px;
+    border:4px solid #fff; box-shadow:0 16px 40px rgba(160,30,120,.5); white-space:nowrap}
+  .celebrate.show{animation:celebrate 1.7s cubic-bezier(.2,1.4,.4,1) forwards}
+  @keyframes celebrate{0%{opacity:0; transform:translate(-50%,-50%) scale(.5) rotate(-4deg)}
+    18%{opacity:1; transform:translate(-50%,-50%) scale(1.08) rotate(2deg)}
+    30%{transform:translate(-50%,-50%) scale(1) rotate(0)}
+    80%{opacity:1} 100%{opacity:0; transform:translate(-50%,-64%) scale(1.02)}}
+  .dust{position:fixed; z-index:39; pointer-events:none; width:16px; height:16px;
+    clip-path:polygon(50% 0,63% 37%,100% 50%,63% 63%,50% 100%,37% 63%,0 50%,37% 37%)}
+
+  /* ---------- overlay ---------- */
+  .overlay{position:fixed; inset:0; z-index:50; display:none; align-items:center; justify-content:center;
+    background:rgba(70,15,60,.55); backdrop-filter:blur(4px); padding:16px;
+    padding-bottom:max(16px, env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))}
+  .overlay.show{display:flex}
+  .sheet{background:var(--panel-solid); border:3px solid var(--line); border-radius:28px;
+    max-width:560px; width:100%; max-height:92vh; overflow-y:auto; padding:26px 24px 24px;
+    text-align:center; box-shadow:0 24px 60px rgba(60,0,50,.45); animation:sheetin .4s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes sheetin{from{transform:translateY(34px) scale(.94); opacity:0} to{transform:none; opacity:1}}
+  .sheet h2{margin:6px 0 4px; font-size:2rem; font-weight:800}
+  .sheet p{font-weight:800; color:var(--muted); margin:6px 0; font-size:1.02rem; line-height:1.45}
+  .hero-princess{width:172px; height:196px; margin:0 auto; border-radius:50%/46%;
+    background:linear-gradient(180deg,#fff0f7,#ffd3e8); border:5px solid #ffd166;
+    outline:4px solid #ff8fbf; overflow:hidden; box-shadow:0 12px 30px rgba(200,40,130,.35)}
+  .hero-princess svg{width:112%; height:112%; margin:-3% 0 0 -6%; display:block}
+  .cast{display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin:16px 0 4px}
+  .cast figure{margin:0; width:78px}
+  .cast .cast-art{height:88px; border-radius:16px; overflow:hidden; border:3px solid var(--accent);
+    background:var(--cardbg)}
+  .cast .cast-art svg{width:100%; height:100%; display:block}
+  .cast figcaption{font-family:"Baloo 2"; font-weight:800; font-size:.8rem; margin-top:4px; line-height:1.1}
+  .big-btn{border:none; cursor:pointer; margin-top:16px;
+    background:linear-gradient(180deg,#ff7ab5,#ff2e88); color:#fff; font-family:"Baloo 2";
+    font-weight:800; font-size:1.45rem; padding:14px 44px; border-radius:999px;
+    box-shadow:0 7px 0 #b3125f, 0 16px 30px rgba(255,46,136,.45)}
+  .big-btn:active{transform:translateY(5px); box-shadow:0 2px 0 #b3125f}
+  .how-steps{text-align:left; margin:14px auto 4px; max-width:440px; display:grid; gap:12px}
+  .how-step{display:flex; gap:12px; align-items:flex-start; font-weight:800; line-height:1.4; font-size:1rem}
+  .how-step .n{flex:none; width:34px; height:34px; border-radius:50%; color:#fff;
+    font-family:"Baloo 2"; font-weight:800; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(180deg,#ff7ab5,#ff2e88); box-shadow:0 3px 0 #b3125f}
+  .rainbow-bar{height:10px; border-radius:999px; margin:14px auto 2px; max-width:380px;
+    background:linear-gradient(90deg,#ff2e88,#ff7a18,#ffd166,#12a150,#2563eb,#7b2ff7)}
+
+  @media (max-width:640px){
+    .wrap{padding:10px 10px 30px}
+    .topbar{margin-bottom:8px}
+    .pill-btn{padding:6px 13px; font-size:.9rem}
+    .scorebar{margin-bottom:8px}
+    .score{padding:6px 10px}
+    .score .avatar{width:38px; height:38px}
+    .zone{padding:10px 12px; margin-bottom:8px; border-radius:20px}
+    .ivy-avatar{width:50px; height:50px}
+    .lily-avatar{width:46px; height:46px}
+    .backs{min-height:0; padding-top:8px}
+    .back-card{width:44px; height:62px; margin-right:-12px}
+    .middle{flex-direction:row; gap:8px; margin-bottom:8px}
+    .pile-box{flex-direction:column; gap:5px; padding:9px 10px; text-align:center}
+    .pile{width:56px; height:78px}
+    .pile .back-card{width:56px; height:78px}
+    .pile-label{font-size:.92rem}
+    .pile-sub{display:none}
+    .message-box{padding:10px 13px; border-radius:20px}
+    .message{font-size:1.02rem}
+    .go-princess-btn{font-size:1.15rem; padding:10px 22px}
+    .hand{gap:9px; padding-top:12px}
+    .card{width:calc(33.333% - 7px); min-width:94px; max-width:126px}
+    .card .name{font-size:.88rem}
+    .bubble{font-size:.96rem; padding:7px 12px}
+    .pairs-label{min-width:0; width:100%; padding-top:0}
+    .score .who{font-size:1rem} .score .num{font-size:1.7rem}
+    .celebrate{white-space:normal; width:92vw}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .twinkle,.go-princess-btn,.card.give-me .face{animation:none}
+    .card.deal-in,.pair-chip.just-made,.bubble.pop{animation:none}
+    .celebrate.show{animation-duration:.01s}
+  }
+</style>
+</head>
+<body>
+<div class="bg-decor" aria-hidden="true">
+  <svg class="bg-rainbow" viewBox="0 0 400 220">
+    <g fill="none" stroke-width="22" opacity=".8">
+      <path d="M20 220 A180 180 0 0 1 380 220" stroke="#ff5fa2"/>
+      <path d="M44 220 A156 156 0 0 1 356 220" stroke="#ff9e4f"/>
+      <path d="M68 220 A132 132 0 0 1 332 220" stroke="#ffd166"/>
+      <path d="M92 220 A108 108 0 0 1 308 220" stroke="#6fdc8c"/>
+      <path d="M116 220 A84 84 0 0 1 284 220" stroke="#4cc9f0"/>
+      <path d="M140 220 A60 60 0 0 1 260 220" stroke="#b565f0"/>
+    </g>
+  </svg>
+  <svg class="bg-castle" viewBox="0 0 240 200" fill="#a04a86">
+    <path d="M30 200 V90 h26 V60 l13-26 13 26 v30 h26 V50 l16-34 16 34 v40 h26 V60 l13-26 13 26 v30 h26 v110 Z"/>
+    <rect x="104" y="140" width="32" height="60" rx="16" fill="#ffd9ec"/>
+  </svg>
+  <svg class="bg-castle right" viewBox="0 0 240 200" fill="#a04a86">
+    <path d="M30 200 V90 h26 V60 l13-26 13 26 v30 h26 V50 l16-34 16 34 v40 h26 V60 l13-26 13 26 v30 h26 v110 Z"/>
+    <rect x="104" y="140" width="32" height="60" rx="16" fill="#ffd9ec"/>
+  </svg>
+  <div id="twinkles"></div>
+</div>
+
+<main class="wrap">
+  <div class="topbar">
+    <div>
+      <h1 class="title">Go Princess</h1>
+      <div class="title-sub">Princess Lily vs. Queen Ivy</div>
+    </div>
+    <div class="top-actions">
+      <button class="pill-btn" id="howBtn" type="button">How to play</button>
+      <button class="pill-btn" id="soundBtn" type="button" aria-pressed="true">Sound: On</button>
+      <button class="pill-btn primary" id="newBtn" type="button">New game</button>
+    </div>
+  </div>
+
+  <div class="scorebar" aria-label="Pairs score">
+    <div class="score lily">
+      <div class="avatar" id="scoreLilyAvatar"></div>
+      <div><div class="who">Princess Lily</div><div class="what">your pairs</div></div>
+      <div class="num" id="scoreLily">0</div>
+    </div>
+    <div class="score ivy">
+      <div class="avatar" id="scoreIvyAvatar"></div>
+      <div><div class="who">Queen Ivy</div><div class="what">Ivy's pairs</div></div>
+      <div class="num" id="scoreIvy">0</div>
+    </div>
+  </div>
+
+  <section class="zone" aria-label="Queen Ivy">
+    <div class="zone-head">
+      <div class="ivy-avatar" id="ivyAvatar"></div>
+      <div>
+        <h2>Queen Ivy</h2>
+        <div class="hand-count" id="ivyCount"></div>
+      </div>
+      <div class="bubble" id="ivyBubble" aria-live="polite"></div>
+    </div>
+    <div class="backs" id="ivyBacks" aria-hidden="true"></div>
+    <div class="pairs-row">
+      <div class="pairs-label">Ivy's pairs</div>
+      <div class="pairs" id="ivyPairs"></div>
+    </div>
+  </section>
+
+  <div class="middle">
+    <div class="pile-box">
+      <div class="pile" id="pile" aria-hidden="true"></div>
+      <div>
+        <div class="pile-label">Magic pile</div>
+        <div class="pile-sub" id="pileSub"></div>
+      </div>
+    </div>
+    <div class="message-box">
+      <span class="turn-pill" id="turnPill">Your turn</span>
+      <div class="message" id="message" aria-live="polite"></div>
+      <button class="go-princess-btn" id="goBtn" type="button">Go Princess!</button>
+    </div>
+  </div>
+
+  <section class="zone" aria-label="Your cards">
+    <div class="zone-head">
+      <div class="lily-avatar" id="lilyAvatar"></div>
+      <div>
+        <h2>Your cards, Princess Lily</h2>
+        <p class="instruction" id="instruction"></p>
+      </div>
+      <div class="bubble" id="lilyBubble" aria-live="polite" style="display:none"></div>
+    </div>
+    <div class="hand" id="hand"></div>
+    <div class="pairs-row">
+      <div class="pairs-label">Your pairs</div>
+      <div class="pairs" id="playerPairs"></div>
+    </div>
+  </section>
+</main>
+
+<div class="celebrate" id="celebrate" aria-hidden="true"></div>
+<div class="overlay" id="overlay" role="dialog" aria-modal="true">
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<script>
+"use strict";
+/* ================= characters ================= */
+var CHARS = [
+  {id:"lily",    name:"Princess Lily",  short:"Lily",   role:"Princess", kind:"princess",
+   hair:"#f6c453", hairStyle:"long",  skin:"#ffd9b8", dress:"#ff5fa2", dress2:"#ff9ec7",
+   accent:"#ff2e88", bg:"#ffe0ef", accessory:"rainbow", ask:"Princess Lily"},
+  {id:"ivy",     name:"Queen Ivy",      short:"Ivy",    role:"Queen",    kind:"queen",
+   hair:"#6b3a2a", hairStyle:"long",  skin:"#f1c27d", dress:"#12a150", dress2:"#57cc8a",
+   accent:"#0e9f7a", bg:"#dcf7e8", accessory:"leaf",    ask:"Queen Ivy"},
+  {id:"milo",    name:"King Milo",      short:"Milo",   role:"King",     kind:"king",
+   hair:"#4a2c1a", hairStyle:"short", skin:"#ffd9b8", dress:"#2563eb", dress2:"#7aa5ff",
+   accent:"#2563eb", bg:"#dbeafe", accessory:"shield",  ask:"King Milo"},
+  {id:"nolan",   name:"Prince Nolan",   short:"Nolan",  role:"Prince",   kind:"prince",
+   hair:"#3b2416", hairStyle:"short", skin:"#f1c27d", dress:"#0e9f7a", dress2:"#5ad6b0",
+   accent:"#7b2ff7", bg:"#ede9fe", accessory:"starshield", ask:"Prince Nolan"},
+  {id:"rose",    name:"Rose Fairy",     short:"Rose",   role:"Fairy",    kind:"fairy",
+   hair:"#d6336c", hairStyle:"curly", skin:"#8d5524", dress:"#ff6b81", dress2:"#ffb3c1",
+   accent:"#e5386d", bg:"#ffe3ea", accessory:"rose",    ask:"a Rose Fairy"},
+  {id:"rainbow", name:"Rainbow Fairy",  short:"Rainbow",role:"Fairy",    kind:"fairy",
+   hair:"#7b2ff7", hairStyle:"long",  skin:"#ffd9b8", dress:"#ff8fab", dress2:"#ffd166",
+   accent:"#b565f0", bg:"#f3e8ff", accessory:"rainbow", ask:"a Rainbow Fairy"},
+  {id:"star",    name:"Star Fairy",     short:"Star",   role:"Fairy",    kind:"fairy",
+   hair:"#f59e0b", hairStyle:"bun",   skin:"#6f4518", dress:"#ffb703", dress2:"#ffe08a",
+   accent:"#e6a800", bg:"#fff3d6", accessory:"star",    ask:"a Star Fairy"},
+  {id:"butterfly",name:"Butterfly Fairy",short:"Butterfly",role:"Fairy", kind:"fairy",
+   hair:"#4361ee", hairStyle:"pony",  skin:"#f1c27d", dress:"#7b2ff7", dress2:"#c39bff",
+   accent:"#4361ee", bg:"#e0e7ff", accessory:"butterfly",ask:"a Butterfly Fairy"},
+  {id:"moon",    name:"Moon Fairy",     short:"Moon",   role:"Fairy",    kind:"fairy",
+   hair:"#a2d2ff", hairStyle:"long",  skin:"#ffe5d9", dress:"#3a3a9e", dress2:"#8b8be0",
+   accent:"#5a5ad6", bg:"#e6e6ff", accessory:"moon",    ask:"a Moon Fairy"},
+  {id:"flower",  name:"Flower Fairy",   short:"Flower", role:"Fairy",    kind:"fairy",
+   hair:"#2a9d8f", hairStyle:"curly", skin:"#c68642", dress:"#ff8c42", dress2:"#ffc49b",
+   accent:"#f97316", bg:"#ffedd5", accessory:"flower",  ask:"a Flower Fairy"},
+  {id:"crystal", name:"Crystal Fairy",  short:"Crystal",role:"Fairy",    kind:"fairy",
+   hair:"#00b4d8", hairStyle:"pony",  skin:"#ffd9b8", dress:"#00b4d8", dress2:"#90e0ef",
+   accent:"#0096c7", bg:"#dcf4fb", accessory:"gem",     ask:"a Crystal Fairy"},
+  {id:"snow",    name:"Snow Fairy",     short:"Snow",   role:"Fairy",    kind:"fairy",
+   hair:"#dbeafe", hairStyle:"bun",   skin:"#ffe5d9", dress:"#7dd3fc", dress2:"#e0f2fe",
+   accent:"#38bdf8", bg:"#eaf7ff", accessory:"snow",    ask:"a Snow Fairy"}
+];
+var BY_ID = {};
+CHARS.forEach(function(c){ BY_ID[c.id] = c; });
+var RAINBOW = ["#ff2e88","#ff7a18","#ffd166","#12a150","#2563eb","#7b2ff7"];
+var uid = 0;
+
+function sparkle(cx, cy, r, fill){
+  return '<path d="M'+cx+' '+(cy-r)+' L'+(cx+r*0.28)+' '+(cy-r*0.28)+' L'+(cx+r)+' '+cy+
+         ' L'+(cx+r*0.28)+' '+(cy+r*0.28)+' L'+cx+' '+(cy+r)+' L'+(cx-r*0.28)+' '+(cy+r*0.28)+
+         ' L'+(cx-r)+' '+cy+' L'+(cx-r*0.28)+' '+(cy-r*0.28)+' Z" fill="'+fill+'"/>';
+}
+function diamond(cx, cy, r, fill){
+  return '<path d="M'+cx+' '+(cy-r)+' L'+(cx+r*0.75)+' '+cy+' L'+cx+' '+(cy+r)+' L'+(cx-r*0.75)+' '+cy+
+         ' Z" fill="'+fill+'" stroke="#fff" stroke-width="1.2"/>';
+}
+function starPoly(cx, cy, r, fill){
+  var pts = [];
+  for (var i=0;i<10;i++){
+    var ang = -Math.PI/2 + i*Math.PI/5, rad = (i%2===0)? r : r*0.48;
+    pts.push((cx+rad*Math.cos(ang)).toFixed(1)+","+(cy+rad*Math.sin(ang)).toFixed(1));
+  }
+  return '<polygon points="'+pts.join(" ")+'" fill="'+fill+'" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/>';
+}
+function accessorySVG(kind, x, y){
+  var s = "";
+  if (kind==="rainbow"){
+    var cols=["#ff2e88","#ff7a18","#ffd166","#12a150","#2563eb"];
+    for (var i=0;i<cols.length;i++){
+      var r=11-i*2.2;
+      s+='<path d="M'+(x-r)+' '+(y+6)+' A'+r+' '+r+' 0 0 1 '+(x+r)+' '+(y+6)+'" fill="none" stroke="'+cols[i]+'" stroke-width="2.2"/>';
+    }
+    s+='<circle cx="'+(x-11)+'" cy="'+(y+7)+'" r="3.4" fill="#fff"/><circle cx="'+(x+11)+'" cy="'+(y+7)+'" r="3.4" fill="#fff"/>';
+  } else if (kind==="leaf"){
+    s+='<path d="M'+x+' '+(y+10)+' Q'+(x-12)+' '+(y-2)+' '+(x-2)+' '+(y-12)+' Q'+(x+12)+' '+(y-4)+' '+x+' '+(y+10)+' Z" fill="#12a150"/>';
+    s+='<path d="M'+x+' '+(y+10)+' Q'+(x-1)+' '+y+' '+(x-2)+' '+(y-11)+'" fill="none" stroke="#0b6e37" stroke-width="1.8"/>';
+  } else if (kind==="shield" || kind==="starshield"){
+    s+='<path d="M'+x+' '+(y-12)+' L'+(x+10)+' '+(y-8)+' V'+(y+2)+' Q'+(x+10)+' '+(y+10)+' '+x+' '+(y+13)+
+       ' Q'+(x-10)+' '+(y+10)+' '+(x-10)+' '+(y+2)+' V'+(y-8)+' Z" fill="'+(kind==="shield"?"#ffd166":"#c39bff")+
+       '" stroke="#fff" stroke-width="1.6"/>';
+    s+= kind==="shield" ? diamond(x,y,5.5,"#ff2e88") : starPoly(x,y,6,"#ffd166");
+  } else if (kind==="rose"){
+    s+='<circle cx="'+x+'" cy="'+y+'" r="9" fill="#e5386d"/><circle cx="'+x+'" cy="'+y+'" r="6" fill="#ff6b81"/>'+
+       '<circle cx="'+x+'" cy="'+y+'" r="3.2" fill="#ffb3c1"/>';
+    s+='<path d="M'+(x-2)+' '+(y+8)+' Q'+(x-12)+' '+(y+12)+' '+(x-13)+' '+(y+4)+' Q'+(x-5)+' '+(y+3)+' '+(x-2)+' '+(y+8)+' Z" fill="#12a150"/>';
+  } else if (kind==="star"){
+    s+=starPoly(x,y,12,"#ffb703");
+  } else if (kind==="butterfly"){
+    s+='<ellipse cx="'+(x-7)+'" cy="'+(y-5)+'" rx="7" ry="5" fill="#ff8fab" transform="rotate(-30 '+(x-7)+' '+(y-5)+')"/>'+
+       '<ellipse cx="'+(x+7)+'" cy="'+(y-5)+'" rx="7" ry="5" fill="#ff8fab" transform="rotate(30 '+(x+7)+' '+(y-5)+')"/>'+
+       '<ellipse cx="'+(x-6)+'" cy="'+(y+5)+'" rx="6" ry="4.4" fill="#c39bff" transform="rotate(28 '+(x-6)+' '+(y+5)+')"/>'+
+       '<ellipse cx="'+(x+6)+'" cy="'+(y+5)+'" rx="6" ry="4.4" fill="#c39bff" transform="rotate(-28 '+(x+6)+' '+(y+5)+')"/>'+
+       '<rect x="'+(x-1.8)+'" y="'+(y-8)+'" width="3.6" height="17" rx="1.8" fill="#5b2348"/>';
+  } else if (kind==="moon"){
+    s+='<path d="M'+(x+8)+' '+(y-11)+' A12.5 12.5 0 1 0 '+(x+8)+' '+(y+11)+' A9.5 9.5 0 1 1 '+(x+8)+' '+(y-11)+' Z" fill="#ffd166"/>';
+    s+=sparkle(x+9,y-7,4.5,"#fff3b0");
+  } else if (kind==="flower"){
+    for (var j=0;j<5;j++){
+      var a=-Math.PI/2+j*2*Math.PI/5;
+      s+='<circle cx="'+(x+7*Math.cos(a)).toFixed(1)+'" cy="'+(y+7*Math.sin(a)).toFixed(1)+'" r="5.4" fill="#ff8fab"/>';
+    }
+    s+='<circle cx="'+x+'" cy="'+y+'" r="4.4" fill="#ffd166"/>';
+  } else if (kind==="gem"){
+    s+='<polygon points="'+x+','+(y+12)+' '+(x-10)+','+(y-3)+' '+(x-5)+','+(y-11)+' '+(x+5)+','+(y-11)+' '+(x+10)+','+(y-3)+
+       '" fill="#4cc9f0" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>';
+    s+='<path d="M'+(x-10)+' '+(y-3)+' H'+(x+10)+' M'+x+' '+(y+12)+' L'+(x-5)+' '+(y-3)+' M'+x+' '+(y+12)+' L'+(x+5)+' '+(y-3)+
+       '" stroke="#caf0f8" stroke-width="1.4" fill="none"/>';
+  } else if (kind==="snow"){
+    for (var k=0;k<3;k++){
+      var ang=k*Math.PI/3, dx=11*Math.cos(ang), dy=11*Math.sin(ang);
+      s+='<line x1="'+(x-dx)+'" y1="'+(y-dy)+'" x2="'+(x+dx)+'" y2="'+(y+dy)+'" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round"/>';
+    }
+    s+='<circle cx="'+x+'" cy="'+y+'" r="3" fill="#bae6fd"/>';
+  }
+  return s;
+}
+function crownSVG(c){
+  var s="";
+  if (c.kind==="princess"){
+    /* rainbow crown: gold band + rainbow gem points */
+    for (var i=0;i<5;i++){
+      var x=40+i*10, h=[13,19,24,19,13][i];
+      s+='<path d="M'+(x-5)+' 34 L'+x+' '+(34-h)+' L'+(x+5)+' 34 Z" fill="#ffd166" stroke="#e6a800" stroke-width="1.2"/>';
+      s+=diamond(x, 30-h, 4.6, RAINBOW[i]);
+    }
+    s+='<rect x="34" y="32" width="52" height="8" rx="4" fill="#ffb703" stroke="#e6a800" stroke-width="1.2"/>';
+    for (var j=0;j<5;j++) s+=diamond(42+j*9, 36, 3.1, RAINBOW[j]);
+    s+=sparkle(30,16,5,"#ffffff")+sparkle(92,13,6,"#ffe66d")+sparkle(88,30,4,"#ffffff");
+  } else if (c.kind==="queen"){
+    s+='<path d="M38 38 L42 16 L53 30 L60 12 L67 30 L78 16 L82 38 Z" fill="#ffd166" stroke="#e6a800" stroke-width="1.6" stroke-linejoin="round"/>';
+    s+=diamond(60,29,4.6,"#12a150")+diamond(46,32,3.4,"#ff2e88")+diamond(74,32,3.4,"#ff2e88");
+    s+='<circle cx="42" cy="14" r="3.4" fill="#ffd166"/><circle cx="60" cy="10" r="3.8" fill="#ffd166"/><circle cx="78" cy="14" r="3.4" fill="#ffd166"/>';
+  } else if (c.kind==="king"){
+    s+='<path d="M36 40 L39 14 L52 28 L60 10 L68 28 L81 14 L84 40 Z" fill="#ffd166" stroke="#e6a800" stroke-width="1.8" stroke-linejoin="round"/>';
+    s+='<rect x="36" y="36" width="48" height="7" rx="3" fill="#ffb703"/>';
+    s+=diamond(60,28,5,"#e5383b")+diamond(47,32,3.6,"#2563eb")+diamond(73,32,3.6,"#12a150");
+    s+='<circle cx="39" cy="12" r="3.6" fill="#ffd166"/><circle cx="60" cy="8" r="4" fill="#ffd166"/><circle cx="81" cy="12" r="3.6" fill="#ffd166"/>';
+  } else if (c.kind==="prince"){
+    s+='<g transform="rotate(-8 60 30)"><path d="M44 38 L47 22 L55 31 L60 19 L65 31 L73 22 L76 38 Z" fill="#ffd166" stroke="#e6a800" stroke-width="1.5" stroke-linejoin="round"/>'+
+       diamond(60,32,3.8,"#7b2ff7")+'</g>';
+  } else {
+    /* fairy tiara */
+    s+='<path d="M42 38 Q60 24 78 38" fill="none" stroke="#ffd166" stroke-width="3.4" stroke-linecap="round"/>';
+    s+=diamond(60,29,4.4,c.accent)+sparkle(44,32,3.6,"#ffffff")+sparkle(76,32,3.6,"#ffffff");
+  }
+  return s;
+}
+function charSVG(c){
+  uid++;
+  var clipId="dress"+uid, s="";
+  s+='<svg viewBox="0 0 120 150" role="img" aria-label="'+c.name+'" xmlns="http://www.w3.org/2000/svg">';
+  /* soft backdrop sparkles */
+  s+=sparkle(16,26,5,"rgba(255,255,255,.85)")+sparkle(104,44,4.4,"rgba(255,255,255,.8)")+sparkle(100,112,5,"rgba(255,255,255,.7)");
+  /* fairy wings */
+  if (c.kind==="fairy"){
+    s+='<g fill="'+c.dress2+'" opacity=".62" stroke="#ffffff" stroke-width="2">'+
+       '<ellipse cx="26" cy="76" rx="27" ry="13" transform="rotate(-32 26 76)"/>'+
+       '<ellipse cx="94" cy="76" rx="27" ry="13" transform="rotate(32 94 76)"/>'+
+       '<ellipse cx="32" cy="98" rx="20" ry="10" transform="rotate(24 32 98)"/>'+
+       '<ellipse cx="88" cy="98" rx="20" ry="10" transform="rotate(-24 88 98)"/></g>';
+  }
+  /* cape for king / prince */
+  if (c.kind==="king"||c.kind==="prince"){
+    s+='<path d="M40 74 Q24 112 30 142 L90 142 Q96 112 80 74 Q60 86 40 74 Z" fill="'+(c.kind==="king"?"#e5383b":"#7b2ff7")+'"/>';
+  }
+  /* back hair */
+  if (c.hairStyle==="long"){
+    s+='<rect x="31" y="24" width="58" height="82" rx="29" fill="'+c.hair+'"/>';
+  } else if (c.hairStyle==="curly"){
+    var curls=[[38,40],[36,58],[40,76],[82,40],[84,58],[80,76],[48,28],[60,24],[72,28]];
+    curls.forEach(function(p){ s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="13" fill="'+c.hair+'"/>'; });
+  } else if (c.hairStyle==="bun"){
+    s+='<circle cx="60" cy="20" r="13" fill="'+c.hair+'"/><rect x="34" y="28" width="52" height="52" rx="26" fill="'+c.hair+'"/>';
+  } else if (c.hairStyle==="pony"){
+    s+='<ellipse cx="90" cy="66" rx="13" ry="34" fill="'+c.hair+'" transform="rotate(-14 90 66)"/>'+
+       '<rect x="34" y="28" width="52" height="50" rx="25" fill="'+c.hair+'"/>';
+  }
+  /* arms */
+  s+='<path d="M46 88 Q30 100 26 116" fill="none" stroke="'+c.skin+'" stroke-width="8" stroke-linecap="round"/>';
+  s+='<path d="M74 88 Q90 98 95 112" fill="none" stroke="'+c.skin+'" stroke-width="8" stroke-linecap="round"/>';
+  /* dress / tunic */
+  var dressPath = (c.kind==="king"||c.kind==="prince")
+    ? "M44 78 L76 78 L82 142 Q60 148 38 142 Z"
+    : "M47 76 L73 76 L92 140 Q60 150 28 140 Z";
+  s+='<defs><clipPath id="'+clipId+'"><path d="'+dressPath+'"/></clipPath></defs>';
+  s+='<path d="'+dressPath+'" fill="'+c.dress+'"/>';
+  s+='<g clip-path="url(#'+clipId+')">';
+  if (c.id==="lily"||c.id==="rainbow"){
+    /* rainbow skirt arcs */
+    for (var i=0;i<RAINBOW.length;i++){
+      s+='<circle cx="60" cy="152" r="'+(58-i*9)+'" fill="none" stroke="'+RAINBOW[i]+'" stroke-width="8.6"/>';
+    }
+    s+='<rect x="20" y="70" width="80" height="20" fill="'+c.dress+'"/>';
+  } else {
+    s+='<path d="M28 122 Q60 108 92 122 L92 152 L28 152 Z" fill="'+c.dress2+'" opacity=".85"/>';
+    s+='<path d="M28 132 Q60 119 92 132 L92 152 L28 152 Z" fill="#ffffff" opacity=".35"/>';
+  }
+  s+='</g>';
+  s+='<path d="'+dressPath+'" fill="none" stroke="rgba(90,20,70,.18)" stroke-width="2"/>';
+  /* collar / necklace gems */
+  if (c.id==="lily"){
+    for (var g=0;g<5;g++) s+=diamond(46+g*7, 80+Math.sin(g/4*Math.PI)*4, 3.6, RAINBOW[g]);
+    s+=diamond(60,96,5.5,"#ff2e88")+diamond(46,110,4.2,"#4cc9f0")+diamond(74,110,4.2,"#ffd166");
+  } else if (c.kind==="king"){
+    s+='<path d="M44 78 Q60 90 76 78 L76 88 Q60 99 44 88 Z" fill="#ffffff"/>';
+    s+='<circle cx="50" cy="86" r="2.2" fill="#5b2348"/><circle cx="60" cy="90" r="2.2" fill="#5b2348"/><circle cx="70" cy="86" r="2.2" fill="#5b2348"/>';
+    s+=diamond(60,106,5.5,"#ffd166");
+  } else if (c.kind==="queen"){
+    for (var q=0;q<5;q++) s+=diamond(46+q*7, 80+Math.sin(q/4*Math.PI)*4, 3.4, q%2? "#ffd166":"#12a150");
+  } else if (c.kind==="prince"){
+    s+='<path d="M46 78 L60 96 L74 78 L74 86 L60 104 L46 86 Z" fill="#ffd166"/>';
+    s+=starPoly(60,116,7,"#ffd166");
+  } else {
+    s+=diamond(60,84,4.4,c.accent);
+  }
+  /* wand for fairies, held in right hand */
+  if (c.kind==="fairy"){
+    s+='<line x1="95" y1="112" x2="104" y2="86" stroke="#b08968" stroke-width="3.4" stroke-linecap="round"/>';
+    s+=starPoly(105,80,9,"#ffd166")+sparkle(94,72,4,"#ffffff");
+  }
+  /* head */
+  s+='<circle cx="60" cy="54" r="24" fill="'+c.skin+'"/>';
+  /* front hair */
+  if (c.hairStyle==="short"){
+    s+='<path d="M36 54 Q34 28 60 28 Q86 28 84 54 Q78 38 62 40 Q44 40 36 54 Z" fill="'+c.hair+'"/>';
+  } else if (c.hairStyle==="curly"){
+    s+='<circle cx="42" cy="38" r="11" fill="'+c.hair+'"/><circle cx="60" cy="32" r="12" fill="'+c.hair+'"/><circle cx="78" cy="38" r="11" fill="'+c.hair+'"/>';
+  } else {
+    s+='<path d="M35 56 Q33 26 60 26 Q87 26 85 56 Q80 38 60 39 Q40 38 35 56 Z" fill="'+c.hair+'"/>';
+    s+='<rect x="33" y="48" width="9" height="34" rx="4.5" fill="'+c.hair+'"/><rect x="78" y="48" width="9" height="34" rx="4.5" fill="'+c.hair+'"/>';
+  }
+  if (c.id==="lily"){
+    /* sparkling blonde hair */
+    s+=sparkle(40,62,4.6,"#ffffff")+sparkle(81,70,4.2,"#ffe66d")+sparkle(44,86,3.8,"#ffe66d")+
+       sparkle(78,92,4.4,"#ffffff")+sparkle(52,30,3.6,"#ffffff");
+  }
+  /* face */
+  s+='<circle cx="51" cy="56" r="3.1" fill="#3a1c30"/><circle cx="69" cy="56" r="3.1" fill="#3a1c30"/>';
+  s+='<circle cx="52.2" cy="54.8" r="1.1" fill="#fff"/><circle cx="70.2" cy="54.8" r="1.1" fill="#fff"/>';
+  s+='<path d="M47.5 52.5 l-3.2-1.2 M72.5 52.5 l3.2-1.2" stroke="#3a1c30" stroke-width="1.5" stroke-linecap="round"/>';
+  s+='<path d="M53 65 Q60 71 67 65" fill="none" stroke="#b03a6b" stroke-width="2.6" stroke-linecap="round"/>';
+  s+='<ellipse cx="44" cy="63" rx="4.6" ry="3" fill="#ff9ec7" opacity=".75"/><ellipse cx="76" cy="63" rx="4.6" ry="3" fill="#ff9ec7" opacity=".75"/>';
+  /* crown / tiara */
+  s+=crownSVG(c);
+  /* accessory badge */
+  s+='<circle cx="19" cy="128" r="16" fill="#ffffff" opacity=".92" stroke="'+c.accent+'" stroke-width="2.4"/>';
+  s+=accessorySVG(c.accessory, 19, 128);
+  s+='</svg>';
+  return s;
+}
+function cardBackHTML(big){
+  var gems=[[8,10,"#ffd166"],[86,8,"#4cc9f0"],[6,52,"#6fdc8c"],[88,54,"#ff8fab"],[14,88,"#c39bff"],[80,90,"#ffd166"]];
+  var g=gems.map(function(p){
+    return '<span class="gem" style="left:'+p[0]+'%;top:'+p[1]+'%;background:'+p[2]+'"></span>';
+  }).join("");
+  return '<div class="cardback'+(big?" big":"")+'" style="width:100%;height:100%">'+g+
+    '<div class="oval">'+charSVG(BY_ID.lily)+'</div>'+
+    '<div class="back-label">Go Princess</div></div>';
+}
+
+/* ================= sound ================= */
+var audioCtx=null, soundOn=true;
+function tone(freq, t, dur, type, vol){
+  if (!soundOn) return;
+  try{
+    if (!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if (audioCtx.state==="suspended") audioCtx.resume();
+    var o=audioCtx.createOscillator(), gn=audioCtx.createGain();
+    o.type=type||"sine"; o.frequency.value=freq;
+    gn.gain.setValueAtTime(0.0001, audioCtx.currentTime+t);
+    gn.gain.exponentialRampToValueAtTime(vol||0.16, audioCtx.currentTime+t+0.02);
+    gn.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime+t+dur);
+    o.connect(gn); gn.connect(audioCtx.destination);
+    o.start(audioCtx.currentTime+t); o.stop(audioCtx.currentTime+t+dur+0.05);
+  }catch(e){}
+}
+function sndSparkle(){ [1318,1568,2093,2637,3136].forEach(function(f,i){ tone(f,i*0.07,0.34,"sine",0.13); }); }
+function sndYes(){ tone(880,0,0.22,"triangle",0.16); tone(1318,0.11,0.3,"triangle",0.16); }
+function sndGoPrincess(){ [1046,880,659].forEach(function(f,i){ tone(f,i*0.12,0.26,"triangle",0.15); }); }
+function sndDraw(){ tone(659,0,0.16,"sine",0.12); tone(988,0.09,0.22,"sine",0.12); }
+function sndWin(){ [784,988,1175,1568,2093,2637].forEach(function(f,i){ tone(f,i*0.13,0.45,"triangle",0.16); }); }
+
+/* ================= fairy dust ================= */
+var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function fairyDust(cx, cy, big){
+  var n = reduceMotion ? 6 : (big ? 46 : 26);
+  var colors = ["#ff2e88","#ff8fab","#ffd166","#c39bff","#4cc9f0","#6fdc8c","#ffffff"];
+  for (var i=0;i<n;i++){
+    (function(){
+      var el=document.createElement("div");
+      el.className="dust";
+      var size=8+Math.random()*(big?20:14);
+      el.style.width=size+"px"; el.style.height=size+"px";
+      el.style.left=(cx-size/2)+"px"; el.style.top=(cy-size/2)+"px";
+      el.style.background=colors[Math.floor(Math.random()*colors.length)];
+      document.body.appendChild(el);
+      var ang=Math.random()*Math.PI*2, dist=(big?90:55)+Math.random()*(big?190:120);
+      var dx=Math.cos(ang)*dist, dy=Math.sin(ang)*dist*0.75 - 46;
+      var anim=el.animate([
+        {transform:"translate(0,0) rotate(0deg) scale(1)", opacity:1},
+        {transform:"translate("+(dx*0.6)+"px,"+(dy*0.7)+"px) rotate("+(120+Math.random()*160)+"deg) scale(1.15)", opacity:1, offset:0.55},
+        {transform:"translate("+dx+"px,"+(dy+88)+"px) rotate("+(240+Math.random()*220)+"deg) scale(.25)", opacity:0}
+      ],{duration:1050+Math.random()*650, easing:"cubic-bezier(.15,.8,.35,1)"});
+      anim.onfinish=function(){ el.remove(); };
+    })();
+  }
+}
+function dustAt(el, big){
+  if (!el){ fairyDust(window.innerWidth/2, window.innerHeight*0.4, big); return; }
+  var r=el.getBoundingClientRect();
+  fairyDust(r.left+r.width/2, r.top+r.height/2, big);
+}
+var celebrateTimer=null;
+function celebrate(text){
+  var el=document.getElementById("celebrate");
+  el.textContent=text;
+  el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
+  clearTimeout(celebrateTimer);
+  celebrateTimer=setTimeout(function(){ el.classList.remove("show"); }, 1750);
+}
+
+/* ================= game state ================= */
+var S=null, gameSeq=0, pendingResolve=null;
+function shuffle(a){
+  for (var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+function waitForPlayer(){
+  return new Promise(function(r){ pendingResolve=r; });
+}
+function resolvePending(v){
+  if (pendingResolve){ var r=pendingResolve; pendingResolve=null; r(v); }
+}
+function newGame(){
+  gameSeq++;
+  resolvePending("cancel");
+  var deck=[];
+  CHARS.forEach(function(c){ deck.push(c.id); deck.push(c.id); });
+  shuffle(deck);
+  S={ deck:deck, player:[], ivy:[], playerPairs:[], ivyPairs:[],
+      turn:"player", busy:false, highlight:null, awaitingGive:null, awaitingGo:false,
+      message:"", instruction:"", ivySpeech:"Hi Lily! Ask me for a card!",
+      lilySpeech:"", justDealt:true, newCard:null, justPaired:null, ivyLastFailed:null, over:false };
+  for (var i=0;i<5;i++){ S.player.push(S.deck.pop()); S.ivy.push(S.deck.pop()); }
+  var pp=extractPairs(S.player), ip=extractPairs(S.ivy);
+  S.playerPairs=pp; S.ivyPairs=ip;
+  S.message = pp.length
+    ? "You already made "+pp.length+(pp.length===1?" pair":" pairs")+"! Tap one of your cards to ask Ivy for its match."
+    : "Tap one of your cards to ask Ivy for its match!";
+  S.instruction="Tap a card to ask: “Ivy, do you have…?”";
+  render();
+  if (pp.length){
+    setTimeout(function(){
+      celebrate("Fairy dust! A pair!");
+      dustAt(document.getElementById("playerPairs"), true);
+      sndSparkle();
+    }, 450);
+  }
+}
+function extractPairs(hand){
+  var counts={}, pairs=[];
+  hand.forEach(function(id){ counts[id]=(counts[id]||0)+1; });
+  Object.keys(counts).forEach(function(id){
+    if (counts[id]>=2){
+      pairs.push(id);
+      var removed=0;
+      for (var i=hand.length-1;i>=0 && removed<2;i--){
+        if (hand[i]===id){ hand.splice(i,1); removed++; }
+      }
+    }
+  });
+  return pairs;
+}
+function totalPairs(){ return S.playerPairs.length + S.ivyPairs.length; }
+
+/* ================= rendering ================= */
+var $=function(id){ return document.getElementById(id); };
+function pairChip(id, justMade){
+  var c=BY_ID[id];
+  return '<div class="pair-chip'+(justMade?" just-made":"")+'" style="--accent:'+c.accent+';--cardbg:'+c.bg+'">'+
+    '<span class="mini">'+charSVG(c)+'</span><span class="mini">'+charSVG(c)+'</span>'+
+    '<span class="pname">'+c.name+'</span></div>';
+}
+function render(){
+  $("scoreLily").textContent=S.playerPairs.length;
+  $("scoreIvy").textContent=S.ivyPairs.length;
+  $("ivyCount").textContent=S.ivy.length+(S.ivy.length===1?" card":" cards")+" in Ivy's hand";
+  $("ivyBubble").textContent=S.ivySpeech;
+  var lb=$("lilyBubble");
+  if (S.lilySpeech){ lb.style.display=""; lb.textContent=S.lilySpeech; } else { lb.style.display="none"; }
+  $("message").textContent=S.message;
+  $("instruction").textContent=S.instruction;
+  var pill=$("turnPill");
+  if (S.over){ pill.textContent="Game over"; pill.className="turn-pill"; }
+  else if (S.turn==="player"){ pill.textContent="Your turn, Princess Lily"; pill.className="turn-pill"; }
+  else { pill.textContent="Queen Ivy's turn"; pill.className="turn-pill ivy-turn"; }
+  $("goBtn").className="go-princess-btn"+(S.awaitingGo?" show":"");
+
+  /* Ivy's card backs */
+  var backs="";
+  S.ivy.forEach(function(_,i){
+    var tilt=(i-(S.ivy.length-1)/2)*3.2;
+    backs+='<div class="back-card" style="--tilt:'+tilt+'deg">'+cardBackHTML(false)+'</div>';
+  });
+  $("ivyBacks").innerHTML=backs || '<div class="empty-hand">Ivy has no cards right now.</div>';
+
+  /* magic pile */
+  $("pile").innerHTML = S.deck.length
+    ? '<div class="back-card">'+cardBackHTML(true)+'</div><div class="back-card">'+cardBackHTML(true)+'</div><div class="back-card">'+cardBackHTML(true)+'</div><div class="pile-count">'+S.deck.length+'</div>'
+    : '<div class="pile-count">0</div>';
+  $("pileSub").textContent=S.deck.length
+    ? S.deck.length+(S.deck.length===1?" card":" cards")+" to pick from"
+    : "The pile is empty";
+
+  /* player hand */
+  var hand=$("hand");
+  if (!S.player.length){
+    hand.innerHTML='<div class="empty-hand">No cards in your hand right now.</div>';
+  } else {
+    hand.innerHTML=S.player.map(function(id,i){
+      var c=BY_ID[id];
+      var cls="card";
+      if (S.justDealt) cls+=" deal-in";
+      if (S.turn==="player" && !S.busy && !S.over) cls+=" askable";
+      if (S.highlight===id) cls+=" give-me";
+      if (S.newCard===id) cls+=" new-card";
+      var disabled=(S.busy && !S.awaitingGive) || S.over || (S.turn!=="player" && !S.awaitingGive);
+      return '<button type="button" class="'+cls+'" data-id="'+id+'" '+(disabled?"disabled":"")+
+        ' style="--accent:'+c.accent+';--cardbg:'+c.bg+';animation-delay:'+(i*0.09)+'s"'+
+        ' aria-label="'+c.name+(S.awaitingGive===id ? " — tap to give this card to Ivy" : " — tap to ask Ivy for this card")+'">'+
+        '<span class="face"><span class="art">'+charSVG(c)+'</span>'+
+        '<span class="name">'+c.name+'</span><span class="role">'+c.role+'</span></span></button>';
+    }).join("");
+  }
+  S.justDealt=false;
+
+  $("playerPairs").innerHTML=S.playerPairs.length
+    ? S.playerPairs.map(function(id){ return pairChip(id, S.justPaired===id); }).join("")
+    : '<div class="no-pairs">No pairs yet — you can do it!</div>';
+  $("ivyPairs").innerHTML=S.ivyPairs.length
+    ? S.ivyPairs.map(function(id){ return pairChip(id, false); }).join("")
+    : '<div class="no-pairs">No pairs yet.</div>';
+}
+function popBubble(id){
+  var el=$(id); el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
+}
+function setIvySpeech(t){ S.ivySpeech=t; render(); popBubble("ivyBubble"); }
+function setLilySpeech(t){ S.lilySpeech=t; render(); if (t) popBubble("lilyBubble"); }
+
+/* ================= turn flow ================= */
+function checkOver(){
+  if (totalPairs()>=CHARS.length){ finishGame(); return true; }
+  return false;
+}
+async function refillIfEmpty(who, seq){
+  var hand = who==="player" ? S.player : S.ivy;
+  if (hand.length===0 && S.deck.length && totalPairs()<CHARS.length){
+    var drawn=S.deck.pop();
+    hand.push(drawn);
+    if (who==="player"){
+      S.newCard=drawn;
+      S.message="Your hand was empty, so you picked a "+BY_ID[drawn].name+" card from the magic pile.";
+    } else {
+      S.message="Ivy's hand was empty, so she picked a card from the magic pile.";
+    }
+    render(); sndDraw();
+    await sleep(950);
+    if (seq!==gameSeq) return false;
+    S.newCard=null;
+  }
+  return true;
+}
+async function playerMadePair(id, seq){
+  S.justPaired=id;
+  render();
+  celebrate("Fairy dust! You made a pair!");
+  dustAt($("playerPairs"), true);
+  sndSparkle();
+  await sleep(1500);
+  if (seq!==gameSeq) return false;
+  S.justPaired=null;
+  if (checkOver()) return false;
+  if (!(await refillIfEmpty("player", seq))) return false;
+  S.turn="player"; S.busy=false;
+  S.message="You made a pair of "+BY_ID[id].name+" cards! Ask Ivy again!";
+  S.instruction="Tap a card to ask Ivy for its match.";
+  render();
+  return true;
+}
+async function playerAsk(id){
+  if (!S || S.over || S.busy || S.turn!=="player") return;
+  var seq=gameSeq, c=BY_ID[id];
+  S.busy=true; S.newCard=null;
+  setLilySpeech("Ivy, do you have "+c.ask+"?");
+  S.message="You asked Ivy for "+c.ask+".";
+  S.instruction="";
+  render();
+  await sleep(950);
+  if (seq!==gameSeq) return;
+
+  var idx=S.ivy.indexOf(id);
+  if (idx>=0){
+    S.ivy.splice(idx,1);
+    S.player.splice(S.player.indexOf(id),1);
+    S.playerPairs.push(id);
+    setIvySpeech("Yes! Here you go, Lily!");
+    sndYes();
+    await sleep(650);
+    if (seq!==gameSeq) return;
+    setLilySpeech("");
+    await playerMadePair(id, seq);
+    return;
+  }
+
+  setIvySpeech("Go Princess!");
+  S.message="Ivy doesn't have "+c.ask+". Go Princess — pick from the magic pile!";
+  render(); sndGoPrincess();
+  await sleep(1150);
+  if (seq!==gameSeq) return;
+  setLilySpeech("");
+
+  if (!S.deck.length){
+    S.message="The magic pile is empty. Now it's Ivy's turn.";
+    render();
+    await sleep(1000);
+    if (seq!==gameSeq) return;
+    ivyTurn(seq);
+    return;
+  }
+  var drawn=S.deck.pop();
+  S.player.push(drawn);
+  S.newCard=drawn;
+  sndDraw();
+  var pairId=null;
+  var counts={};
+  S.player.forEach(function(x){ counts[x]=(counts[x]||0)+1; if (counts[x]===2) pairId=x; });
+  if (pairId){
+    S.player=S.player.filter(function(x){ return x!==pairId; });
+    S.playerPairs.push(pairId);
+    S.message="You picked "+BY_ID[drawn].name+" — it matches! Fairy dust!";
+    render();
+    await sleep(800);
+    if (seq!==gameSeq) return;
+    S.newCard=null;
+    await playerMadePair(pairId, seq);
+    return;
+  }
+  S.message="You picked a "+BY_ID[drawn].name+" card. Now it's Ivy's turn.";
+  render();
+  await sleep(1350);
+  if (seq!==gameSeq) return;
+  S.newCard=null;
+  ivyTurn(seq);
+}
+
+async function ivyTurn(seq){
+  S.turn="ivy"; S.busy=true;
+  S.instruction="Ivy is thinking…";
+  render();
+  await sleep(850);
+  if (seq!==gameSeq || S.over) return;
+
+  while (true){
+    if (checkOver()) return;
+    if (!(await refillIfEmpty("ivy", seq))) return;
+    if (!S.ivy.length){ /* nothing to ask with */
+      S.turn="player"; S.busy=false;
+      S.message="Ivy has no cards. Your turn, Princess Lily!";
+      S.instruction="Tap a card to ask Ivy for its match.";
+      render(); return;
+    }
+    var choices=S.ivy.slice();
+    if (S.ivyLastFailed && choices.length>1){
+      var filtered=choices.filter(function(x){ return x!==S.ivyLastFailed; });
+      if (filtered.length) choices=filtered;
+    }
+    var askId=choices[Math.floor(Math.random()*choices.length)];
+    var c=BY_ID[askId];
+    setIvySpeech("Lily, do you have "+c.ask+"?");
+    S.lilySpeech="";
+    if (S.player.indexOf(askId)>=0){
+      S.highlight=askId; S.awaitingGive=askId;
+      S.message="Ivy wants your "+c.name+" card. Tap it to give it to her!";
+      S.instruction="Tap the glowing "+c.name+" card.";
+      render();
+      var res=await waitForPlayer();
+      if (seq!==gameSeq || res==="cancel") return;
+      S.highlight=null; S.awaitingGive=null;
+      S.player.splice(S.player.indexOf(askId),1);
+      S.ivy.splice(S.ivy.indexOf(askId),1);
+      S.ivyPairs.push(askId);
+      S.ivyLastFailed=null;
+      setLilySpeech("Here you go, Ivy!");
+      S.message="Ivy made a pair of "+c.name+" cards. She gets to ask again!";
+      render(); sndYes();
+      dustAt($("ivyPairs"), false);
+      await sleep(1400);
+      if (seq!==gameSeq) return;
+      setLilySpeech("");
+      continue;
+    } else {
+      S.awaitingGo=true;
+      S.message="You don't have "+c.ask+". Tell Ivy what to do!";
+      S.instruction="Tap the big pink button!";
+      render();
+      var res2=await waitForPlayer();
+      if (seq!==gameSeq || res2==="cancel") return;
+      S.awaitingGo=false;
+      S.ivyLastFailed=askId;
+      setLilySpeech("Go Princess!");
+      render(); sndGoPrincess();
+      await sleep(950);
+      if (seq!==gameSeq) return;
+      setLilySpeech("");
+      if (!S.deck.length){
+        S.message="The magic pile is empty. Your turn, Princess Lily!";
+        break;
+      }
+      var drawn=S.deck.pop();
+      S.ivy.push(drawn);
+      sndDraw();
+      var counts={}, pairId=null;
+      S.ivy.forEach(function(x){ counts[x]=(counts[x]||0)+1; if (counts[x]===2) pairId=x; });
+      if (pairId){
+        S.ivy=S.ivy.filter(function(x){ return x!==pairId; });
+        S.ivyPairs.push(pairId);
+        S.ivyLastFailed=null;
+        setIvySpeech("I picked "+BY_ID[pairId].name+" — a pair!");
+        S.message="Ivy picked a matching card and made a pair. She asks again!";
+        render(); sndSparkle();
+        dustAt($("ivyPairs"), false);
+        await sleep(1450);
+        if (seq!==gameSeq) return;
+        continue;
+      }
+      S.message="Ivy picked a card from the magic pile. Your turn, Princess Lily!";
+      break;
+    }
+  }
+  if (checkOver()) return;
+  if (!(await refillIfEmpty("player", seq))) return;
+  S.turn="player"; S.busy=false;
+  S.instruction="Tap a card to ask Ivy for its match.";
+  render();
+}
+
+function finishGame(){
+  S.over=true; S.busy=false; S.awaitingGo=false; S.highlight=null;
+  var p=S.playerPairs.length, v=S.ivyPairs.length;
+  var title, text;
+  if (p>v){ title="You win, Princess Lily!"; text="You made "+p+" pairs and Ivy made "+v+". The fairy dust is all yours!"; }
+  else if (v>p){ title="Queen Ivy wins!"; text="Ivy made "+v+" pairs and you made "+p+". Great playing, Princess Lily!"; }
+  else { title="It's a tie!"; text="You both made "+p+" pairs. Two royal winners!"; }
+  S.message=title;
+  S.instruction="";
+  setIvySpeech(p>=v ? "Great game, Lily!" : "I win! Great game, Lily!");
+  render();
+  sndWin();
+  var bursts=0;
+  var iv=setInterval(function(){
+    fairyDust(Math.random()*window.innerWidth, window.innerHeight*(0.18+Math.random()*0.4), true);
+    if (++bursts>=5) clearInterval(iv);
+  }, 380);
+  setTimeout(function(){ showGameOver(title, text); }, 1300);
+}
+
+/* ================= overlays ================= */
+function showOverlay(html){ $("sheet").innerHTML=html; $("overlay").classList.add("show"); }
+function hideOverlay(){ $("overlay").classList.remove("show"); }
+function castHTML(ids){
+  return '<div class="cast">'+ids.map(function(id){
+    var c=BY_ID[id];
+    return '<figure><div class="cast-art" style="--accent:'+c.accent+';--cardbg:'+c.bg+'">'+charSVG(c)+
+      '</div><figcaption>'+c.name+'</figcaption></figure>';
+  }).join("")+'</div>';
+}
+function showStart(){
+  showOverlay(
+    '<div class="hero-princess">'+charSVG(BY_ID.lily)+'</div>'+
+    '<h2>Go Princess</h2>'+
+    '<p>You are <strong>Princess Lily</strong> — pink, rainbow, sparkly, and covered in gems!<br>'+
+    'Ask <strong>Queen Ivy</strong> for matching cards and make the most pairs.</p>'+
+    castHTML(["lily","ivy","milo","nolan"])+
+    '<div class="rainbow-bar"></div>'+
+    '<button class="big-btn" id="playBtn" type="button">Play Go Princess</button>'+
+    '<p style="margin-top:12px">King Milo, Prince Nolan, and all the fairies are in the cards too!</p>'
+  );
+  $("playBtn").addEventListener("click", function(){
+    hideOverlay(); sndSparkle();
+    fairyDust(window.innerWidth/2, window.innerHeight*0.35, true);
+  });
+}
+function showHow(){
+  showOverlay(
+    '<h2>How to play</h2>'+
+    '<div class="how-steps">'+
+    '<div class="how-step"><span class="n">1</span><span>Tap one of your cards to ask Ivy for its match. “Ivy, do you have a Rose Fairy?”</span></div>'+
+    '<div class="how-step"><span class="n">2</span><span>If Ivy has it, you make a <strong>pair</strong> — fairy dust! — and you get to ask again.</span></div>'+
+    '<div class="how-step"><span class="n">3</span><span>If Ivy doesn’t have it, she says <strong>“Go Princess!”</strong> and you pick a card from the magic pile.</span></div>'+
+    '<div class="how-step"><span class="n">4</span><span>When Ivy asks you, tap the glowing card to give it to her — or tap the big <strong>Go Princess!</strong> button if you don’t have it.</span></div>'+
+    '<div class="how-step"><span class="n">5</span><span>Whoever makes the most pairs wins the crown!</span></div>'+
+    '</div>'+
+    '<div class="rainbow-bar"></div>'+
+    '<button class="big-btn" id="howClose" type="button">Got it!</button>'
+  );
+  $("howClose").addEventListener("click", hideOverlay);
+}
+function showGameOver(title, text){
+  showOverlay(
+    '<div class="hero-princess">'+charSVG(BY_ID.lily)+'</div>'+
+    '<h2>'+title+'</h2><p>'+text+'</p>'+
+    '<div class="rainbow-bar"></div>'+
+    '<button class="big-btn" id="againBtn" type="button">Play again</button>'
+  );
+  $("againBtn").addEventListener("click", function(){
+    hideOverlay(); newGame(); sndSparkle();
+  });
+}
+
+/* ================= events ================= */
+$("hand").addEventListener("click", function(e){
+  var btn=e.target.closest(".card");
+  if (!btn || btn.disabled) return;
+  var id=btn.getAttribute("data-id");
+  if (S.awaitingGive){
+    if (id===S.awaitingGive){ sndDraw(); resolvePending("gave"); }
+    else {
+      btn.classList.remove("wrong"); void btn.offsetWidth; btn.classList.add("wrong");
+      S.message="Ivy wants the glowing "+BY_ID[S.awaitingGive].name+" card. Tap that one!";
+      render();
+    }
+    return;
+  }
+  playerAsk(id);
+});
+$("goBtn").addEventListener("click", function(){
+  if (S && S.awaitingGo) resolvePending("go");
+});
+$("newBtn").addEventListener("click", function(){
+  hideOverlay(); newGame(); sndDraw();
+});
+$("howBtn").addEventListener("click", showHow);
+$("soundBtn").addEventListener("click", function(){
+  soundOn=!soundOn;
+  this.textContent="Sound: "+(soundOn?"On":"Off");
+  this.setAttribute("aria-pressed", soundOn?"true":"false");
+  if (soundOn) sndSparkle();
+});
+
+/* background twinkles */
+(function(){
+  var box=$("twinkles"), html="";
+  for (var i=0;i<26;i++){
+    var size=8+Math.random()*14;
+    html+='<span class="twinkle" style="left:'+(Math.random()*98)+'%;top:'+(Math.random()*96)+
+      '%;width:'+size+'px;height:'+size+'px;animation-delay:'+(Math.random()*2.6)+'s"></span>';
+  }
+  box.innerHTML=html;
+})();
+
+/* avatars */
+$("scoreLilyAvatar").innerHTML=charSVG(BY_ID.lily);
+$("scoreIvyAvatar").innerHTML=charSVG(BY_ID.ivy);
+$("ivyAvatar").innerHTML=charSVG(BY_ID.ivy);
+$("lilyAvatar").innerHTML=charSVG(BY_ID.lily);
+
+newGame();
+showStart();
+</script>
+</body>
+</html>
