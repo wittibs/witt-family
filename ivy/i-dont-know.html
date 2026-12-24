@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>I Don't Know</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #ffe6f2;
+      margin: 20px;
+    }
+    .gems {
+      margin: 12px auto;
+      max-width: 780px;
+    }
+    .gem-btn {
+      font-size: 14px;
+      padding: 7px 12px;
+      margin: 4px;
+      border: 2px solid #333;
+      border-radius: 12px;
+      cursor: pointer;
+      background: white;
+    }
+    .gem-btn.selected {
+      background: #fff3a1;
+      transform: scale(1.08);
+    }
+    #traceBox {
+      display: none;
+      background: #fff9fc;
+      border: 2px dashed #ff4da6;
+      border-radius: 14px;
+      padding: 12px;
+      width: 300px;
+      margin: 10px auto;
+    }
+    #traceCanvas {
+      background: #ffffff;
+      border: 1px solid #ffb3d9;
+      border-radius: 10px;
+      cursor: crosshair;
+      display: block;
+      margin: 8px auto;
+    }
+    canvas#tailCanvas {
+      border: 2px solid #ff66b2;
+      border-radius: 16px;
+      cursor: pointer;
+      display: block;
+      margin: 10px auto;
+    }
+    button.action-btn {
+      font-size: 15px;
+      padding: 8px 16px;
+      margin: 4px;
+      border-radius: 10px;
+      border: none;
+      background: #ff4da6;
+      color: white;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h1>I Don't Know</h1>
+  <p>1. Pick a gem &nbsp; 2. Trace the dotted shape &nbsp; 3. Tap the mermaid tail!</p>
+
+  <div class="gems" id="gemBar"></div>
+
+  <!-- Trace-to-switch box -->
+  <div id="traceBox">
+    <strong id="tracePrompt">Trace to pick gem!</strong>
+    <canvas id="traceCanvas" width="220" height="140"></canvas>
+    <button class="action-btn" id="cancelTraceBtn">Cancel</button>
+  </div>
+
+  <canvas id="tailCanvas" width="360" height="440"></canvas>
+  <button class="action-btn" id="newTailBtn">Make Another Tail</button>
+
+  <script>
+    const canvas = document.getElementById("tailCanvas");
+    const ctx = canvas.getContext("2d");
+    const gemBar = document.getElementById("gemBar");
+    const newTailBtn = document.getElementById("newTailBtn");
+
+    const traceBox = document.getElementById("traceBox");
+    const traceCanvas = document.getElementById("traceCanvas");
+    const tctx = traceCanvas.getContext("2d");
+    const tracePrompt = document.getElementById("tracePrompt");
+    const cancelTraceBtn = document.getElementById("cancelTraceBtn");
+
+    const gems = [
+      { name: "Ruby", color: "#ff2e63", shape: "diamond" },
+      { name: "Sapphire", color: "#1e90ff", shape: "circle" },
+      { name: "Emerald", color: "#2ecc71", shape: "star" },
+      { name: "Amethyst", color: "#9b59b6", shape: "diamond" },
+      { name: "Topaz", color: "#ffb703", shape: "circle" },
+      { name: "Rose Gem", color: "#ff4da6", shape: "rose" },
+      { name: "Pink Heart", color: "#ff1e8a", shape: "heart" },
+      { name: "Rainbow Gem", color: "rainbow", shape: "rainbowGem" },
+      { name: "New Year", color: "#ffd166", shape: "star" },
+      { name: "Valentine's", color: "#ff1e8a", shape: "heart" },
+      { name: "St. Patrick's", color: "#2ecc71", shape: "clover" },
+      { name: "Easter", color: "#f78fb3", shape: "egg" },
+      { name: "Earth Day", color: "#1dd1a1", shape: "circle" },
+      { name: "Independence Day", color: "#ff4757", shape: "star" },
+      { name: "Halloween", color: "#ff7f11", shape: "pumpkin" },
+      { name: "Thanksgiving", color: "#d97706", shape: "leaf" },
+      { name: "Winter Holiday", color: "#48dbfb", shape: "snowflake" }
+    ];
+
+    let selectedGem = gems[0];
+    let pendingGem = null;
+    let placedGems = [];
+    let sparkles = [];
+
+    // Tracing state
+    let isTracing = false;
+    let coveredPoints = new Set();
+    let guidePoints = [];
+    let userStroke = [];
+
+    const heartColors = ["#ff4da6", "#ff85c1", "#ffffff", "#ff1e8a", "#ffd6eb"];
+    for (let i = 0; i < 40; i++) {
+      sparkles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        size: 7 + Math.random() * 11,
+        phase: Math.random() * Math.PI * 2,
+        color: heartColors[i % heartColors.length]
+      });
+    }
+
+    const ivySpots = [
+      { x: 35, y: 55, rot: -0.2, size: 22 },
+      { x: 295, y: 75, rot: 0.2, size: 20 },
+      { x: 45, y: 185, rot: 0.15, size: 24 },
+      { x: 300, y: 215, rot: -0.18, size: 22 },
+      { x: 35, y: 345, rot: -0.12, size: 20 },
+      { x: 295, y: 375, rot: 0.16, size: 24 }
+    ];
+
+    // Build gem buttons; switching to a new gem starts a trace challenge
+    gems.forEach((gem, index) => {
+      const btn = document.createElement("button");
+      btn.className = "gem-btn" + (index === 0 ? " selected" : "");
+      btn.textContent = gem.name;
+      btn.style.borderColor = gem.shape === "rainbowGem" ? "#ff4da6" : gem.color;
+      btn.onclick = () => {
+        if (gem === selectedGem) return;
+        startTraceChallenge(gem);
+      };
+      gemBar.appendChild(btn);
+    });
+
+    function buildGuidePath() {
+      guidePoints = [];
+      coveredPoints.clear();
+      userStroke = [];
+
+      // Dotted wave/loop shape to trace
+      for (let t = 0; t <= 1; t += 0.02) {
+        const x = 30 + t * 160;
+        const y = 70 + Math.sin(t * Math.PI * 2) * 32;
+        guidePoints.push({ x, y });
+      }
+    }
+
+    function startTraceChallenge(gem) {
+      pendingGem = gem;
+      tracePrompt.textContent = `Trace the line to get ${gem.name}!`;
+      traceBox.style.display = "block";
+      buildGuidePath();
+      drawTraceBoard();
+    }
+
+    function drawTraceBoard() {
+      tctx.clearRect(0, 0, traceCanvas.width, traceCanvas.height);
+
+      // Draw dotted guide line
+      tctx.save();
+      tctx.setLineDash([6, 6]);
+      tctx.strokeStyle = "#ff85c1";
+      tctx.lineWidth = 4;
+      tctx.beginPath();
+      guidePoints.forEach((pt, i) => {
+        if (i === 0) tctx.moveTo(pt.x, pt.y);
+        else tctx.lineTo(pt.x, pt.y);
+      });
+      tctx.stroke();
+      tctx.restore();
+
+      // Draw player's traced line
+      if (userStroke.length > 1) {
+        tctx.save();
+        tctx.strokeStyle = "#ff1e8a";
+        tctx.lineWidth = 5;
+        tctx.lineCap = "round";
+        tctx.beginPath();
+        userStroke.forEach((pt, i) => {
+          if (i === 0) tctx.moveTo(pt.x, pt.y);
+          else tctx.lineTo(pt.x, pt.y);
+        });
+        tctx.stroke();
+        tctx.restore();
+      }
+    }
+
+    function getTracePos(e) {
+      const rect = traceCanvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: clientX - rect.left,
+        y: clientY - rect.top
+      };
+    }
+
+    function recordTrace(pt) {
+      userStroke.push(pt);
+      guidePoints.forEach((g, idx) => {
+        const dist = Math.hypot(pt.x - g.x, pt.y - g.y);
+        if (dist < 18) {
+          coveredPoints.add(idx);
+        }
+      });
+      drawTraceBoard();
+
+      // Unlock gem when most of the traced path is covered
+      if (coveredPoints.size >= Math.floor(guidePoints.length * 0.7)) {
+        selectedGem = pendingGem;
+        pendingGem = null;
+        isTracing = false;
+        traceBox.style.display = "none";
+
+        const allBtns = document.querySelectorAll(".gem-btn");
+        const chosenIdx = gems.indexOf(selectedGem);
+        allBtns.forEach((b, i) => b.classList.toggle("selected", i === chosenIdx));
+      }
+    }
+
+    traceCanvas.addEventListener("mousedown", (e) => {
+      isTracing = true;
+      recordTrace(getTracePos(e));
+    });
+    traceCanvas.addEventListener("mousemove", (e) => {
+      if (isTracing) recordTrace(getTracePos(e));
+    });
+    window.addEventListener("mouseup", () => {
+      isTracing = false;
+    });
+
+    traceCanvas.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      isTracing = true;
+      recordTrace(getTracePos(e));
+    }, { passive: false });
+    traceCanvas.addEventListener("touchmove", (e) => {
+      e.preventDefault();
+      if (isTracing) recordTrace(getTracePos(e));
+    }, { passive: false });
+    traceCanvas.addEventListener("touchend", () => {
+      isTracing = false;
+    });
+
+    cancelTraceBtn.addEventListener("click", () => {
+      isTracing = false;
+      pendingGem = null;
+      traceBox.style.display = "none";
+    });
+
+    function drawRainbow(cx, cy, radius) {
+      const colors = ["#ff595e", "#ffca3a", "#8ac926", "#1982c4", "#6a4c93"];
+      colors.forEach((color, idx) => {
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius - idx * 6, Math.PI, 0);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 5;
+        ctx.stroke();
+      });
+    }
+
+    function drawHeart(x, y, size, color, alpha) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(x, y);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(0, size * 0.3);
+      ctx.bezierCurveTo(-size * 0.6, -size * 0.3, -size, size * 0.35, 0, size);
+      ctx.bezierCurveTo(size, size * 0.35, size * 0.6, -size * 0.3, 0, size * 0.3);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawBackground(time) {
+      const bg = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      bg.addColorStop(0, "#ffc2e2");
+      bg.addColorStop(1, "#ff8ec7");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      drawRainbow(95, 130, 65);
+      drawRainbow(275, 310, 70);
+
+      sparkles.forEach(s => {
+        const twinkle = 0.45 + 0.55 * Math.abs(Math.sin(time * 0.003 + s.phase));
+        drawHeart(s.x, s.y, s.size, s.color, twinkle);
+      });
+
+      ivySpots.forEach(spot => {
+        ctx.save();
+        ctx.translate(spot.x, spot.y);
+        ctx.rotate(spot.rot);
+        ctx.font = `bold ${spot.size}px Arial, sans-serif`;
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "#b5179e";
+        ctx.lineWidth = 3;
+        ctx.strokeText("Ivy", 0, 0);
+        ctx.fillText("Ivy", 0, 0);
+        ctx.restore();
+      });
+    }
+
+    function traceTailPath() {
+      ctx.beginPath();
+      ctx.moveTo(180, 50);
+      ctx.bezierCurveTo(270, 105, 255, 250, 195, 335);
+      ctx.lineTo(275, 395);
+      ctx.quadraticCurveTo(225, 418, 180, 365);
+      ctx.quadraticCurveTo(135, 418, 85, 395);
+      ctx.lineTo(165, 335);
+      ctx.bezierCurveTo(105, 250, 90, 105, 180, 50);
+      ctx.closePath();
+    }
+
+    function drawTail() {
+      const grad = ctx.createLinearGradient(0, 50, 0, 400);
+      grad.addColorStop(0, "#ff70b8");
+      grad.addColorStop(0.5, "#c77dff");
+      grad.addColorStop(1, "#3a86ff");
+
+      traceTailPath();
+      ctx.fillStyle = grad;
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 3;
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    function drawStarShape(rOuter, rInner) {
+      ctx.beginPath();
+      for (let i = 0; i < 5; i++) {
+        const outerAngle = (i * 2 * Math.PI) / 5 - Math.PI / 2;
+        const innerAngle = outerAngle + Math.PI / 5;
+        ctx.lineTo(Math.cos(outerAngle) * rOuter, Math.sin(outerAngle) * rOuter);
+        ctx.lineTo(Math.cos(innerAngle) * rInner, Math.sin(innerAngle) * rInner);
+      }
+      ctx.closePath();
+    }
+
+    function drawSingleGem(x, y, gem) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2;
+
+      if (gem.shape === "circle") {
+        ctx.fillStyle = gem.color;
+        ctx.beginPath();
+        ctx.arc(0, 0, 12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else if (gem.shape === "diamond") {
+        ctx.fillStyle = gem.color;
+        ctx.beginPath();
+        ctx.moveTo(0, -15);
+        ctx.lineTo(12, 0);
+        ctx.lineTo(0, 15);
+        ctx.lineTo(-12, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (gem.shape === "rose") {
+        ctx.fillStyle = "#ff5ca8";
+        for (let i = 0; i < 6; i++) {
+          const angle = (i * Math.PI) / 3;
+          ctx.beginPath();
+          ctx.arc(Math.cos(angle) * 7, Math.sin(angle) * 7, 7, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.fillStyle = "#ff99cc";
+        ctx.beginPath();
+        ctx.arc(0, 0, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else if (gem.shape === "heart") {
+        ctx.fillStyle = gem.color;
+        ctx.beginPath();
+        ctx.moveTo(0, -4);
+        ctx.bezierCurveTo(-8, -12, -16, -2, 0, 12);
+        ctx.bezierCurveTo(16, -2, 8, -12, 0, -4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (gem.shape === "rainbowGem") {
+        const grad = ctx.createLinearGradient(-12, -15, 12, 15);
+        grad.addColorStop(0, "#ff595e");
+        grad.addColorStop(0.25, "#ffca3a");
+        grad.addColorStop(0.5, "#8ac926");
+        grad.addColorStop(0.75, "#1982c4");
+        grad.addColorStop(1, "#b5179e");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(0, -16);
+        ctx.lineTo(13, 0);
+        ctx.lineTo(0, 16);
+        ctx.lineTo(-13, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (gem.shape === "clover") {
+        ctx.fillStyle = gem.color;
+        for (let i = 0; i < 4; i++) {
+          const a = (i * Math.PI) / 2;
+          ctx.beginPath();
+          ctx.arc(Math.cos(a) * 6, Math.sin(a) * 6, 6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+      } else if (gem.shape === "egg") {
+        ctx.fillStyle = gem.color;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 10, 14, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else if (gem.shape === "pumpkin") {
+        ctx.fillStyle = gem.color;
+        ctx.beginPath();
+        ctx.ellipse(0, 1, 13, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else if (gem.shape === "leaf") {
+        ctx.fillStyle = gem.color;
+        ctx.beginPath();
+        ctx.moveTo(0, -14);
+        ctx.lineTo(11, 2);
+        ctx.lineTo(0, 14);
+        ctx.lineTo(-11, 2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (gem.shape === "snowflake") {
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 3;
+        for (let i = 0; i < 3; i++) {
+          const a = (i * Math.PI) / 3;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * -12, Math.sin(a) * -12);
+          ctx.lineTo(Math.cos(a) * 12, Math.sin(a) * 12);
+          ctx.stroke();
+        }
+      } else {
+        ctx.fillStyle = gem.color;
+        drawStarShape(15, 6);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function render(time = 0) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawBackground(time);
+      drawTail();
+      placedGems.forEach(g => drawSingleGem(g.x, g.y, g.gem));
+      requestAnimationFrame(render);
+    }
+
+    canvas.addEventListener("click", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+
+      traceTailPath();
+      if (ctx.isPointInPath(x, y)) {
+        placedGems.push({ x, y, gem: selectedGem });
+      }
+    });
+
+    newTailBtn.addEventListener("click", () => {
+      placedGems = [];
+    });
+
+    requestAnimationFrame(render);
+  </script>
+</body>
+</html>

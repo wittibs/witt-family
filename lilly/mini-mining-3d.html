@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Mini Mining 3D</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #ffe6f2;
+      color: #3b172a;
+      text-align: center;
+      overflow: hidden;
+      touch-action: none;
+    }
+    #hud {
+      padding: 8px;
+      background: #ffd1e8;
+      border-bottom: 3px solid #ff66a3;
+      max-height: 145px;
+      overflow-y: auto;
+    }
+    button {
+      background: #ff5c9d;
+      color: white;
+      border: none;
+      padding: 6px 9px;
+      margin: 2px;
+      border-radius: 6px;
+      font-weight: bold;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    button.royal {
+      background: #9b4dff;
+    }
+    button.action {
+      background: #2b9eb3;
+    }
+    button.key-btn {
+      background: #ff4785;
+      min-width: 32px;
+    }
+    button.clear-btn {
+      background: #e05a47;
+    }
+    #status {
+      margin-top: 4px;
+      font-weight: bold;
+      font-size: 13px;
+    }
+    canvas {
+      display: block;
+    }
+    #dpad {
+      position: fixed;
+      bottom: 18px;
+      left: 18px;
+      display: grid;
+      grid-template-columns: repeat(3, 56px);
+      grid-template-rows: repeat(2, 56px);
+      gap: 6px;
+      z-index: 20;
+    }
+    .arrow-btn {
+      background: rgba(255, 77, 148, 0.92);
+      color: white;
+      border: 2px solid white;
+      border-radius: 10px;
+      font-size: 20px;
+      font-weight: bold;
+      margin: 0;
+      padding: 0;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .modal-box {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: #fff5fa;
+      border: 4px solid #ff4d94;
+      border-radius: 12px;
+      padding: 18px;
+      z-index: 30;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      width: 300px;
+      max-width: 90vw;
+    }
+    .close-btn {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      background: #ff3377;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      margin: 0;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    #math-input {
+      width: 80px;
+      font-size: 18px;
+      padding: 6px;
+      text-align: center;
+      margin: 8px 0;
+      border: 2px solid #ff5c9d;
+      border-radius: 6px;
+    }
+    table.closet-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 13px;
+    }
+    table.closet-table th,
+    table.closet-table td {
+      border: 1px solid #ff99c2;
+      padding: 6px;
+      text-align: left;
+    }
+    table.closet-table th {
+      background: #ffd6e8;
+    }
+    .swatch {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 1px solid #333;
+      vertical-align: middle;
+      margin-right: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div id="hud">
+    <div>
+      <strong>Characters:</strong>
+      <button class="royal" onclick="requestCharacter('Princess Lily')">Princess Lily</button>
+      <button class="royal" onclick="requestCharacter('Queen Ivy')">Queen Ivy</button>
+      <button class="royal" onclick="requestCharacter('King Milo')">King Milo</button>
+      <button class="royal" onclick="requestCharacter('Prince Nolan')">Prince Nolan</button>
+      <button class="royal" onclick="requestCharacter('Pete')">Pete (Clown)</button>
+    </div>
+    <div>
+      <strong>Controls:</strong>
+      <button class="key-btn" onclick="pressPAction()">P</button>
+      <button class="key-btn" onclick="grabOrnament()">M</button>
+      <button class="key-btn" onclick="toggleLookAtSelf()">L</button>
+      <button class="key-btn" onclick="placeOnTree()">A</button>
+      <button class="key-btn" onclick="toggleFly()">H</button>
+      <button class="action" onclick="grabStar()">Grab Star</button>
+      <button class="clear-btn" onclick="clearTree()">Clear Tree</button>
+    </div>
+    <div>
+      <strong>Fairies (11):</strong>
+      <button onclick="requestCharacter('Forest Fairy')">Forest Fairy</button>
+      <button onclick="requestCharacter('Sky Fairy')">Sky Fairy</button>
+      <button onclick="requestCharacter('Star Fairy')">Star Fairy</button>
+      <button onclick="requestCharacter('Rose Fairy')">Rose Fairy</button>
+      <button onclick="requestCharacter('Frost Fairy')">Frost Fairy</button>
+      <button onclick="requestCharacter('Sun Fairy')">Sun Fairy</button>
+      <button onclick="requestCharacter('Moon Fairy')">Moon Fairy</button>
+      <button onclick="requestCharacter('Berry Fairy')">Berry Fairy</button>
+      <button onclick="requestCharacter('Mint Fairy')">Mint Fairy</button>
+      <button onclick="requestCharacter('Cloud Fairy')">Cloud Fairy</button>
+      <button onclick="requestCharacter('Crystal Fairy')">Crystal Fairy</button>
+    </div>
+    <div id="status">Tap P, M, L, A, H or use keys! Press H to fly up and H again to come down.</div>
+  </div>
+
+  <div id="math-modal" class="modal-box">
+    <button class="close-btn" onclick="closeMath()" title="Close">X</button>
+    <div id="math-title" style="font-weight:bold; margin-bottom:6px; padding-right:20px;"></div>
+    <div id="math-question" style="font-size:20px; font-weight:bold;"></div>
+    <input id="math-input" type="number" min="1" max="11" />
+    <div>
+      <button onclick="submitMath()">Check Answer</button>
+    </div>
+    <div id="math-feedback" style="color:#c41e5a; font-weight:bold; margin-top:6px; min-height:18px;"></div>
+  </div>
+
+  <div id="closet-modal" class="modal-box">
+    <button class="close-btn" onclick="closeCloset()" title="Close">X</button>
+    <div style="font-weight:bold; font-size:16px; padding-right:24px;">Closet Clothes Chart</div>
+    <table class="closet-table">
+      <thead>
+        <tr>
+          <th>Outfit</th>
+          <th>Put On</th>
+        </tr>
+      </thead>
+      <tbody id="closet-rows"></tbody>
+    </table>
+  </div>
+
+  <div id="dpad">
+    <div></div>
+    <button class="arrow-btn" id="btn-up">▲</button>
+    <div></div>
+    <button class="arrow-btn" id="btn-left">◀</button>
+    <button class="arrow-btn" id="btn-down">▼</button>
+    <button class="arrow-btn" id="btn-right">▶</button>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    const hudEl = document.getElementById("hud");
+    const statusEl = document.getElementById("status");
+    const mathModalEl = document.getElementById("math-modal");
+    const closetModalEl = document.getElementById("closet-modal");
+    const titleEl = document.getElementById("math-title");
+    const questionEl = document.getElementById("math-question");
+    const inputEl = document.getElementById("math-input");
+    const feedbackEl = document.getElementById("math-feedback");
+
+    function viewHeight() {
+      return Math.max(240, window.innerHeight - hudEl.offsetHeight);
+    }
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xffeaf4);
+
+    const camera = new THREE.PerspectiveCamera(70, window.innerWidth / viewHeight(), 0.1, 200);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, viewHeight());
+    document.body.appendChild(renderer.domElement);
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+    const sunLight = new THREE.DirectionalLight(0xffffff, 0.55);
+    sunLight.position.set(15, 25, 15);
+    scene.add(sunLight);
+
+    function makeUnitCube(x, y, z, size, color) {
+      const mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(size, size, size),
+        new THREE.MeshLambertMaterial({ color })
+      );
+      mesh.position.set(x, y, z);
+      scene.add(mesh);
+      return mesh;
+    }
+
+    // Ground cubes + city roads
+    for (let gx = -32; gx <= 32; gx += 2) {
+      for (let gz = -32; gz <= 32; gz += 2) {
+        const isRoad = Math.abs(gz - 8) <= 1 || Math.abs(gx + 14) <= 1 || Math.abs(gx - 14) <= 1;
+        let color = (Math.abs(gx + gz) / 2) % 2 === 0 ? 0xffc2dc : 0xffb0d2;
+        if (isRoad) {
+          color = (Math.abs(gx + gz) / 2) % 2 === 0 ? 0x5c5470 : 0x4a425c;
+        }
+        makeUnitCube(gx, -1, gz, 2, color);
+      }
+    }
+
+    // Cuby Christmas tree made of stacked green cubes + trunk
+    const treeX = 5.5;
+    const treeZ = 2.0;
+    makeUnitCube(treeX, 0.5, treeZ, 1.0, 0x8b5a2b);
+    makeUnitCube(treeX, 1.4, treeZ, 2.2, 0x1e8449);
+    makeUnitCube(treeX - 0.8, 1.3, treeZ, 1.1, 0x229954);
+    makeUnitCube(treeX + 0.8, 1.3, treeZ, 1.1, 0x229954);
+    makeUnitCube(treeX, 1.3, treeZ - 0.8, 1.1, 0x229954);
+    makeUnitCube(treeX, 1.3, treeZ + 0.8, 1.1, 0x229954);
+    makeUnitCube(treeX, 2.6, treeZ, 1.6, 0x27ae60);
+    makeUnitCube(treeX, 3.6, treeZ, 1.1, 0x2ecc71);
+
+    // Box of infinite ornaments
+    const boxX = 7.8;
+    const boxZ = 2.0;
+    makeUnitCube(boxX, 0.55, boxZ, 1.1, 0xd4a373);
+    const ornamentPalette = [0xff3355, 0xffd11a, 0x3399ff, 0xff66cc, 0x33ddaa];
+    const boxOrnamentCubes = ornamentPalette.map((col, i) => {
+      const ox = boxX - 0.3 + (i % 2) * 0.6;
+      const oz = boxZ - 0.25 + Math.floor(i / 2) * 0.35;
+      return makeUnitCube(ox, 1.15, oz, 0.35, col);
+    });
+
+    // Spots on the Christmas tree (infinite cycle)
+    const treeSpots = [
+      { x: treeX, y: 1.4, z: treeZ + 1.15 },
+      { x: treeX + 1.15, y: 1.4, z: treeZ },
+      { x: treeX - 1.15, y: 1.4, z: treeZ },
+      { x: treeX, y: 1.4, z: treeZ - 1.15 },
+      { x: treeX, y: 2.6, z: treeZ + 0.85 },
+      { x: treeX + 0.85, y: 2.6, z: treeZ },
+      { x: treeX - 0.85, y: 2.6, z: treeZ },
+      { x: treeX, y: 3.6, z: treeZ + 0.6 }
+    ];
+    const treeDecorations = [];
+    let placedCount = 0;
+    let heldItem = null;
+
+    const heldCube = new THREE.Mesh(
+      new THREE.BoxGeometry(0.45, 0.45, 0.45),
+      new THREE.MeshLambertMaterial({ color: 0xff3355 })
+    );
+    heldCube.visible = false;
+    scene.add(heldCube);
+
+    function grabOrnament() {
+      if (activePuzzle || closetModalEl.style.display === "block") return;
+      const col = ornamentPalette[Math.floor(Math.random() * ornamentPalette.length)];
+      heldItem = { type: "ornament", color: col };
+      heldCube.scale.set(1, 1, 1);
+      heldCube.material.color.setHex(col);
+      heldCube.visible = true;
+      statusEl.textContent = `${player.selected} grabbed an ornament (M)! Walk to the tree and press A.`;
+    }
+
+    function grabStar() {
+      if (activePuzzle || closetModalEl.style.display === "block") return;
+      heldItem = { type: "star", color: 0xffd11a };
+      heldCube.scale.set(1.35, 1.35, 1.35);
+      heldCube.material.color.setHex(0xffd11a);
+      heldCube.visible = true;
+      statusEl.textContent = `${player.selected} grabbed a star! Walk to the tree and press A to put it on top.`;
+    }
+
+    function placeOnTree() {
+      if (activePuzzle || closetModalEl.style.display === "block") return;
+      if (!heldItem) {
+        statusEl.textContent = "Press M for an ornament or tap Grab Star first, then press A at the tree!";
+        return;
+      }
+      const distToTree = Math.hypot(player.x - treeX, player.z - treeZ);
+      if (distToTree > 4.2) {
+        statusEl.textContent = "Walk closer to the Christmas tree, then press A!";
+        return;
+      }
+
+      if (heldItem.type === "star") {
+        const starMesh = makeUnitCube(treeX, 4.45, treeZ, 0.72, 0xffd11a);
+        treeDecorations.push(starMesh);
+        statusEl.textContent = `${player.selected} put the star on top of the Christmas tree (A)!`;
+      } else {
+        const spot = treeSpots[placedCount % treeSpots.length];
+        const ornMesh = makeUnitCube(spot.x, spot.y, spot.z, 0.38, heldItem.color);
+        treeDecorations.push(ornMesh);
+        placedCount += 1;
+        statusEl.textContent = `${player.selected} put an ornament on the Christmas tree (A)!`;
+      }
+
+      heldItem = null;
+      heldCube.visible = false;
+    }
+
+    function clearTree() {
+      if (activePuzzle || closetModalEl.style.display === "block") return;
+      while (treeDecorations.length > 0) {
+        const mesh = treeDecorations.pop();
+        scene.remove(mesh);
+      }
+      placedCount = 0;
+      statusEl.textContent = "Cleared all ornaments and the star from the Christmas tree!";
+    }
+
+    // Cuby pink skyscrapers with windows + a door you can open with P (no math)
+    const towers = [
+      { x: -20, z: -16, levels: 7, c: 0xff85b8 },
+      { x: 20, z: -16, levels: 7, c: 0xff7ab0 }
+    ];
+    const skyscraperDoors = [];
+
+    towers.forEach((t) => {
+      for (let lv = 0; lv < t.levels; lv++) {
+        const y = 1 + lv * 2;
+        makeUnitCube(t.x - 2, y, t.z, 2, t.c);
+        makeUnitCube(t.x + 2, y, t.z, 2, t.c);
+
+        if (lv === 0) {
+          makeUnitCube(t.x, y, t.z + 1.1, 1.4, 0x8a4b2b);
+          skyscraperDoors.push({ x: t.x, z: t.z + 2.2, insideX: t.x, insideZ: t.z });
+        } else {
+          makeUnitCube(t.x, y, t.z + 1.05, 1.0, 0xdff6ff);
+          makeUnitCube(t.x, y, t.z, 2, t.c);
+        }
+      }
+
+      makeUnitCube(t.x - 0.8, 0.7, t.z, 1.1, 0xb87333);
+      makeUnitCube(t.x - 0.8, 1.45, t.z, 0.6, 0x334455);
+      makeUnitCube(t.x + 0.9, 0.8, t.z - 0.5, 0.9, 0x8899aa);
+      makeUnitCube(t.x + 0.9, 1.7, t.z - 0.5, 0.9, 0x66aaff);
+    });
+
+    // City houses with windows, math lock, table inside, and a family in a tent inside
+    const houses = [
+      { name: "Rose House", x: -20, z: 14, unlocked: false },
+      { name: "Sunny House", x: 20, z: 14, unlocked: false }
+    ];
+
+    houses.forEach((h) => {
+      const hx = [-2, 0, 2];
+      const hz = [-2, 0, 2];
+      hx.forEach((dx) => {
+        hz.forEach((dz) => {
+          const isEdge = Math.abs(dx) === 2 || Math.abs(dz) === 2;
+          if (isEdge) {
+            if (!(dx === 0 && dz === 2)) {
+              makeUnitCube(h.x + dx, 1, h.z + dz, 2, 0xffa6cc);
+            }
+            if ((dx === -2 || dx === 2) && dz === 0) {
+              makeUnitCube(h.x + dx + (dx > 0 ? 1.05 : -1.05), 1, h.z + dz, 0.9, 0xdff6ff);
+            }
+            if (dz === 2 && Math.abs(dx) === 2) {
+              makeUnitCube(h.x + dx, 1, h.z + dz + 1.05, 0.9, 0xdff6ff);
+            }
+          }
+        });
+      });
+
+      makeUnitCube(h.x - 0.8, 0.7, h.z - 0.8, 1.1, 0xc68642);
+      makeUnitCube(h.x - 0.8, 1.35, h.z - 0.8, 0.4, 0xff5577);
+
+      makeUnitCube(h.x + 0.9, 0.8, h.z + 0.6, 1.4, 0x66cc99);
+      makeUnitCube(h.x + 0.6, 0.4, h.z + 1.4, 0.5, 0xff6699);
+      makeUnitCube(h.x + 1.2, 0.4, h.z + 1.4, 0.5, 0x6699ff);
+      makeUnitCube(h.x + 0.9, 0.35, h.z + 1.6, 0.4, 0xffcc33);
+    });
+
+    // Cuby Pink Castle walls, windows, bedroom door, and full cuby ceiling
+    const wallX = [-8, -6, -4, -2, 0, 2, 4, 6, 8];
+    const wallZ = [-10, -8, -6, -4, -2];
+
+    [-8, 8].forEach((x) => {
+      wallZ.forEach((z) => {
+        makeUnitCube(x, 1, z, 2, 0xff5c9d);
+        makeUnitCube(x, 3, z, 2, 0xff5c9d);
+        if (z === -6) {
+          makeUnitCube(x + (x > 0 ? 1.05 : -1.05), 2.5, z, 1.0, 0xdff6ff);
+        }
+      });
+    });
+
+    wallX.forEach((x) => {
+      makeUnitCube(x, 1, -10, 2, 0xff5c9d);
+      makeUnitCube(x, 3, -10, 2, 0xff5c9d);
+    });
+
+    wallX.forEach((x) => {
+      if (x !== 0) {
+        makeUnitCube(x, 1, -2, 2, 0xff5c9d);
+      }
+      makeUnitCube(x, 3, -2, 2, 0xff5c9d);
+      if (Math.abs(x) === 4) {
+        makeUnitCube(x, 2.5, -0.95, 1.0, 0xdff6ff);
+      }
+    });
+
+    [-10, -8, -6, -4, -2].forEach((z) => {
+      if (z !== -6) {
+        makeUnitCube(-2, 1, z, 2, 0xff70aa);
+      }
+      makeUnitCube(-2, 3, z, 2, 0xff70aa);
+    });
+
+    wallX.forEach((x) => {
+      wallZ.forEach((z) => {
+        makeUnitCube(x, 5, z, 2, 0xff3d8b);
+      });
+    });
+
+    // Bed & closet in bedroom
+    makeUnitCube(-6.0, 0.4, -8.2, 1.2, 0xffffff);
+    makeUnitCube(-4.8, 0.4, -8.2, 1.2, 0xffffff);
+    makeUnitCube(-6.0, 0.9, -8.2, 1.0, 0xff66a3);
+    makeUnitCube(-4.8, 0.9, -8.2, 1.0, 0xff66a3);
+
+    makeUnitCube(-6.0, 0.8, -4.0, 1.4, 0xc98a5b);
+    makeUnitCube(-6.0, 2.1, -4.0, 1.4, 0xb57648);
+
+    // Kitchen fridge with food cubes
+    makeUnitCube(6.0, 0.8, -8.0, 1.3, 0xd9f2ff);
+    makeUnitCube(6.0, 2.1, -8.0, 1.3, 0xbfe8ff);
+    makeUnitCube(6.0, 1.2, -7.2, 0.42, 0xff3355);
+    makeUnitCube(5.55, 1.2, -7.2, 0.42, 0xffaa00);
+    makeUnitCube(6.0, 0.7, -7.2, 0.42, 0x66dd77);
+    makeUnitCube(6.0, 2.0, -7.2, 0.42, 0xffe066);
+
+    const groundEyeHeight = 1.7;
+    const flyEyeHeight = 7.5;
+
+    const player = {
+      x: 0,
+      z: 15,
+      eyeHeight: groundEyeHeight,
+      speed: 0.22,
+      yaw: 0,
+      pitch: 0,
+      selected: "Princess Lily",
+      color: 0xff4d94,
+      isFairy: false,
+      isClown: false,
+      inBedroom: false,
+      lookingAtSelf: false,
+      flying: false
+    };
+
+    function toggleFly() {
+      if (activePuzzle || closetModalEl.style.display === "block") return;
+      player.flying = !player.flying;
+      statusEl.textContent = player.flying
+        ? `${player.selected} is flying high (H)! Press H or tap H again to come down.`
+        : `${player.selected} came back down to the ground (H).`;
+    }
+
+    const selfGroup = new THREE.Group();
+    const selfBodyMat = new THREE.MeshLambertMaterial({ color: player.color });
+    const selfBody = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.8, 0.8), selfBodyMat);
+    selfBody.position.y = 0.4;
+    const selfHead = new THREE.Mesh(
+      new THREE.BoxGeometry(0.6, 0.6, 0.6),
+      new THREE.MeshLambertMaterial({ color: 0xffe0cc })
+    );
+    selfHead.position.y = 1.1;
+
+    const wingMat = new THREE.MeshLambertMaterial({ color: 0xfff5fa });
+    const selfLeftWing = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.45, 0.45), wingMat);
+    const selfRightWing = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.45, 0.45), wingMat);
+    selfLeftWing.position.set(-0.6, 0.65, -0.2);
+    selfRightWing.position.set(0.6, 0.65, -0.2);
+
+    const selfHat = new THREE.Mesh(
+      new THREE.BoxGeometry(0.45, 0.45, 0.45),
+      new THREE.MeshLambertMaterial({ color: 0xffd11a })
+    );
+    selfHat.position.y = 1.6;
+    const selfNose = new THREE.Mesh(
+      new THREE.BoxGeometry(0.22, 0.22, 0.22),
+      new THREE.MeshLambertMaterial({ color: 0xff0033 })
+    );
+    selfNose.position.set(0, 1.08, 0.38);
+
+    selfGroup.add(selfBody, selfHead, selfLeftWing, selfRightWing, selfHat, selfNose);
+    selfGroup.visible = false;
+    scene.add(selfGroup);
+
+    function refreshSelfAvatar() {
+      selfBodyMat.color.setHex(player.color);
+      selfLeftWing.visible = player.isFairy;
+      selfRightWing.visible = player.isFairy;
+      selfHat.visible = player.isClown;
+      selfNose.visible = player.isClown;
+    }
+    refreshSelfAvatar();
+
+    function toggleLookAtSelf() {
+      if (activePuzzle || closetModalEl.style.display === "block") return;
+      player.lookingAtSelf = !player.lookingAtSelf;
+      selfGroup.visible = player.lookingAtSelf;
+      statusEl.textContent = player.lookingAtSelf
+        ? `Looking at yourself (${player.selected})! Tap L or press L again to go back.`
+        : `Back to first-person view as ${player.selected}.`;
+    }
+
+    const outfits = [
+      { name: "Pink Royal Dress", hex: "#ff4d94", color: 0xff4d94 },
+      { name: "Lavender Gown", hex: "#b84dff", color: 0xb84dff },
+      { name: "Sky Tunic", hex: "#3385ff", color: 0x3385ff },
+      { name: "Mint Coat", hex: "#2eb872", color: 0x2eb872 },
+      { name: "Clown Polka Suit", hex: "#ff3333", color: 0xff3333 },
+      { name: "Sunny Fairy Outfit", hex: "#ffd11a", color: 0xffd11a }
+    ];
+
+    const closetRowsEl = document.getElementById("closet-rows");
+    outfits.forEach((o) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><span class="swatch" style="background:${o.hex}"></span>${o.name}</td>
+        <td><button onclick="putOnOutfit('${o.name}', ${o.color})">Put On</button></td>
+      `;
+      closetRowsEl.appendChild(tr);
+    });
+
+    function openClosetChart() {
+      if (activePuzzle) return;
+      closetModalEl.style.display = "block";
+    }
+
+    function closeCloset() {
+      closetModalEl.style.display = "none";
+    }
+
+    function putOnOutfit(outfitName, colorHex) {
+      player.color = colorHex;
+      refreshSelfAvatar();
+      closeCloset();
+      statusEl.textContent = `${player.selected} put on the ${outfitName}! Tap L to see yourself.`;
+    }
+
+    function pressPAction() {
+      if (activePuzzle) return;
+      if (closetModalEl.style.display === "block") {
+        closeCloset();
+        return;
+      }
+
+      const nearDoor = skyscraperDoors.find((d) => Math.hypot(player.x - d.x, player.z - d.z) < 2.8);
+      if (nearDoor) {
+        player.x = nearDoor.insideX;
+        player.z = nearDoor.insideZ;
+        statusEl.textContent = `${player.selected} walked inside the skyscraper! Lots of work stuff here.`;
+        return;
+      }
+
+      openClosetChart();
+    }
+
+    // 16 Characters
+    const roster = [
+      { name: "Princess Lily", x: -10, z: 8, color: 0xff4d94, isFairy: false, isClown: false },
+      { name: "Queen Ivy", x: -7, z: 8, color: 0xb84dff, isFairy: false, isClown: false },
+      { name: "King Milo", x: -4, z: 8, color: 0x3385ff, isFairy: false, isClown: false },
+      { name: "Prince Nolan", x: -1, z: 8, color: 0x2eb872, isFairy: false, isClown: false },
+      { name: "Pete", x: 3, z: 8, color: 0xff3333, isFairy: false, isClown: true },
+
+      { name: "Forest Fairy", x: -10, z: 4, color: 0x33cc66, isFairy: true, isClown: false },
+      { name: "Sky Fairy", x: -8, z: 4, color: 0x4da6ff, isFairy: true, isClown: false },
+      { name: "Star Fairy", x: -6, z: 4, color: 0xffaa00, isFairy: true, isClown: false },
+      { name: "Rose Fairy", x: -4, z: 4, color: 0xff4d94, isFairy: true, isClown: false },
+      { name: "Frost Fairy", x: -2, z: 4, color: 0x99ebff, isFairy: true, isClown: false },
+      { name: "Sun Fairy", x: 0, z: 4, color: 0xffd11a, isFairy: true, isClown: false },
+      { name: "Moon Fairy", x: 2, z: 4, color: 0xc299ff, isFairy: true, isClown: false },
+      { name: "Berry Fairy", x: 4, z: 4, color: 0xff3366, isFairy: true, isClown: false },
+      { name: "Mint Fairy", x: 6, z: 4, color: 0x33e6b3, isFairy: true, isClown: false },
+      { name: "Cloud Fairy", x: 8, z: 4, color: 0xffffff, isFairy: true, isClown: false },
+      { name: "Crystal Fairy", x: 10, z: 4, color: 0xff80df, isFairy: true, isClown: false }
+    ];
+
+    const charMeshes = roster.map((c, idx) => {
+      const group = new THREE.Group();
+
+      const body = new THREE.Mesh(
+        new THREE.BoxGeometry(0.8, 0.8, 0.8),
+        new THREE.MeshLambertMaterial({ color: c.color })
+      );
+      body.position.y = 0.4;
+      group.add(body);
+
+      const head = new THREE.Mesh(
+        new THREE.BoxGeometry(0.6, 0.6, 0.6),
+        new THREE.MeshLambertMaterial({ color: 0xffe0cc })
+      );
+      head.position.y = 1.1;
+      group.add(head);
+
+      if (c.isClown) {
+        const hat = new THREE.Mesh(
+          new THREE.BoxGeometry(0.45, 0.45, 0.45),
+          new THREE.MeshLambertMaterial({ color: 0xffd11a })
+        );
+        hat.position.y = 1.6;
+        const nose = new THREE.Mesh(
+          new THREE.BoxGeometry(0.22, 0.22, 0.22),
+          new THREE.MeshLambertMaterial({ color: 0xff0033 })
+        );
+        nose.position.set(0, 1.08, 0.38);
+        group.add(hat, nose);
+      }
+
+      if (c.isFairy) {
+        const wingMat = new THREE.MeshLambertMaterial({ color: 0xfff5fa });
+        const lw = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.45, 0.45), wingMat);
+        const rw = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.45, 0.45), wingMat);
+        lw.position.set(-0.6, 0.65, -0.2);
+        rw.position.set(0.6, 0.65, -0.2);
+        group.add(lw, rw);
+      }
+
+      group.position.set(c.x, 0, c.z);
+      group.userData = {
+        dirX: idx % 2 === 0 ? 1 : -1,
+        dirZ: idx % 3 === 0 ? 1 : -1,
+        speed: 0.03 + (idx % 4) * 0.008
+      };
+      scene.add(group);
+      return group;
+    });
+
+    function moveCityPeople() {
+      if (activePuzzle || closetModalEl.style.display === "block") return;
+      charMeshes.forEach((m) => {
+        const d = m.userData;
+        let nx = m.position.x + d.dirX * d.speed;
+        let nz = m.position.z + d.dirZ * d.speed;
+        if (nx < -12 || nx > 12) d.dirX *= -1;
+        if (nz < 3 || nz > 18) d.dirZ *= -1;
+        m.position.x = Math.max(-12, Math.min(12, m.position.x + d.dirX * d.speed));
+        m.position.z = Math.max(3, Math.min(18, m.position.z + d.dirZ * d.speed));
+      });
+    }
+
+    // Addition puzzle state: numbers in 1..10, sum always <= 11
+    let activePuzzle = null;
+
+    function generatePuzzle() {
+      const a = Math.floor(Math.random() * 10) + 1;
+      const maxB = Math.min(10, 11 - a);
+      const b = Math.floor(Math.random() * maxB) + 1;
+      return { text: `${a} + ${b} = ?`, answer: a + b };
+    }
+
+    function openPuzzle(titleText, onSuccess, onCancel = null) {
+      const p = generatePuzzle();
+      activePuzzle = { answer: p.answer, onSuccess, onCancel };
+      titleEl.textContent = titleText;
+      questionEl.textContent = p.text;
+      inputEl.value = "";
+      feedbackEl.textContent = "";
+      mathModalEl.style.display = "block";
+      inputEl.focus();
+    }
+
+    function closeMath() {
+      const cancelFn = activePuzzle ? activePuzzle.onCancel : null;
+      activePuzzle = null;
+      mathModalEl.style.display = "none";
+      feedbackEl.textContent = "";
+      if (cancelFn) cancelFn();
+      statusEl.textContent = `Closed math box. Staying as ${player.selected}.`;
+    }
+
+    function submitMath() {
+      if (!activePuzzle) return;
+      const val = Number(inputEl.value);
+      if (val === activePuzzle.answer) {
+        const cb = activePuzzle.onSuccess;
+        activePuzzle = null;
+        mathModalEl.style.display = "none";
+        cb();
+      } else {
+        feedbackEl.textContent = "Try again! Use 1–10 (answer is 11 or less).";
+      }
+    }
+
+    inputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") submitMath();
+      if (e.key === "Escape") closeMath();
+    });
+
+    function requestCharacter(name) {
+      if (activePuzzle) return;
+      if (player.selected === name) {
+        statusEl.textContent = `You are already ${name}!`;
+        return;
+      }
+      const found = roster.find((c) => c.name === name);
+      openPuzzle(`Change to ${name} — Solve this addition:`, () => {
+        player.selected = name;
+        if (found) {
+          player.color = found.color;
+          player.isFairy = found.isFairy;
+          player.isClown = found.isClown;
+          refreshSelfAvatar();
+        }
+        statusEl.textContent = `Now playing as ${name}!`;
+      });
+    }
+
+    // Move mouse over screen to turn camera
+    let hasLastMouse = false;
+    let lastMouseX = 0;
+    let lastMouseY = 0;
+
+    window.addEventListener("pointermove", (e) => {
+      if (activePuzzle || closetModalEl.style.display === "block") return;
+      if (!hasLastMouse) {
+        lastMouseX = e.clientX;
+        lastMouseY = e.clientY;
+        hasLastMouse = true;
+        return;
+      }
+      const dx = e.clientX - lastMouseX;
+      const dy = e.clientY - lastMouseY;
+      lastMouseX = e.clientX;
+      lastMouseY = e.clientY;
+
+      player.yaw -= dx * 0.005;
+      player.pitch = Math.max(-1.1, Math.min(1.1, player.pitch - dy * 0.005));
+    });
+
+    // Keyboard & touch arrows + P + L + M + A + H
+    const keys = {};
+    window.addEventListener("keydown", (e) => {
+      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) {
+        e.preventDefault();
+      }
+      const k = e.key.toLowerCase();
+      if (activePuzzle) return;
+      if (k === "p") {
+        pressPAction();
+        return;
+      }
+      if (k === "l") {
+        toggleLookAtSelf();
+        return;
+      }
+      if (k === "m") {
+        grabOrnament();
+        return;
+      }
+      if (k === "a") {
+        placeOnTree();
+        return;
+      }
+      if (k === "h") {
+        toggleFly();
+        return;
+      }
+      keys[e.key] = true;
+    });
+    window.addEventListener("keyup", (e) => {
+      keys[e.key] = false;
+    });
+
+    function bindTouchButton(id, keyName) {
+      const btn = document.getElementById(id);
+      const press = (e) => {
+        e.preventDefault();
+        keys[keyName] = true;
+      };
+      const release = () => {
+        keys[keyName] = false;
+      };
+      btn.addEventListener("pointerdown", press);
+      btn.addEventListener("pointerup", release);
+      btn.addEventListener("pointerleave", release);
+      btn.addEventListener("pointercancel", release);
+    }
+    bindTouchButton("btn-up", "ArrowUp");
+    bindTouchButton("btn-down", "ArrowDown");
+    bindTouchButton("btn-left", "ArrowLeft");
+    bindTouchButton("btn-right", "ArrowRight");
+
+    function hitsSolidWall(nx, nz) {
+      if (player.flying) return false;
+      if ((Math.abs(nx + 8) < 1.25 || Math.abs(nx - 8) < 1.25) && nz > -11.2 && nz < -0.8) {
+        return true;
+      }
+      if (Math.abs(nz + 10) < 1.25 && Math.abs(nx) < 9.2) {
+        return true;
+      }
+      if (Math.abs(nz + 2) < 1.25 && Math.abs(nx) >= 1.1 && Math.abs(nx) < 9.2) {
+        return true;
+      }
+      if (Math.abs(nx + 2) < 1.15 && nz > -10.8 && nz < -1.2 && Math.abs(nz + 6) >= 1.05) {
+        return true;
+      }
+      return false;
+    }
+
+    function updatePlayer() {
+      if (activePuzzle || closetModalEl.style.display === "block") return;
+
+      const targetEye = player.flying ? flyEyeHeight : groundEyeHeight;
+      player.eyeHeight += (targetEye - player.eyeHeight) * 0.12;
+
+      let forward = 0;
+      let strafe = 0;
+      if (keys["ArrowUp"]) forward += 1;
+      if (keys["ArrowDown"]) forward -= 1;
+      if (keys["ArrowLeft"]) strafe -= 1;
+      if (keys["ArrowRight"]) strafe += 1;
+
+      const sinY = Math.sin(player.yaw);
+      const cosY = Math.cos(player.yaw);
+
+      const moveX = (-sinY * forward + cosY * strafe) * player.speed;
+      const moveZ = (-cosY * forward - sinY * strafe) * player.speed;
+
+      const nextX = Math.max(-26, Math.min(26, player.x + moveX));
+      const nextZ = Math.max(-26, Math.min(26, player.z + moveZ));
+
+      if (!hitsSolidWall(nextX, player.z)) player.x = nextX;
+      if (!hitsSolidWall(player.x, nextZ)) player.z = nextZ;
+
+      if (player.flying) return;
+
+      houses.forEach((h) => {
+        if (!h.unlocked && Math.hypot(player.x - h.x, player.z - (h.z + 2.5)) < 1.7) {
+          openPuzzle(
+            `Unlock ${h.name} — Solve this addition:`,
+            () => {
+              h.unlocked = true;
+              player.x = h.x;
+              player.z = h.z + 0.8;
+              statusEl.textContent = `Unlocked ${h.name}! Inside is a table and a family in a tent.`;
+            },
+            () => {
+              player.z = h.z + 4.4;
+            }
+          );
+        } else if (h.unlocked && Math.hypot(player.x - h.x, player.z - h.z) < 2.2) {
+          statusEl.textContent = `Inside ${h.name} as ${player.selected}: table and family in a tent!`;
+        }
+      });
+
+      const inBedroomZone = player.x > -7.2 && player.x < -2.6 && player.z > -9.2 && player.z < -2.8;
+
+      if (inBedroomZone && !player.inBedroom) {
+        player.inBedroom = true;
+        openPuzzle(
+          "Entering Bedroom — Solve this addition:",
+          () => {
+            statusEl.textContent = `In the bedroom as ${player.selected}! Tap P to open the clothes chart.`;
+          },
+          () => {
+            player.x = -0.8;
+          }
+        );
+      } else if (!inBedroomZone && player.inBedroom) {
+        player.inBedroom = false;
+      }
+
+      const insideCastle = player.x > -7.2 && player.x < 7.2 && player.z > -9.2 && player.z < -2.8;
+      if (insideCastle && !activePuzzle && !inBedroomZone) {
+        statusEl.textContent = `Inside the pink castle as ${player.selected}! Walk through the bedroom door.`;
+      }
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      updatePlayer();
+      moveCityPeople();
+
+      boxOrnamentCubes.forEach((cube, idx) => {
+        cube.position.y = 1.15 + Math.sin(Date.now() * 0.004 + idx) * 0.05;
+      });
+
+      charMeshes.forEach((m, i) => {
+        m.position.y = Math.sin(Date.now() * 0.004 + i) * 0.12 + 0.12;
+      });
+
+      const avatarY = Math.max(0, player.eyeHeight - 1.7);
+      selfGroup.position.set(player.x, avatarY, player.z);
+      selfGroup.rotation.y = player.yaw;
+
+      if (heldCube.visible) {
+        heldCube.position.set(
+          player.x - Math.sin(player.yaw) * 0.7 + Math.cos(player.yaw) * 0.35,
+          player.eyeHeight - 0.35,
+          player.z - Math.cos(player.yaw) * 0.7 - Math.sin(player.yaw) * 0.35
+        );
+      }
+
+      if (player.lookingAtSelf) {
+        const dist = 3.2;
+        const camX = player.x + Math.sin(player.yaw) * dist;
+        const camZ = player.z + Math.cos(player.yaw) * dist;
+        camera.position.set(camX, player.eyeHeight + 0.5, camZ);
+        camera.lookAt(player.x, player.eyeHeight - 0.5, player.z);
+      } else {
+        camera.position.set(player.x, player.eyeHeight, player.z);
+        camera.rotation.order = "YXZ";
+        camera.rotation.y = player.yaw;
+        camera.rotation.x = player.pitch;
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / viewHeight();
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, viewHeight());
+    });
+
+    animate();
+  </script>
+</body>
+</html>
