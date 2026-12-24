@@ -75,6 +75,12 @@
       transition: transform 0.08s ease;
     }
 
+    body.calm-visuals #giant-title-btn,
+    body.calm-visuals #giant-title-btn:active {
+      transition: none;
+      transform: none;
+    }
+
     #giant-title-btn:active {
       transform: scale(0.985);
     }
@@ -208,6 +214,10 @@
       transition: width 0.2s ease;
     }
 
+    body.calm-visuals .progress-fill {
+      transition: none;
+    }
+
     .stats {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
@@ -239,7 +249,7 @@
 
     .workspace {
       display: grid;
-      grid-template-columns: 1.05fr 205px 1.35fr;
+      grid-template-columns: 1.05fr 215px 1.35fr;
       gap: 16px;
       align-items: start;
     }
@@ -295,12 +305,36 @@
 
     .button-stage {
       position: relative;
-      width: 290px;
-      height: 250px;
+      width: 310px;
+      height: 270px;
       margin: 12px auto 10px;
       display: flex;
       align-items: center;
       justify-content: center;
+    }
+
+    .floating-popup {
+      position: absolute;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 1.05rem;
+      font-weight: bold;
+      pointer-events: none;
+      z-index: 20;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+      animation: floatUpPop 0.75s ease-out forwards;
+      white-space: nowrap;
+    }
+
+    body.calm-visuals .floating-popup {
+      animation: none;
+      top: 8px;
+    }
+
+    @keyframes floatUpPop {
+      0% { opacity: 1; transform: translate(-50%, 6px) scale(0.95); }
+      100% { opacity: 0; transform: translate(-50%, -34px) scale(1.08); }
     }
 
     #held-gun {
@@ -320,6 +354,12 @@
       transition: transform 0.08s ease;
     }
 
+    body.calm-visuals #held-gun,
+    body.calm-visuals #held-gun.firing {
+      transition: none;
+      transform: none;
+    }
+
     #held-gun.equipped {
       display: block;
     }
@@ -330,8 +370,8 @@
     }
 
     #red-button {
-      width: 184px;
-      height: 184px;
+      width: 176px;
+      height: 176px;
       border-radius: 50%;
       border: 8px solid #d4dce8;
       background: radial-gradient(circle at 35% 28%, var(--red-light), var(--red-main) 62%, var(--red-dark));
@@ -351,9 +391,18 @@
       line-height: 1.2;
     }
 
+    body.calm-visuals #red-button {
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
     #red-button:active,
     #red-button.smacked {
       transform: translateY(6px) scale(0.96);
+    }
+
+    body.calm-visuals #red-button:active,
+    body.calm-visuals #red-button.smacked {
+      transform: none;
     }
 
     #red-button.rage-active {
@@ -390,12 +439,12 @@
     .bot-arm {
       display: none;
       position: absolute;
-      width: 80px;
-      height: 24px;
+      width: 68px;
+      height: 20px;
       border-radius: 6px;
       pointer-events: none;
       z-index: 5;
-      font-size: 0.65rem;
+      font-size: 0.58rem;
       font-weight: bold;
       align-items: center;
       justify-content: center;
@@ -403,52 +452,25 @@
 
     .bot-arm.active { display: flex; }
 
-    #cardboard-bot {
-      top: 10px; right: 4px;
-      background: #c89b6e; border: 2px solid #8f653c; color: #422b14;
-      transform-origin: 74px 12px; transform: rotate(-28deg);
-    }
-    #metal-bot {
-      top: 10px; left: 4px;
-      background: #9aa7bd; border: 2px solid #5d687a; color: #151b26;
-      transform-origin: 6px 12px; transform: rotate(28deg);
-    }
-    #emerald-bot {
-      bottom: 10px; right: 4px;
-      background: #2ecc71; border: 2px solid #177a42; color: #072614;
-      transform-origin: 74px 12px; transform: rotate(28deg);
-    }
-    #ruby-bot {
-      bottom: 10px; left: 4px;
-      background: #ff3b6b; border: 2px solid #9e1436; color: #2b030d;
-      transform-origin: 6px 12px; transform: rotate(-28deg);
+    #cardboard-bot { top: 6px; right: 8px; background: #c89b6e; border: 2px solid #8f653c; color: #422b14; }
+    #metal-bot     { top: 6px; left: 8px; background: #9aa7bd; border: 2px solid #5d687a; color: #151b26; }
+    #emerald-bot   { bottom: 6px; right: 8px; background: #2ecc71; border: 2px solid #177a42; color: #072614; }
+    #ruby-bot      { bottom: 6px; left: 8px; background: #ff3b6b; border: 2px solid #9e1436; color: #2b030d; }
+    #diamond-bot   { top: 56px; right: 0; background: #7ee8ff; border: 2px solid #2b8fa8; color: #08232b; }
+    #sapphire-bot  { top: 56px; left: 0; background: #4d8dff; border: 2px solid #1c499c; color: #ffffff; }
+    #platinum-bot  { bottom: 56px; right: 0; background: #e6eef8; border: 2px solid #8c9db0; color: #141c26; }
+    #obsidian-bot  { bottom: 56px; left: 0; background: #3b354d; border: 2px solid #1a1624; color: #e2daf7; }
+    #void-bot      { top: 0; left: 50%; transform: translateX(-50%); background: #9b4dff; border: 2px solid #4e1b94; color: #ffffff; }
+    #galaxy-bot    { bottom: 0; left: 50%; transform: translateX(-50%); background: #ff6be6; border: 2px solid #8a1f7a; color: #ffffff; }
+
+    @keyframes botPulse {
+      0% { filter: brightness(1); }
+      50% { filter: brightness(1.35); }
+      100% { filter: brightness(1); }
     }
 
-    @keyframes swingRightDown {
-      0% { transform: rotate(-28deg); }
-      45% { transform: rotate(24deg) translate(-6px, 12px); }
-      100% { transform: rotate(-28deg); }
-    }
-    @keyframes swingLeftDown {
-      0% { transform: rotate(28deg); }
-      45% { transform: rotate(-24deg) translate(6px, 12px); }
-      100% { transform: rotate(28deg); }
-    }
-    @keyframes swingRightUp {
-      0% { transform: rotate(28deg); }
-      45% { transform: rotate(-24deg) translate(-6px, -12px); }
-      100% { transform: rotate(28deg); }
-    }
-    @keyframes swingLeftUp {
-      0% { transform: rotate(-28deg); }
-      45% { transform: rotate(24deg) translate(6px, -12px); }
-      100% { transform: rotate(-28deg); }
-    }
-
-    #cardboard-bot.swinging { animation: swingRightDown 0.28s ease-in-out; }
-    #metal-bot.swinging { animation: swingLeftDown 0.28s ease-in-out; }
-    #emerald-bot.swinging { animation: swingRightUp 0.28s ease-in-out; }
-    #ruby-bot.swinging { animation: swingLeftUp 0.28s ease-in-out; }
+    .bot-arm.swinging { animation: botPulse 0.25s ease-in-out; }
+    body.calm-visuals .bot-arm.swinging { animation: none; }
 
     .press-o-matic-box {
       background: var(--panel-2);
@@ -518,25 +540,14 @@
       margin-top: 6px;
     }
 
-    .meter-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #ff6b35, var(--gold));
-      transition: width 0.08s ease;
-    }
+    .meter-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #ff6b35, var(--gold)); transition: width 0.08s ease; }
+    .combo-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--orange), var(--gold)); transition: width 0.08s ease; }
+    .heat-fill  { height: 100%; width: 0%; background: linear-gradient(90deg, var(--cyan), var(--gold), var(--red-light)); transition: width 0.08s ease; }
 
-    .combo-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--orange), var(--gold));
-      transition: width 0.08s ease;
-    }
-
-    .heat-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--cyan), var(--gold), var(--red-light));
-      transition: width 0.08s ease;
+    body.calm-visuals .meter-fill,
+    body.calm-visuals .combo-fill,
+    body.calm-visuals .heat-fill {
+      transition: none;
     }
 
     .tab-panel {
@@ -547,14 +558,8 @@
       border: 1px solid #2b3449;
     }
 
-    .tab-panel.active {
-      display: block;
-    }
-
-    .tab-panel h2 {
-      margin: 0 0 8px;
-      font-size: 1.15rem;
-    }
+    .tab-panel.active { display: block; }
+    .tab-panel h2 { margin: 0 0 8px; font-size: 1.15rem; }
 
     .btn-upgrade-card {
       background: var(--panel-2);
@@ -569,11 +574,7 @@
       flex-wrap: wrap;
     }
 
-    .mini-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .mini-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
     .mini-btn {
       padding: 8px 10px;
@@ -608,23 +609,9 @@
     .buy-btn:hover:not(:disabled) { border-color: var(--red-light); }
     .buy-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    .sub {
-      font-size: 0.84rem;
-      color: var(--muted);
-      margin-top: 3px;
-    }
-
-    .cost {
-      font-weight: bold;
-      color: var(--green);
-      white-space: nowrap;
-    }
-
-    .perm-list {
-      font-size: 0.85rem;
-      color: #e6d6ff;
-      margin-top: 6px;
-    }
+    .sub { font-size: 0.84rem; color: var(--muted); margin-top: 3px; }
+    .cost { font-weight: bold; color: var(--green); white-space: nowrap; }
+    .perm-list { font-size: 0.85rem; color: #e6d6ff; margin-top: 6px; }
 
     .modal-backdrop {
       display: none;
@@ -637,9 +624,7 @@
       padding: 16px;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal-card {
       width: 100%;
@@ -661,12 +646,24 @@
       margin-bottom: 10px;
     }
 
-    .modal-header h2 {
-      margin: 0;
-      font-size: 1.25rem;
+    .modal-header h2 { margin: 0; font-size: 1.25rem; }
+
+    .setting-row {
+      background: var(--panel-2);
+      border: 1px solid #38445e;
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
     }
 
-    .inv-item {
+    .setting-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .inv-item, .ach-item {
       background: var(--panel-2);
       border: 1px solid #38445e;
       border-radius: 10px;
@@ -678,26 +675,8 @@
       gap: 10px;
     }
 
-    .inv-item.equipped-row {
-      border-color: var(--cyan);
-    }
-
-    .ach-item {
-      background: var(--panel-2);
-      border: 1px solid #38445e;
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-top: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .ach-item.unlocked {
-      border-color: var(--gold);
-      background: #2a281d;
-    }
+    .inv-item.equipped-row { border-color: var(--cyan); }
+    .ach-item.unlocked { border-color: var(--gold); background: #2a281d; }
 
     .ach-badge {
       font-size: 0.78rem;
@@ -709,10 +688,7 @@
       white-space: nowrap;
     }
 
-    .ach-item.unlocked .ach-badge {
-      background: #3a3012;
-      color: var(--gold);
-    }
+    .ach-item.unlocked .ach-badge { background: #3a3012; color: var(--gold); }
 
     #ending-screen {
       display: none;
@@ -727,9 +703,7 @@
       text-align: center;
     }
 
-    #ending-screen.active {
-      display: flex;
-    }
+    #ending-screen.active { display: flex; }
 
     #ending-message {
       max-width: 820px;
@@ -744,6 +718,8 @@
       margin-right: 0.28em;
       animation: wordShake 0.14s infinite alternate;
     }
+
+    body.calm-visuals .shaky-word { animation: none; }
 
     @keyframes wordShake {
       0% { transform: translate(-1.5px, 1px) rotate(-0.8deg); }
@@ -767,9 +743,7 @@
       max-width: 340px;
     }
 
-    #ending-popup.visible {
-      display: block;
-    }
+    #ending-popup.visible { display: block; }
   </style>
 </head>
 <body>
@@ -809,6 +783,7 @@
       <h1>The Penultimate Presser</h1>
       <div class="mini-actions">
         <span class="sub" id="mode-badge" style="margin-top:0; font-weight:bold; color:var(--gold);">Mode: Normal</span>
+        <button class="mini-btn" id="pause-game-btn" type="button">Pause</button>
         <button class="mini-btn" id="open-title-menu-btn" type="button">Title Screen</button>
         <button class="milestone-btn" id="game-milestones-btn" type="button">🏅 Milestones</button>
       </div>
@@ -848,7 +823,7 @@
 
     <div class="workspace">
       <div class="clicker-box">
-        <div class="sub" id="power-info">Tap Power: 1 | Smack Mult: 1x</div>
+        <div class="sub" id="power-info">Tap Power: 1 | All Mult: 1x</div>
         <div class="sub" id="equipped-gun-label">Hand: Empty <span class="important-red">Press Space For Inventory</span></div>
         <div class="sub" id="special-color-status">Special Color: None <span class="important-red">Click Colored Button With Mouse!</span></div>
 
@@ -870,13 +845,19 @@
           </div>
         </div>
 
-        <div class="button-stage">
+        <div class="button-stage" id="button-stage">
           <div id="held-gun" aria-hidden="true">Hand: Gun</div>
           <div id="light-beam" aria-hidden="true"></div>
           <div id="cardboard-bot" class="bot-arm" aria-hidden="true">Box</div>
           <div id="metal-bot" class="bot-arm" aria-hidden="true">Metal</div>
-          <div id="emerald-bot" class="bot-arm" aria-hidden="true">Gem</div>
+          <div id="emerald-bot" class="bot-arm" aria-hidden="true">Emerald</div>
           <div id="ruby-bot" class="bot-arm" aria-hidden="true">Ruby</div>
+          <div id="diamond-bot" class="bot-arm" aria-hidden="true">Diamond</div>
+          <div id="sapphire-bot" class="bot-arm" aria-hidden="true">Sapphire</div>
+          <div id="platinum-bot" class="bot-arm" aria-hidden="true">Platinum</div>
+          <div id="obsidian-bot" class="bot-arm" aria-hidden="true">Obsidian</div>
+          <div id="void-bot" class="bot-arm" aria-hidden="true">Void</div>
+          <div id="galaxy-bot" class="bot-arm" aria-hidden="true">Galaxy</div>
           <button id="red-button" type="button">Press</button>
         </div>
 
@@ -906,10 +887,12 @@
         <button class="nav-btn active" data-tab="button-tab" type="button">Button Upgrades</button>
         <button class="nav-btn" data-tab="combo-tab" type="button">Combos</button>
         <button class="nav-btn" data-tab="gun-tab" type="button">Gun Upgrades</button>
-        <button class="nav-btn hidden-tab" id="rage-tab-btn" data-tab="rage-tab" type="button">Ragemode Upgrades</button>
-        <button class="nav-btn" data-tab="smackbot-tab" type="button">Smack Bots</button>
+        <button class="nav-btn" data-tab="pressbot-tab" type="button">Pressbots</button>
+        <button class="nav-btn" data-tab="pressbot-upgrades-tab" type="button">Pressbot Upgrades</button>
         <button class="nav-btn" data-tab="mult-tab" type="button">Multipliers</button>
+        <button class="nav-btn" id="open-settings-btn" type="button">Settings</button>
         <button class="nav-btn" id="open-inv-btn" type="button">Inventory <span class="important-red">Space</span></button>
+        <button class="nav-btn hidden-tab" id="rage-tab-btn" data-tab="rage-tab" type="button">Rage Upgrades</button>
       </div>
 
       <div>
@@ -926,7 +909,7 @@
 
         <div class="tab-panel" id="combo-tab">
           <h2>Combos</h2>
-          <div class="sub" id="combo-summary">Streak Timer: 2.0s | Max Streak: 10 | Bonus Power: +0%</div>
+          <div class="sub" id="combo-summary">Streak Timer: 2.0s | Max Streak: 10 | Bonus Power: +0</div>
           <div id="combo-upgrades-list"></div>
         </div>
 
@@ -938,27 +921,58 @@
         </div>
 
         <div class="tab-panel" id="rage-tab">
-          <h2>Ragemode Upgrades</h2>
-          <div class="sub" id="rage-summary">Rage Charge: +6% / Click | Rage Time: 30s | Rage Mult: 10x</div>
+          <h2>Rage Upgrades</h2>
+          <div class="sub" id="rage-summary">Rage Charge: +6% / Click | Rage Time: 10s | Rage Mult: 10x</div>
           <div id="rage-upgrades-list"></div>
         </div>
 
-        <div class="tab-panel" id="smackbot-tab">
-          <h2>Smack Bots</h2>
-          <div class="sub" id="bots-summary"></div>
-          <div id="smackbot-shop-list"></div>
+        <div class="tab-panel" id="pressbot-tab">
+          <h2>Pressbots</h2>
+          <div class="sub">Buy 1 of each individual Pressbot type. Owned Pressbots show up in <strong>Pressbot Upgrades</strong>!</div>
+          <div id="pressbot-shop-list"></div>
+        </div>
+
+        <div class="tab-panel" id="pressbot-upgrades-tab">
+          <h2>Pressbot Upgrades</h2>
+          <div class="sub">Upgrade the individual Pressbot types you own.</div>
+          <div id="pressbot-upgrades-list"></div>
         </div>
 
         <div class="tab-panel" id="mult-tab">
           <h2>Multipliers</h2>
-          <div class="sub" id="multiplier-status">Current Press-O-Matic Level: 1x <span class="important-red">Smack Multiplier: 1x</span></div>
+          <div class="sub" id="multiplier-status">Current Press-O-Matic Level: 1x <span class="important-red">All-Action Multiplier: 1x</span></div>
           <button class="buy-btn" id="buy-mult-btn" type="button"></button>
 
-          <div class="sub" style="margin-top: 14px;"><strong>Hot Tubs &amp; Mega Smack Multipliers</strong></div>
+          <div class="sub" style="margin-top: 14px;"><strong>Hot Tubs &amp; All-Action Multipliers</strong></div>
           <div id="hottub-shop-list"></div>
 
           <button class="buy-btn" id="buy-engine-btn" type="button"></button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settings-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-card" style="border-color: var(--gold);">
+      <div class="modal-header">
+        <h2 id="settings-title">Settings</h2>
+        <button class="mini-btn" id="close-settings-btn" type="button">Close</button>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-top">
+          <div><strong>Sound Toggle</strong></div>
+          <button class="mini-btn" id="sound-toggle-btn" type="button">Sound: On</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-top">
+          <div><strong>Visual Toggle</strong></div>
+          <button class="mini-btn" id="visual-toggle-btn" type="button">Visuals: Normal</button>
+        </div>
+        <div class="sub">Turns off Major Shake Effects To Have A More Relaxing Game.</div>
       </div>
     </div>
   </div>
@@ -1004,30 +1018,45 @@
     const LAST_PRESS_TARGET = GOAL - 1;
     const SMACK_INTERVAL_MS = 1500;
     const HOLD_REPEAT_MS = 80;
-    const BASE_HOLD_UPGRADE_COST = 500;
-    const SAVE_KEY = "penultimate_presser_save_v9";
+    const BASE_HOLD_UPGRADE_COST = 1200;
+    const SAVE_KEY = "penultimate_presser_save_v17";
     const GUN_RELOAD_MS = 1800;
+
+    // Max upgrade caps between 20 and 30 depending on upgrade power
+    const MAX_RAGE_CHARGE_LV = 20;
+    const MAX_RAGE_DUR_LV = 20;
+    const MAX_RAGE_PWR_LV = 30;
+    const MAX_RAGE_COOL_LV = 20;
+    const MAX_RAGE_TAP_LV = 25;
+
+    const MAX_COMBO_DUR_LV = 20;
+    const MAX_COMBO_MAX_LV = 20;
+    const MAX_COMBO_PWR_LV = 25;
+    const MAX_COMBO_SAVE_LV = 20;
+
+    const MAX_SPECIAL_PTS_LV = 30;
+    const MAX_SPECIAL_CHANCE_LV = 20;
+
+    const MAX_GUN_SPD_LV = 20;
+    const MAX_GUN_PWR_LV = 30;
+    const MAX_GUN_COOL_LV = 20;
+
+    const MAX_REBIRTH = 20;
 
     const ENDING_TEXT =
       `Well, good job. You pressed the button one hundred trillion times. But, what's left to do now? Your not hear anymore. Don't you remember? When you finally finished pressing the button the floor below you opened up and you fell alllll the way down. To where you are now.`;
 
-    const MODE_MULT = {
-      easy: 0.5,
-      normal: 1,
-      hard: 2
-    };
-
-    const MODE_LABELS = {
-      easy: "Easy Mode",
-      normal: "Normal Mode",
-      hard: "Hard Mode"
-    };
+    const MODE_MULT = { easy: 0.5, normal: 1, hard: 2 };
+    const MODE_LABELS = { easy: "Easy Mode", normal: "Normal Mode", hard: "Hard Mode" };
 
     let gameMode = "normal";
     let hasSavedGame = false;
     let gameFinished = false;
     let isLastPressWiped = false;
     let endingSequenceRunning = false;
+    let isPaused = false;
+    let soundEnabled = true;
+    let calmVisualsEnabled = false;
     let endingTimeouts = [];
 
     let audioCtx = null;
@@ -1035,8 +1064,79 @@
     let scaryMasterGain = null;
     let lastBotSoundMs = 0;
     let lastGunSoundMs = 0;
+    let lastPopupSoundMs = 0;
+
+    const POPUP_RANGES = [
+      { maxPresses: 5,        color: "#ff8c42", freq: 340, type: "sine" },
+      { maxPresses: 25,       color: "#ffbe3b", freq: 460, type: "triangle" },
+      { maxPresses: 150,      color: "#38d399", freq: 600, type: "sine" },
+      { maxPresses: 1000,     color: "#4de8ff", freq: 760, type: "triangle" },
+      { maxPresses: Infinity, color: "#c06bff", freq: 940, type: "sawtooth" }
+    ];
+
+    function getRangeForPresses(amount) {
+      const absAmt = Math.abs(amount);
+      for (const r of POPUP_RANGES) {
+        if (absAmt <= r.maxPresses) return r;
+      }
+      return POPUP_RANGES[POPUP_RANGES.length - 1];
+    }
+
+    function showFloatingPopup(amount) {
+      if (isPaused || endingSequenceRunning) return;
+      const stage = document.getElementById("button-stage");
+      if (!stage) return;
+
+      const range = getRangeForPresses(amount);
+      const nowMs = performance.now();
+      if (nowMs - lastPopupSoundMs >= 65) {
+        lastPopupSoundMs = nowMs;
+        playTone({
+          freqStart: range.freq,
+          freqEnd: range.freq * 1.25,
+          duration: 0.06,
+          type: range.type,
+          volume: 0.075
+        });
+      }
+
+      if (calmVisualsEnabled) return;
+
+      const existing = stage.querySelectorAll(".floating-popup");
+      if (existing.length >= 6) {
+        existing[0].remove();
+      }
+
+      const el = document.createElement("div");
+      el.className = "floating-popup";
+      el.style.color = range.color;
+      el.textContent = `+${formatNum(amount)}`;
+      stage.appendChild(el);
+      setTimeout(() => el.remove(), 760);
+    }
+
+    function applyVisualSetting() {
+      document.body.classList.toggle("calm-visuals", calmVisualsEnabled);
+      const visBtn = document.getElementById("visual-toggle-btn");
+      if (visBtn) {
+        visBtn.textContent = calmVisualsEnabled ? "Visuals: Relaxing Off" : "Visuals: Normal On";
+      }
+    }
+
+    function applySoundSetting() {
+      const sndBtn = document.getElementById("sound-toggle-btn");
+      if (sndBtn) {
+        sndBtn.textContent = soundEnabled ? "Sound: On" : "Sound: Off";
+      }
+      if (!soundEnabled) {
+        stopScaryMusic();
+      } else if (endingSequenceRunning && !isPaused) {
+        startScaryMusic();
+      }
+    }
 
     function ensureAudioContext() {
+      if (!soundEnabled) return null;
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (!AudioContextClass) return null;
       if (!audioCtx) {
@@ -1060,6 +1160,7 @@
     }
 
     function playTone({ freqStart, freqEnd, duration = 0.08, type = "sine", volume = 0.12, delay = 0 }) {
+      if (!soundEnabled) return;
       const ctx = ensureAudioContext();
       if (!ctx) return;
       const now = ctx.currentTime + delay;
@@ -1082,20 +1183,9 @@
       osc.stop(now + duration + 0.01);
     }
 
-    function playButtonPressSfx(streak = 1, isRage = false) {
-      const pitchBoost = Math.min(260, streak * 10);
-      playTone({
-        freqStart: (isRage ? 290 : 190) + pitchBoost,
-        freqEnd: (isRage ? 520 : 115) + pitchBoost * 0.5,
-        duration: 0.065,
-        type: isRage ? "sawtooth" : "triangle",
-        volume: 0.11
-      });
-    }
-
     function playComboAdvanceSfx(streak) {
       const base = 360 + Math.min(540, streak * 24);
-      playTone({ freqStart: base, freqEnd: base * 1.18, duration: 0.055, type: "sine", volume: 0.07 });
+      playTone({ freqStart: base, freqEnd: base * 1.18, duration: 0.055, type: "sine", volume: 0.065 });
     }
 
     function playComboResetSfx() {
@@ -1114,15 +1204,15 @@
 
     function playGunShotSfx(gunKey) {
       const nowMs = performance.now();
-      if (nowMs - lastGunSoundMs < 55) return;
+      if (nowMs - lastGunSoundMs < 70) return;
       lastGunSoundMs = nowMs;
 
       const profiles = {
-        lightsaver: { f1: 920, f2: 420, type: "sawtooth", dur: 0.06, vol: 0.07 },
-        blaster:    { f1: 1240, f2: 260, type: "square", dur: 0.065, vol: 0.065 },
-        plasma:     { f1: 560, f2: 140, type: "sawtooth", dur: 0.085, vol: 0.08 },
-        solar:      { f1: 1480, f2: 680, type: "triangle", dur: 0.075, vol: 0.08 },
-        cosmic:     { f1: 1750, f2: 490, type: "sine", dur: 0.07, vol: 0.085 }
+        lightsaver: { f1: 920, f2: 420, type: "sawtooth", dur: 0.06, vol: 0.06 },
+        blaster:    { f1: 1240, f2: 260, type: "square", dur: 0.065, vol: 0.06 },
+        plasma:     { f1: 560, f2: 140, type: "sawtooth", dur: 0.085, vol: 0.07 },
+        solar:      { f1: 1480, f2: 680, type: "triangle", dur: 0.075, vol: 0.07 },
+        cosmic:     { f1: 1750, f2: 490, type: "sine", dur: 0.07, vol: 0.075 }
       };
       const p = profiles[gunKey] || profiles.lightsaver;
       playTone({ freqStart: p.f1, freqEnd: p.f2, duration: p.dur, type: p.type, volume: p.vol });
@@ -1138,11 +1228,11 @@
       playTone({ freqStart: 660, freqEnd: 880, duration: 0.1, type: "sine", volume: 0.09, delay: 0.08 });
     }
 
-    function playSmackBotSfx() {
+    function playPressbotSfx() {
       const nowMs = performance.now();
-      if (nowMs - lastBotSoundMs < 180) return;
+      if (nowMs - lastBotSoundMs < 200) return;
       lastBotSoundMs = nowMs;
-      playTone({ freqStart: 130, freqEnd: 68, duration: 0.07, type: "triangle", volume: 0.065 });
+      playTone({ freqStart: 130, freqEnd: 68, duration: 0.07, type: "triangle", volume: 0.06 });
     }
 
     function playBuyUpgradeSfx() {
@@ -1167,6 +1257,7 @@
 
     function startScaryMusic() {
       stopScaryMusic();
+      if (!soundEnabled) return;
       const ctx = ensureAudioContext();
       if (!ctx) return;
 
@@ -1177,7 +1268,7 @@
       let step = 0;
 
       const playScaryPhrase = () => {
-        if (!ctx || !scaryMasterGain) return;
+        if (!soundEnabled || !ctx || !scaryMasterGain) return;
         const now = ctx.currentTime;
 
         const chords = [
@@ -1270,6 +1361,7 @@
     }
 
     function playHighPitchedScream() {
+      if (!soundEnabled) return;
       const ctx = ensureAudioContext();
       if (!ctx) return;
 
@@ -1360,6 +1452,19 @@
       return Math.max(1, Math.round(baseCost * (MODE_MULT[gameMode] ?? 1)));
     }
 
+    function togglePauseState() {
+      isPaused = !isPaused;
+      if (isPaused) {
+        stopHolding();
+        isHoldingF = false;
+      }
+      const pauseBtn = document.getElementById("pause-game-btn");
+      if (pauseBtn) {
+        pauseBtn.textContent = isPaused ? "Resume" : "Pause";
+      }
+      updateUI();
+    }
+
     function switchToTab(targetId) {
       const targetBtn = document.querySelector(`.nav-btn[data-tab="${targetId}"]`);
       const targetPanel = document.getElementById(targetId);
@@ -1392,70 +1497,43 @@
     const rageUpgrades = {
       chargeLv: 0,
       durationLv: 0,
-      powerLv: 0
+      powerLv: 0,
+      coolLv: 0,
+      tapLv: 0
     };
 
-    function getRageChargePerClick() {
-      return 6 + rageUpgrades.chargeLv * 3;
-    }
+    function getRageChargePerClick() { return Math.min(20, 6 + rageUpgrades.chargeLv); }
+    function getRageDurationSec()    { return Math.min(20, 10 + rageUpgrades.durationLv); }
+    function getRageMultValue()       { return Math.min(30, 10 + rageUpgrades.powerLv); }
+    function getRageDrainSlowPct()    { return Math.min(20, rageUpgrades.coolLv); }
+    function getRageBonusPresses()    { return Math.min(25, rageUpgrades.tapLv); }
 
-    function getRageDurationSec() {
-      return 30 + rageUpgrades.durationLv * 5;
-    }
+    function getRageChargeCost()   { return getPrice(Math.floor(1500 * Math.pow(1.45, rageUpgrades.chargeLv))); }
+    function getRageDurationCost() { return getPrice(Math.floor(2200 * Math.pow(1.45, rageUpgrades.durationLv))); }
+    function getRagePowerCost()    { return getPrice(Math.floor(3500 * Math.pow(1.5, rageUpgrades.powerLv))); }
+    function getRageCoolCost()     { return getPrice(Math.floor(2800 * Math.pow(1.45, rageUpgrades.coolLv))); }
+    function getRageTapCost()      { return getPrice(Math.floor(4500 * Math.pow(1.5, rageUpgrades.tapLv))); }
 
-    function getRageMultValue() {
-      return 10 + rageUpgrades.powerLv * 5;
-    }
-
-    function getRageChargeCost() {
-      return getPrice(Math.floor(10_000 * Math.pow(2.4, rageUpgrades.chargeLv)));
-    }
-
-    function getRageDurationCost() {
-      return getPrice(Math.floor(25_000 * Math.pow(2.5, rageUpgrades.durationLv)));
-    }
-
-    function getRagePowerCost() {
-      return getPrice(Math.floor(60_000 * Math.pow(2.7, rageUpgrades.powerLv)));
-    }
-
-    function getComboDurationSec() {
-      return 2.0 + comboState.durationLv * 0.5;
-    }
-
-    function getComboMaxStreak() {
-      return 10 + comboState.maxStreakLv * 5;
-    }
+    function getComboDurationSec() { return Math.min(20, 2 + comboState.durationLv); }
+    function getComboMaxStreak()   { return Math.min(20, 10 + comboState.maxStreakLv); }
 
     function getComboBonusPerStreak() {
-      const mult = 1 + comboState.powerLv * 0.1;
-      const rebirthComboMult = getRebirthComboMultiplier();
-      return Math.floor(comboState.streak * mult * rebirthComboMult * getEngineMultiplier() * getRebirthPressMultiplier());
+      const cappedBonus = Math.min(25, comboState.streak + comboState.powerLv);
+      return Math.floor(cappedBonus * getAllActionMultiplier());
     }
 
-    function getComboDurationCost() {
-      return getPrice(Math.floor(200 * Math.pow(2.2, comboState.durationLv)));
-    }
-
-    function getComboMaxStreakCost() {
-      return getPrice(Math.floor(400 * Math.pow(2.4, comboState.maxStreakLv)));
-    }
-
-    function getComboPowerCost() {
-      return getPrice(Math.floor(600 * Math.pow(2.5, comboState.powerLv)));
-    }
-
-    function getComboDecaySaveCost() {
-      return getPrice(Math.floor(1_500 * Math.pow(2.7, comboState.decaySaveLv)));
-    }
+    function getComboDurationCost()  { return getPrice(Math.floor(1000 * Math.pow(1.4, comboState.durationLv))); }
+    function getComboMaxStreakCost() { return getPrice(Math.floor(1800 * Math.pow(1.45, comboState.maxStreakLv))); }
+    function getComboPowerCost()     { return getPrice(Math.floor(2600 * Math.pow(1.5, comboState.powerLv))); }
+    function getComboDecaySaveCost() { return getPrice(Math.floor(4000 * Math.pow(1.55, comboState.decaySaveLv))); }
 
     const SPECIAL_BUTTON_DEFS = [
-      { key: "iron",     name: "Iron Color",     bg: "radial-gradient(circle at 35% 28%, #cfd6e0, #8f9aa8 65%, #5b6470)", textColor: "#10131a", labelColor: "#b8c2d0", basePoints: 25,         baseWeight: 35, baseCost: 250 },
-      { key: "emerald",  name: "Emerald Color",  bg: "radial-gradient(circle at 35% 28%, #6ef0a4, #2ecc71 65%, #178546)", textColor: "#072614", labelColor: "#4ee38e", basePoints: 250,        baseWeight: 24, baseCost: 5_000 },
-      { key: "gold",     name: "Gold Color",     bg: "radial-gradient(circle at 35% 28%, #ffe485, #ffbe3b 65%, #b87900)", textColor: "#241600", labelColor: "#ffd257", basePoints: 2_500,      baseWeight: 18, baseCost: 120_000 },
-      { key: "ruby",     name: "Ruby Color",     bg: "radial-gradient(circle at 35% 28%, #ff7a9b, #ff3b6b 65%, #a81036)", textColor: "#ffffff", labelColor: "#ff698e", basePoints: 35_000,     baseWeight: 12, baseCost: 3_500_000 },
-      { key: "sapphire", name: "Sapphire Color", bg: "radial-gradient(circle at 35% 28%, #8cc6ff, #3b8eff 65%, #164fb3)", textColor: "#ffffff", labelColor: "#78baff", basePoints: 500_000,    baseWeight: 7,  baseCost: 150_000_000 },
-      { key: "platinum", name: "Platinum Color", bg: "radial-gradient(circle at 35% 28%, #ffffff, #dce7f2 65%, #9fb0c2)", textColor: "#10161f", labelColor: "#e8f1fa", basePoints: 10_000_000, baseWeight: 4,  baseCost: 8_000_000_000 }
+      { key: "iron",     name: "Iron Color",     bg: "radial-gradient(circle at 35% 28%, #cfd6e0, #8f9aa8 65%, #5b6470)", textColor: "#10131a", labelColor: "#b8c2d0", basePoints: 25,      baseWeight: 35, baseCost: 1200 },
+      { key: "emerald",  name: "Emerald Color",  bg: "radial-gradient(circle at 35% 28%, #6ef0a4, #2ecc71 65%, #178546)", textColor: "#072614", labelColor: "#4ee38e", basePoints: 250,     baseWeight: 24, baseCost: 5000 },
+      { key: "gold",     name: "Gold Color",     bg: "radial-gradient(circle at 35% 28%, #ffe485, #ffbe3b 65%, #b87900)", textColor: "#241600", labelColor: "#ffd257", basePoints: 2500,    baseWeight: 18, baseCost: 25000 },
+      { key: "ruby",     name: "Ruby Color",     bg: "radial-gradient(circle at 35% 28%, #ff7a9b, #ff3b6b 65%, #a81036)", textColor: "#ffffff", labelColor: "#ff698e", basePoints: 35000,   baseWeight: 12, baseCost: 150000 },
+      { key: "sapphire", name: "Sapphire Color", bg: "radial-gradient(circle at 35% 28%, #8cc6ff, #3b8eff 65%, #164fb3)", textColor: "#ffffff", labelColor: "#78baff", basePoints: 500000,  baseWeight: 7,  baseCost: 1000000 },
+      { key: "platinum", name: "Platinum Color", bg: "radial-gradient(circle at 35% 28%, #ffffff, #dce7f2 65%, #9fb0c2)", textColor: "#10161f", labelColor: "#e8f1fa", basePoints: 1000000, baseWeight: 4,  baseCost: 5000000 }
     ];
 
     const specialButtonState = {};
@@ -1464,11 +1542,11 @@
     }
 
     const GUN_DEFS = [
-      { key: "lightsaver", name: "Lightsaver Gun", desc: "Cyan Beam 1 Base Press/Beam",      beamColor: "#4de8ff", basePower: 1,     intervalMs: 120, baseHeatSec: 6.0, baseCost: 2_500 },
-      { key: "blaster",    name: "Laser Blaster",  desc: "Red Beam 5 Base Presses/Shot",      beamColor: "#ff4d4d", basePower: 5,     intervalMs: 110, baseHeatSec: 6.5, baseCost: 180_000 },
-      { key: "plasma",     name: "Plasma Cannon",  desc: "Purple Beam 40 Base Presses/Shot",  beamColor: "#c06bff", basePower: 40,    intervalMs: 100, baseHeatSec: 7.0, baseCost: 25_000_000 },
-      { key: "solar",      name: "Solar Beam",     desc: "Gold Beam 350 Base Presses/Shot",   beamColor: "#ffbe3b", basePower: 350,   intervalMs: 90,  baseHeatSec: 7.5, baseCost: 4_000_000_000 },
-      { key: "cosmic",     name: "Cosmic Rifle",   desc: "Emerald Beam 3,500 Base Presses", beamColor: "#38d399", basePower: 3_500, intervalMs: 75,  baseHeatSec: 8.0, baseCost: 750_000_000_000 }
+      { key: "lightsaver", name: "Lightsaver Gun", desc: "Cyan Beam 25 Base Presses",        beamColor: "#4de8ff", basePower: 25,      intervalMs: 140, baseHeatSec: 6.0, baseCost: 4000 },
+      { key: "blaster",    name: "Laser Blaster",  desc: "Red Beam 250 Base Presses",        beamColor: "#ff4d4d", basePower: 250,     intervalMs: 125, baseHeatSec: 6.5, baseCost: 20000 },
+      { key: "plasma",     name: "Plasma Cannon",  desc: "Purple Beam 2,500 Base Presses",   beamColor: "#c06bff", basePower: 2500,    intervalMs: 110, baseHeatSec: 7.0, baseCost: 100000 },
+      { key: "solar",      name: "Solar Beam",     desc: "Gold Beam 35,000 Base Presses",    beamColor: "#ffbe3b", basePower: 35000,   intervalMs: 95,  baseHeatSec: 7.5, baseCost: 600000 },
+      { key: "cosmic",     name: "Cosmic Rifle",   desc: "Emerald Beam 500,000 Base Presses",beamColor: "#38d399", basePower: 500000,  intervalMs: 80,  baseHeatSec: 8.0, baseCost: 3500000 }
     ];
 
     const gunState = {};
@@ -1482,27 +1560,28 @@
     let gunHeat = 0;
     let gunReloading = false;
 
-    const SMACKBOT_DEFS = [
-      { key: "cardboard", name: "Cardboard Smack Bot", basePower: 1,           baseCost: 60,                   growth: 2.4 },
-      { key: "metal",     name: "Metal Smack Bot",     basePower: 100,         baseCost: 25_000,               growth: 2.8 },
-      { key: "emerald",   name: "Emerald Smack Bot",   basePower: 1_000,       baseCost: 15_000_000,           growth: 3.2 },
-      { key: "ruby",      name: "Ruby Smack Bot",      basePower: 10_000,      baseCost: 25_000_000_000,       growth: 3.6 },
-      { key: "diamond",   name: "Diamond Smack Bot",   basePower: 100_000,     baseCost: 5_000_000_000_000,    growth: 3.8 },
-      { key: "sapphire",  name: "Sapphire Smack Bot",  basePower: 1_000_000,   baseCost: 250_000_000_000_000,  growth: 4.0 },
-      { key: "platinum",  name: "Platinum Smack Bot",  basePower: 10_000_000,  baseCost: 10_000_000_000_000_000, growth: 4.2 },
-      { key: "obsidian",  name: "Obsidian Smack Bot",  basePower: 50_000_000,  baseCost: 100_000_000_000_000_000, growth: 4.4 },
-      { key: "void",      name: "Void Smack Bot",      basePower: 250_000_000, baseCost: 1_000_000_000_000_000_000, growth: 4.6 }
+    const PRESSBOT_DEFS = [
+      { key: "cardboard", name: "Cardboard Pressbot", basePower: 5,       baseCost: 1000,      maxLv: 20, upgradeBaseCost: 800 },
+      { key: "metal",     name: "Metal Pressbot",     basePower: 25,      baseCost: 5000,      maxLv: 20, upgradeBaseCost: 3500 },
+      { key: "emerald",   name: "Emerald Pressbot",   basePower: 150,     baseCost: 25000,     maxLv: 20, upgradeBaseCost: 15000 },
+      { key: "ruby",      name: "Ruby Pressbot",      basePower: 1000,    baseCost: 125000,    maxLv: 25, upgradeBaseCost: 75000 },
+      { key: "diamond",   name: "Diamond Pressbot",   basePower: 7500,    baseCost: 650000,    maxLv: 25, upgradeBaseCost: 350000 },
+      { key: "sapphire",  name: "Sapphire Pressbot",  basePower: 45000,   baseCost: 3200000,   maxLv: 25, upgradeBaseCost: 1600000 },
+      { key: "platinum",  name: "Platinum Pressbot",  basePower: 220000,  baseCost: 15000000,  maxLv: 30, upgradeBaseCost: 7500000 },
+      { key: "obsidian",  name: "Obsidian Pressbot",  basePower: 650000,  baseCost: 45000000,  maxLv: 30, upgradeBaseCost: 22000000 },
+      { key: "void",      name: "Void Pressbot",      basePower: 1250000, baseCost: 120000000, maxLv: 30, upgradeBaseCost: 55000000 },
+      { key: "galaxy",    name: "Galaxy Pressbot",    basePower: 2500000, baseCost: 300000000, maxLv: 30, upgradeBaseCost: 125000000 }
     ];
 
     const botState = {};
-    for (const b of SMACKBOT_DEFS) {
-      botState[b.key] = { count: 0 };
+    for (const b of PRESSBOT_DEFS) {
+      botState[b.key] = { owned: false, upgradeLv: 0 };
     }
 
     const HOTTUB_DEFS = [
-      { key: "bubble",   name: "Bubble Hot Tub",   mult: 2,  cost: 5_000_000 },
-      { key: "jacuzzi",  name: "Jacuzzi Hot Tub",  mult: 3,  cost: 500_000_000_000 },
-      { key: "megaTub",  name: "Mega Hot Tub",     mult: 5,  cost: 50_000_000_000_000_000 }
+      { key: "bubble",   name: "Bubble Hot Tub",   mult: 2,  cost: 50000 },
+      { key: "jacuzzi",  name: "Jacuzzi Hot Tub",  mult: 4,  cost: 400000 },
+      { key: "megaTub",  name: "Mega Hot Tub",     mult: 8,  cost: 3000000 }
     ];
 
     const hotTubState = {};
@@ -1511,20 +1590,11 @@
     }
 
     const MULT_COSTS = {
-      2: 150,
-      3: 2_500,
-      4: 45_000,
-      5: 850_000,
-      6: 18_000_000,
-      7: 450_000_000,
-      8: 12_000_000_000,
-      9: 350_000_000_000,
-      10: 10_000_000_000_000,
-      11: 300_000_000_000_000,
-      12: 9_000_000_000_000_000
+      2: 2000, 3: 7500, 4: 25000, 5: 85000, 6: 250000, 7: 750000,
+      8: 2250000, 9: 6500000, 10: 18000000, 11: 50000000, 12: 150000000
     };
 
-    const BASE_ENGINE_COST = 25_000_000_000_000;
+    const BASE_ENGINE_COST = 1000000;
 
     let activeSpecialKey = null;
     let specialHideTimeout = null;
@@ -1556,6 +1626,10 @@
       endingSequenceRunning = false;
       gameFinished = false;
       isLastPressWiped = false;
+      isPaused = false;
+      const pauseBtn = document.getElementById("pause-game-btn");
+      if (pauseBtn) pauseBtn.textContent = "Pause";
+
       document.getElementById("ending-screen").classList.remove("active");
       document.getElementById("ending-popup").classList.remove("visible");
 
@@ -1576,6 +1650,8 @@
       rageUpgrades.chargeLv = 0;
       rageUpgrades.durationLv = 0;
       rageUpgrades.powerLv = 0;
+      rageUpgrades.coolLv = 0;
+      rageUpgrades.tapLv = 0;
 
       rebirthCount = 0;
       hasAfkUpgrade = false;
@@ -1600,8 +1676,8 @@
       for (const g of GUN_DEFS) {
         gunState[g.key] = { owned: false, speedLv: 0, powerLv: 0, coolLv: 0 };
       }
-      for (const b of SMACKBOT_DEFS) {
-        botState[b.key].count = 0;
+      for (const b of PRESSBOT_DEFS) {
+        botState[b.key] = { owned: false, upgradeLv: 0 };
       }
       for (const t of HOTTUB_DEFS) {
         hotTubState[t.key].owned = false;
@@ -1613,30 +1689,22 @@
     function getRebirthPressMultiplier() {
       let mult = 1;
       if (rebirthCount >= 3) mult *= 2;
-      if (rebirthCount >= 8) mult *= 5;
-      if (rebirthCount >= 10) mult *= 10;
+      if (rebirthCount >= 8) mult *= 4;
+      if (rebirthCount >= 10) mult *= 6;
       return mult;
     }
 
     function getRebirthCashMultiplier() {
       let mult = 1;
       if (rebirthCount >= 4) mult *= 1.5;
-      if (rebirthCount >= 9) mult *= 3;
+      if (rebirthCount >= 9) mult *= 2;
       if (rebirthCount >= 10) mult *= 2;
       return mult;
     }
 
-    function getRebirthSmackMultiplier() {
-      return rebirthCount >= 5 ? 2.5 : 1;
-    }
-
-    function getRebirthGunCoolMultiplier() {
-      return rebirthCount >= 6 ? 2 : 1;
-    }
-
-    function getRebirthComboMultiplier() {
-      return rebirthCount >= 7 ? 2 : 1;
-    }
+    function getRebirthSmackMultiplier() { return rebirthCount >= 5 ? 2 : 1; }
+    function getRebirthGunCoolMultiplier() { return rebirthCount >= 6 ? 2 : 1; }
+    function getRebirthComboMultiplier() { return rebirthCount >= 7 ? 2 : 1; }
 
     const ACHIEVEMENT_DEFS = [
       { id: "p_100",       title: "First Hundred",                    desc: "Reach 100 Total Presses", check: () => totalPresses >= 100 },
@@ -1672,6 +1740,8 @@
       rageUpgrades.chargeLv = 0;
       rageUpgrades.durationLv = 0;
       rageUpgrades.powerLv = 0;
+      rageUpgrades.coolLv = 0;
+      rageUpgrades.tapLv = 0;
 
       rebirthCount = 0;
       hasAfkUpgrade = false;
@@ -1692,8 +1762,8 @@
       for (const g of GUN_DEFS) {
         gunState[g.key] = { owned: false, speedLv: 0, powerLv: 0, coolLv: 0 };
       }
-      for (const b of SMACKBOT_DEFS) {
-        botState[b.key].count = 0;
+      for (const b of PRESSBOT_DEFS) {
+        botState[b.key] = { owned: false, upgradeLv: 0 };
       }
       for (const t of HOTTUB_DEFS) {
         hotTubState[t.key].owned = false;
@@ -1717,6 +1787,8 @@
         gameMode,
         gameFinished,
         isLastPressWiped,
+        soundEnabled,
+        calmVisualsEnabled,
         totalPresses,
         totalSmacks,
         bankedPresses,
@@ -1739,7 +1811,9 @@
         rageUpgrades: {
           chargeLv: rageUpgrades.chargeLv,
           durationLv: rageUpgrades.durationLv,
-          powerLv: rageUpgrades.powerLv
+          powerLv: rageUpgrades.powerLv,
+          coolLv: rageUpgrades.coolLv,
+          tapLv: rageUpgrades.tapLv
         },
         specialButtonState,
         gunState,
@@ -1760,37 +1834,41 @@
         gameMode = MODE_MULT[data.gameMode] ? data.gameMode : "normal";
         gameFinished = Boolean(data.gameFinished);
         isLastPressWiped = Boolean(data.isLastPressWiped);
+        if (typeof data.soundEnabled === "boolean") soundEnabled = data.soundEnabled;
+        if (typeof data.calmVisualsEnabled === "boolean") calmVisualsEnabled = data.calmVisualsEnabled;
         totalPresses = Number(data.totalPresses) || 0;
         totalSmacks = Number(data.totalSmacks) || 0;
         bankedPresses = Number(data.bankedPresses) || 0;
         money = Number(data.money) || 0;
         specialColorsClaimed = Number(data.specialColorsClaimed) || 0;
-        rebirthCount = Number(data.rebirthCount) || 0;
+        rebirthCount = Math.min(MAX_REBIRTH, Number(data.rebirthCount) || 0);
         hasAfkUpgrade = Boolean(data.hasAfkUpgrade);
-        hasRageUpgrade = Boolean(data.hasRageUpgrade);
+        hasRageUpgrade = Boolean(data.hasRageUpgrade) || rebirthCount >= 2;
         hasHoldUpgrade = Boolean(data.hasHoldUpgrade);
-        pressOMaticLevel = Number(data.pressOMaticLevel) || 1;
+        pressOMaticLevel = Math.min(12, Number(data.pressOMaticLevel) || 1);
         hasCarEngine = Boolean(data.hasCarEngine);
         ownedGunKey = data.ownedGunKey || null;
         equippedGunKey = data.equippedGunKey || null;
 
         if (data.comboUpgrades) {
-          comboState.durationLv = Number(data.comboUpgrades.durationLv) || 0;
-          comboState.maxStreakLv = Number(data.comboUpgrades.maxStreakLv) || 0;
-          comboState.powerLv = Number(data.comboUpgrades.powerLv) || 0;
-          comboState.decaySaveLv = Number(data.comboUpgrades.decaySaveLv) || 0;
+          comboState.durationLv = Math.min(MAX_COMBO_DUR_LV, Number(data.comboUpgrades.durationLv) || 0);
+          comboState.maxStreakLv = Math.min(MAX_COMBO_MAX_LV, Number(data.comboUpgrades.maxStreakLv) || 0);
+          comboState.powerLv = Math.min(MAX_COMBO_PWR_LV, Number(data.comboUpgrades.powerLv) || 0);
+          comboState.decaySaveLv = Math.min(MAX_COMBO_SAVE_LV, Number(data.comboUpgrades.decaySaveLv) || 0);
         }
         if (data.rageUpgrades) {
-          rageUpgrades.chargeLv = Number(data.rageUpgrades.chargeLv) || 0;
-          rageUpgrades.durationLv = Number(data.rageUpgrades.durationLv) || 0;
-          rageUpgrades.powerLv = Number(data.rageUpgrades.powerLv) || 0;
+          rageUpgrades.chargeLv = Math.min(MAX_RAGE_CHARGE_LV, Number(data.rageUpgrades.chargeLv) || 0);
+          rageUpgrades.durationLv = Math.min(MAX_RAGE_DUR_LV, Number(data.rageUpgrades.durationLv) || 0);
+          rageUpgrades.powerLv = Math.min(MAX_RAGE_PWR_LV, Number(data.rageUpgrades.powerLv) || 0);
+          rageUpgrades.coolLv = Math.min(MAX_RAGE_COOL_LV, Number(data.rageUpgrades.coolLv) || 0);
+          rageUpgrades.tapLv = Math.min(MAX_RAGE_TAP_LV, Number(data.rageUpgrades.tapLv) || 0);
         }
 
         for (const def of SPECIAL_BUTTON_DEFS) {
           if (data.specialButtonState && data.specialButtonState[def.key]) {
             specialButtonState[def.key] = {
-              pointsLv: Number(data.specialButtonState[def.key].pointsLv) || 0,
-              chanceLv: Number(data.specialButtonState[def.key].chanceLv) || 0
+              pointsLv: Math.min(MAX_SPECIAL_PTS_LV, Number(data.specialButtonState[def.key].pointsLv) || 0),
+              chanceLv: Math.min(MAX_SPECIAL_CHANCE_LV, Number(data.specialButtonState[def.key].chanceLv) || 0)
             };
           }
         }
@@ -1798,20 +1876,23 @@
           if (data.gunState && data.gunState[g.key]) {
             gunState[g.key] = {
               owned: Boolean(data.gunState[g.key].owned),
-              speedLv: Number(data.gunState[g.key].speedLv) || 0,
-              powerLv: Number(data.gunState[g.key].powerLv) || 0,
-              coolLv: Number(data.gunState[g.key].coolLv) || 0
+              speedLv: Math.min(MAX_GUN_SPD_LV, Number(data.gunState[g.key].speedLv) || 0),
+              powerLv: Math.min(MAX_GUN_PWR_LV, Number(data.gunState[g.key].powerLv) || 0),
+              coolLv: Math.min(MAX_GUN_COOL_LV, Number(data.gunState[g.key].coolLv) || 0)
             };
           }
         }
-        for (const b of SMACKBOT_DEFS) {
+        for (const b of PRESSBOT_DEFS) {
           if (data.botState && data.botState[b.key]) {
-            botState[b.key] = { count: Number(data.botState[b.key].count) || 0 };
+            botState[b.key] = {
+              owned: Boolean(data.botState[b.key].owned),
+              upgradeLv: Math.min(b.maxLv, Number(data.botState[b.key].upgradeLv) || 0)
+            };
           }
         }
         for (const t of HOTTUB_DEFS) {
           if (data.hotTubState && data.hotTubState[t.key]) {
-            hotTubState[t.key] = { owned: Boolean(data.hotTubState[t.key].owned) };
+            hotTubState[t.key].owned = Boolean(data.hotTubState[t.key].owned);
           }
         }
 
@@ -1916,6 +1997,18 @@
       }, 22_000);
     }
 
+    function toggleSettingsModal(forceState = null) {
+      const backdrop = document.getElementById("settings-backdrop");
+      const shouldOpen = forceState !== null ? forceState : !backdrop.classList.contains("open");
+      backdrop.classList.toggle("open", shouldOpen);
+      if (shouldOpen) {
+        stopHolding();
+        isHoldingF = false;
+        applySoundSetting();
+        applyVisualSetting();
+      }
+    }
+
     function toggleMilestonesModal(forceState = null) {
       const backdrop = document.getElementById("milestones-backdrop");
       const shouldOpen = forceState !== null ? forceState : !backdrop.classList.contains("open");
@@ -1960,8 +2053,8 @@
     }
 
     function getGunHeatDurationSec(g) {
-      const coolLv = gunState[g.key].coolLv || 0;
-      return g.baseHeatSec * (1 + coolLv * 0.35) * getRebirthGunCoolMultiplier();
+      const coolLv = Math.min(MAX_GUN_COOL_LV, gunState[g.key].coolLv || 0);
+      return g.baseHeatSec * (1 + coolLv * 0.25) * getRebirthGunCoolMultiplier();
     }
 
     function getGunReloadDurationMs() {
@@ -1982,17 +2075,18 @@
     window.addEventListener("keydown", (e) => {
       const tag = document.activeElement ? document.activeElement.tagName : "";
       if (tag === "INPUT" || tag === "TEXTAREA") return;
-
       if (endingSequenceRunning) return;
 
       if (e.code === "Escape") {
         toggleInventory(false);
         toggleMilestonesModal(false);
+        toggleSettingsModal(false);
         return;
       }
 
       if (!document.getElementById("title-screen").classList.contains("hidden")) return;
       if (document.getElementById("milestones-backdrop").classList.contains("open")) return;
+      if (document.getElementById("settings-backdrop").classList.contains("open")) return;
 
       if (e.code === "Space") {
         e.preventDefault();
@@ -2000,7 +2094,7 @@
         toggleInventory();
       } else if (e.code === "KeyF") {
         e.preventDefault();
-        if (!document.getElementById("inventory-backdrop").classList.contains("open")) {
+        if (!isPaused && !document.getElementById("inventory-backdrop").classList.contains("open")) {
           isHoldingF = true;
           updateUI();
         }
@@ -2019,7 +2113,7 @@
       stopHolding();
     });
 
-    function getHotTubSmackMultiplier() {
+    function getHotTubMultiplier() {
       let mult = 1;
       for (const t of HOTTUB_DEFS) {
         if (hotTubState[t.key].owned) mult *= t.mult;
@@ -2027,107 +2121,104 @@
       return mult;
     }
 
-    function getEngineMultiplier() {
-      return hasCarEngine ? 2 : 1;
-    }
+    function getEngineMultiplier() { return hasCarEngine ? 2 : 1; }
+    function getRageMultiplier() { return rageSecondsLeft > 0 ? getRageMultValue() : 1; }
 
-    function getRageMultiplier() {
-      return rageSecondsLeft > 0 ? getRageMultValue() : 1;
+    function getAllActionMultiplier() {
+      return getHotTubMultiplier() * getEngineMultiplier() * getRageMultiplier() * getRebirthPressMultiplier();
     }
 
     function getTapPower() {
-      return 1 * getEngineMultiplier() * getRageMultiplier() * getRebirthPressMultiplier();
+      const rageBonus = rageSecondsLeft > 0 ? getRageBonusPresses() : 0;
+      return (1 + rageBonus) * getAllActionMultiplier();
+    }
+
+    function getIndividualBotPower(b) {
+      const st = botState[b.key];
+      if (!st.owned) return 0;
+      return b.basePower * (1 + st.upgradeLv);
     }
 
     function getSmackBatchPresses() {
       let baseSmackPower = 0;
-      for (const b of SMACKBOT_DEFS) {
-        baseSmackPower += botState[b.key].count * b.basePower;
+      for (const b of PRESSBOT_DEFS) {
+        baseSmackPower += getIndividualBotPower(b);
       }
-      return baseSmackPower * getHotTubSmackMultiplier() * getRebirthSmackMultiplier() * getEngineMultiplier() * getRebirthPressMultiplier();
+      return baseSmackPower * getHotTubMultiplier() * getRebirthSmackMultiplier() * getEngineMultiplier() * getRageMultiplier() * getRebirthPressMultiplier();
     }
 
     function getGunIntervalMs(g) {
       const st = gunState[g.key];
-      return Math.max(30, Math.floor(g.intervalMs * Math.pow(0.86, st.speedLv)));
+      return Math.max(45, Math.floor(g.intervalMs * Math.pow(0.92, st.speedLv)));
     }
 
     function getHeldGunShotPresses() {
       const g = getEquippedGunDef();
       if (!g || !isHoldingF || gunReloading) return 0;
       const st = gunState[g.key];
-      const powerMult = Math.pow(1.4, st.powerLv);
-      return g.basePower * powerMult * getEngineMultiplier() * getRebirthPressMultiplier();
+      const shotPower = g.basePower * (1 + st.powerLv * 0.25);
+      return Math.floor(shotPower * getAllActionMultiplier());
     }
 
-    function getGunBuyCost(g) {
-      return getPrice(g.baseCost);
-    }
+    function getGunBuyCost(g)  { return getPrice(g.baseCost); }
+    function getGunSpeedCost(g) { return getPrice(Math.floor(g.baseCost * 0.85 * Math.pow(1.5, gunState[g.key].speedLv))); }
+    function getGunPowerCost(g) { return getPrice(Math.floor(g.baseCost * 0.95 * Math.pow(1.5, gunState[g.key].powerLv))); }
+    function getGunCoolCost(g)  { return getPrice(Math.floor(g.baseCost * 0.8 * Math.pow(1.45, gunState[g.key].coolLv))); }
 
-    function getGunSpeedCost(g) {
-      return getPrice(Math.floor(g.baseCost * 1.4 * Math.pow(2.5, gunState[g.key].speedLv)));
-    }
-
-    function getGunPowerCost(g) {
-      return getPrice(Math.floor(g.baseCost * 1.6 * Math.pow(2.6, gunState[g.key].powerLv)));
-    }
-
-    function getGunCoolCost(g) {
-      return getPrice(Math.floor(g.baseCost * 1.25 * Math.pow(2.3, gunState[g.key].coolLv)));
-    }
-
-    function getBotCost(b) {
-      return getPrice(Math.floor(b.baseCost * Math.pow(b.growth, botState[b.key].count)));
+    function getBotBuyCost(b) { return getPrice(b.baseCost); }
+    function getBotUpgradeCost(b) {
+      return getPrice(Math.floor(b.upgradeBaseCost * Math.pow(1.35, botState[b.key].upgradeLv)));
     }
 
     function getSpecialPoints(def) {
       const st = specialButtonState[def.key];
-      return Math.floor(def.basePoints * Math.pow(1.65, st.pointsLv) * getEngineMultiplier() * getRebirthPressMultiplier());
+      const pts = def.basePoints * (1 + st.pointsLv * 0.25);
+      return Math.floor(pts * getAllActionMultiplier());
     }
 
     function getSpecialWeight(def) {
       const st = specialButtonState[def.key];
-      return def.baseWeight * (1 + st.chanceLv * 0.45);
+      return def.baseWeight * (1 + st.chanceLv * 0.25);
     }
 
     function getSpecialPointUpgradeCost(def) {
-      return getPrice(Math.floor(def.baseCost * Math.pow(2.4, specialButtonState[def.key].pointsLv)));
+      return getPrice(Math.floor(def.baseCost * Math.pow(1.45, specialButtonState[def.key].pointsLv)));
     }
 
     function getSpecialChanceUpgradeCost(def) {
-      return getPrice(Math.floor(def.baseCost * 1.3 * Math.pow(2.3, specialButtonState[def.key].chanceLv)));
+      return getPrice(Math.floor(def.baseCost * 1.2 * Math.pow(1.4, specialButtonState[def.key].chanceLv)));
     }
 
     function getRebirthRequirement(nextRebirthNum) {
       return {
-        pressesReq: Math.floor(250_000 * Math.pow(38, nextRebirthNum - 1)),
-        moneyReq: getPrice(Math.floor(50_000 * Math.pow(50, nextRebirthNum - 1)))
+        pressesReq: Math.floor(5000 * Math.pow(1.8, nextRebirthNum - 1)),
+        moneyReq: getPrice(Math.floor(5000 * Math.pow(1.8, nextRebirthNum - 1)))
       };
     }
 
     function getRebirthPerkSummary(rebirthNum) {
-      if (rebirthNum === 1) return "Permanent AFK Mode 10s Idle = Auto Click + Smack Bots";
-      if (rebirthNum === 2) return "Permanent Rage Mode & Ragemode Upgrades Tab";
+      if (rebirthNum === 1) return "Permanent AFK Mode 10s Idle = Auto Click + Pressbots";
+      if (rebirthNum === 2) return "Permanent Rage Mode & Rage Upgrades Tab";
       if (rebirthNum === 3) return "Rebirth Surge: Permanent 2x All Presses";
       if (rebirthNum === 4) return "Deep Pockets: Permanent 1.5x Money From Press-O-Matic";
-      if (rebirthNum === 5) return "Turbo Smacks: Permanent 2.5x Smack Bot Output";
+      if (rebirthNum === 5) return "Turbo Presses: Permanent 2x Pressbot Output";
       if (rebirthNum === 6) return "Cryo Guns: Permanent 2x Gun Heat Time & Faster Reload";
       if (rebirthNum === 7) return "Combo Overdrive: Permanent 2x Combo Bonus Presses";
-      if (rebirthNum === 8) return "Hyper Surge: Permanent 5x All Presses";
-      if (rebirthNum === 9) return "Golden Vault: Permanent 3x Money From Press-O-Matic";
-      if (rebirthNum === 10) return "Titan Ascendancy: Permanent 10x All Presses & 2x Money";
-      return "Greater Ascendancy: Stack More Rebirths Toward 100 Trillion";
+      if (rebirthNum === 8) return "Hyper Surge: Permanent 4x All Presses";
+      if (rebirthNum === 9) return "Golden Vault: Permanent 2x Money From Press-O-Matic";
+      if (rebirthNum === 10) return "Titan Ascendancy: Permanent 6x All Presses & 2x Money";
+      return "Greater Ascendancy: Stack More Rebirths Up To Max 20";
     }
 
     function getAvgPressesPerSec() {
       const smackPps = getSmackBatchPresses() / (SMACK_INTERVAL_MS / 1000);
       const afkClickRatePerSec = hasHoldUpgrade ? (1000 / HOLD_REPEAT_MS) : 1;
       const afkPps = (hasAfkUpgrade && afkActive)
-        ? (1 * getEngineMultiplier() * getRebirthPressMultiplier() * afkClickRatePerSec)
+        ? (getTapPower() * afkClickRatePerSec)
         : 0;
       const g = getEquippedGunDef();
       const heldGunPps = (g && !gunReloading)
-        ? ((g.basePower * Math.pow(1.4, gunState[g.key].powerLv) * getEngineMultiplier() * getRebirthPressMultiplier()) / (getGunIntervalMs(g) / 1000))
+        ? (((g.basePower * (1 + gunState[g.key].powerLv * 0.25)) * getAllActionMultiplier()) / (getGunIntervalMs(g) / 1000))
         : 0;
       return smackPps + afkPps + (isHoldingF ? heldGunPps : 0);
     }
@@ -2136,9 +2227,7 @@
       return (pressCount / 4) * pressOMaticLevel * getRebirthCashMultiplier();
     }
 
-    function formatNum(num) {
-      return Math.floor(num).toLocaleString("en-US");
-    }
+    function formatNum(num) { return Math.floor(num).toLocaleString("en-US"); }
 
     function formatMoney(num) {
       if (Number.isInteger(num)) return "$" + num.toLocaleString("en-US");
@@ -2146,6 +2235,7 @@
     }
 
     function triggerButtonVisualSmack() {
+      if (calmVisualsEnabled) return;
       const btn = document.getElementById("red-button");
       btn.classList.remove("smacked");
       void btn.offsetWidth;
@@ -2160,31 +2250,31 @@
       beam.style.boxShadow = `0 0 14px ${beamColor}`;
       gunEl.style.borderColor = beamColor;
       beam.classList.add("active");
-      gunEl.classList.add("firing");
+      if (!calmVisualsEnabled) gunEl.classList.add("firing");
       setTimeout(() => {
         beam.classList.remove("active");
         gunEl.classList.remove("firing");
       }, 65);
     }
 
-    function animateBot(id, count) {
+    function animateBot(id, isOwned) {
       const el = document.getElementById(id);
       if (!el) return;
-      if (count <= 0) {
+      if (!isOwned) {
         el.classList.remove("active");
         return;
       }
       el.classList.add("active");
+      if (calmVisualsEnabled) return;
       el.classList.remove("swinging");
       void el.offsetWidth;
       el.classList.add("swinging");
     }
 
     function animateAllActiveBots() {
-      animateBot("cardboard-bot", botState.cardboard.count);
-      animateBot("metal-bot", botState.metal.count);
-      animateBot("emerald-bot", botState.emerald.count);
-      animateBot("ruby-bot", botState.ruby.count);
+      for (const b of PRESSBOT_DEFS) {
+        animateBot(`${b.key}-bot`, botState[b.key].owned);
+      }
     }
 
     function resetIdleTimer() {
@@ -2192,11 +2282,15 @@
       afkActive = false;
     }
 
-    function addPresses(amount, smacksAdded = 0) {
+    function addPresses(amount, smacksAdded = 0, showPopup = true) {
       if (endingSequenceRunning || gameFinished) return;
-      totalPresses += amount;
-      bankedPresses += amount;
+      const gain = Math.max(0, Math.floor(amount));
+      totalPresses += gain;
+      bankedPresses += gain;
       totalSmacks += smacksAdded;
+      if (showPopup && gain > 0) {
+        showFloatingPopup(gain);
+      }
       if (totalPresses >= LAST_PRESS_TARGET) {
         totalPresses = LAST_PRESS_TARGET;
         checkLastPressWipe();
@@ -2222,12 +2316,12 @@
     }
 
     function pressButtonOnce() {
-      if (endingSequenceRunning || gameFinished) return;
+      if (endingSequenceRunning || gameFinished || isPaused) return;
 
       if (isLastPressWiped && totalPresses >= LAST_PRESS_TARGET) {
         totalPresses = GOAL;
         totalSmacks += 1;
-        playButtonPressSfx(1, false);
+        showFloatingPopup(1);
         triggerButtonVisualSmack();
         updateUI();
         startHundredTrillionEnding();
@@ -2240,13 +2334,12 @@
         specialColorsClaimed += 1;
         playSpecialColorSfx();
         advanceComboOnPress();
-        addPresses(getSpecialPoints(specialDef), 1);
+        addPresses(getSpecialPoints(specialDef), 1, true);
         clearSpecialColor();
       } else {
-        playButtonPressSfx(comboState.streak, rageSecondsLeft > 0);
         handleUserClickChargeRage();
         const comboBonus = advanceComboOnPress();
-        addPresses(getTapPower() + comboBonus, 1);
+        addPresses(getTapPower() + comboBonus, 1, true);
       }
       triggerButtonVisualSmack();
       updateUI();
@@ -2291,8 +2384,9 @@
     }
 
     function performRebirth() {
-      const nextNum = rebirthCount + 1;
-      const { pressesReq, moneyReq } = getRebirthRequirement(nextNum);
+      if (isPaused || rebirthCount >= MAX_REBIRTH) return;
+      const nextRebirthNum = rebirthCount + 1;
+      const { pressesReq, moneyReq } = getRebirthRequirement(nextRebirthNum);
       if (totalPresses < pressesReq || money < moneyReq) return;
 
       playRebirthSfx();
@@ -2305,7 +2399,7 @@
       gunReloading = false;
       comboState.streak = 0;
       comboState.timeLeftSec = 0;
-      rebirthCount = nextNum;
+      rebirthCount = nextRebirthNum;
 
       if (rebirthCount >= 1) hasAfkUpgrade = true;
       if (rebirthCount >= 2) hasRageUpgrade = true;
@@ -2321,10 +2415,10 @@
       for (const g of GUN_DEFS) {
         gunState[g.key] = { owned: false, speedLv: 0, powerLv: 0, coolLv: 0 };
       }
-      for (const b of SMACKBOT_DEFS) {
-        botState[b.key].count = 0;
+      for (const b of PRESSBOT_DEFS) {
+        botState[b.key] = { owned: false, upgradeLv: 0 };
       }
-      botState.metal.count = 1;
+      botState.metal.owned = true;
 
       for (const t of HOTTUB_DEFS) {
         hotTubState[t.key].owned = false;
@@ -2355,7 +2449,7 @@
         <div class="inv-item ${isEq ? "equipped-row" : ""}">
           <div>
             <div><strong>${gun.name}</strong> <span class="important-red">${gun.desc}</span></div>
-            <div class="sub">Speed Lv.${st.speedLv} &bull; Power Lv.${st.powerLv} &bull; Cooler Lv.${st.coolLv} <span class="important-red">${getGunHeatDurationSec(gun).toFixed(1)}s Heat Time</span></div>
+            <div class="sub">Speed Lv.${st.speedLv}/${MAX_GUN_SPD_LV} &bull; Power Lv.${st.powerLv}/${MAX_GUN_PWR_LV} &bull; Cooler Lv.${st.coolLv}/${MAX_GUN_COOL_LV} <span class="important-red">${getGunHeatDurationSec(gun).toFixed(1)}s Heat Time</span></div>
           </div>
           <button class="mini-btn" data-equip-gun="${gun.key}" type="button">
             ${isEq ? "In Hand <span class='important-red'>Click To Unequip</span>" : "Hold In Hand"}
@@ -2381,55 +2475,81 @@
       const chargeAmt = getRageChargePerClick();
       const durSec = getRageDurationSec();
       const multVal = getRageMultValue();
+      const slowPct = getRageDrainSlowPct();
+      const tapBonus = getRageBonusPresses();
 
       document.getElementById("rage-summary").textContent =
-        `Rage Charge: +${chargeAmt}% / Click | Rage Time: ${durSec}s | Rage Mult: ${multVal}x`;
-
-      const chargeCost = getRageChargeCost();
-      const durCost = getRageDurationCost();
-      const pwrCost = getRagePowerCost();
+        `Charge: +${chargeAmt}% | Time: ${durSec}s | Mult: ${multVal}x | Drain Slow: ${slowPct}% | Rage Tap: +${tapBonus}`;
 
       const items = [
         {
           id: "rage-charge",
           title: "+Rage Charge",
-          sub: `Currently +${chargeAmt}% Per Click <span class="important-red">Lv.${rageUpgrades.chargeLv}</span> — +3% Per Level`,
-          cost: chargeCost,
+          lv: rageUpgrades.chargeLv,
+          maxLv: MAX_RAGE_CHARGE_LV,
+          sub: `Currently +${chargeAmt}% Per Click <span class="important-red">Lv.${rageUpgrades.chargeLv}/${MAX_RAGE_CHARGE_LV}</span> — +1% Per Level`,
+          cost: getRageChargeCost(),
           onBuy: () => { rageUpgrades.chargeLv += 1; }
         },
         {
           id: "rage-dur",
           title: "+Rage Duration",
-          sub: `Currently ${durSec}s Active Time <span class="important-red">Lv.${rageUpgrades.durationLv}</span> — +5s Per Level`,
-          cost: durCost,
+          lv: rageUpgrades.durationLv,
+          maxLv: MAX_RAGE_DUR_LV,
+          sub: `Currently ${durSec}s Active Time <span class="important-red">Lv.${rageUpgrades.durationLv}/${MAX_RAGE_DUR_LV}</span> — +1s Per Level`,
+          cost: getRageDurationCost(),
           onBuy: () => { rageUpgrades.durationLv += 1; }
         },
         {
           id: "rage-pwr",
           title: "+Rage Multiplier",
-          sub: `Currently ${multVal}x Presses During Rage <span class="important-red">Lv.${rageUpgrades.powerLv}</span> — +5x Per Level`,
-          cost: pwrCost,
+          lv: rageUpgrades.powerLv,
+          maxLv: MAX_RAGE_PWR_LV,
+          sub: `Currently ${multVal}x All Presses During Rage <span class="important-red">Lv.${rageUpgrades.powerLv}/${MAX_RAGE_PWR_LV}</span> — +1x Per Level`,
+          cost: getRagePowerCost(),
           onBuy: () => { rageUpgrades.powerLv += 1; }
+        },
+        {
+          id: "rage-cool",
+          title: "+Rage Meter Saver",
+          lv: rageUpgrades.coolLv,
+          maxLv: MAX_RAGE_COOL_LV,
+          sub: `Currently Slows Meter Drain By ${slowPct}% <span class="important-red">Lv.${rageUpgrades.coolLv}/${MAX_RAGE_COOL_LV}</span> — +1% Per Level`,
+          cost: getRageCoolCost(),
+          onBuy: () => { rageUpgrades.coolLv += 1; }
+        },
+        {
+          id: "rage-tap",
+          title: "+Rage Tap Bonus",
+          lv: rageUpgrades.tapLv,
+          maxLv: MAX_RAGE_TAP_LV,
+          sub: `Currently +${tapBonus} Base Tap During Rage <span class="important-red">Lv.${rageUpgrades.tapLv}/${MAX_RAGE_TAP_LV}</span> — +1 Per Level`,
+          cost: getRageTapCost(),
+          onBuy: () => { rageUpgrades.tapLv += 1; }
         }
       ];
 
       const list = document.getElementById("rage-upgrades-list");
-      list.innerHTML = items.map((item) => `
-        <button class="buy-btn" data-rage-buy="${item.id}" type="button" ${money < item.cost ? "disabled" : ""}>
-          <div>
-            <div>Buy <strong>${item.title}</strong></div>
-            <div class="sub">${item.sub}</div>
-          </div>
-          <div class="cost">${formatMoney(item.cost)}</div>
-        </button>
-      `).join("");
+      list.innerHTML = items.map((item) => {
+        const maxed = item.lv >= item.maxLv;
+        return `
+          <button class="buy-btn" data-rage-buy="${item.id}" type="button" ${maxed || money < item.cost ? "disabled" : ""}>
+            <div>
+              <div>Buy <strong>${item.title}</strong></div>
+              <div class="sub">${item.sub}</div>
+            </div>
+            <div class="cost">${maxed ? "Max" : formatMoney(item.cost)}</div>
+          </button>
+        `;
+      }).join("");
 
       list.querySelectorAll("[data-rage-buy]").forEach((btn) => {
         btn.addEventListener("click", () => {
+          if (isPaused) return;
           resetIdleTimer();
           const id = btn.getAttribute("data-rage-buy");
           const item = items.find((x) => x.id === id);
-          if (item && money >= item.cost) {
+          if (item && item.lv < item.maxLv && money >= item.cost) {
             money -= item.cost;
             item.onBuy();
             playBuyUpgradeSfx();
@@ -2441,67 +2561,74 @@
     }
 
     function renderComboTab() {
-      const durationSec = getComboDurationSec().toFixed(1);
+      const durationSec = getComboDurationSec().toFixed(0);
       const maxStreak = getComboMaxStreak();
-      const powerPct = comboState.powerLv * 10;
-      const decaySavePct = Math.min(85, comboState.decaySaveLv * 15);
+      const bonusPerStreak = getComboBonusPerStreak();
+      const decaySavePct = Math.min(20, comboState.decaySaveLv);
 
       document.getElementById("combo-summary").textContent =
-        `Streak Timer: ${durationSec}s | Max Streak: ${maxStreak} | Bonus Power: +${powerPct}% | Decay Slow: ${decaySavePct}%`;
-
-      const durCost = getComboDurationCost();
-      const maxCost = getComboMaxStreakCost();
-      const pwrCost = getComboPowerCost();
-      const saveCost = getComboDecaySaveCost();
+        `Streak Timer: ${durationSec}s | Max Streak: ${maxStreak} | Bonus Power: +${formatNum(bonusPerStreak)} | Decay Slow: ${decaySavePct}%`;
 
       const upgrades = [
         {
           id: "combo-dur",
           title: "+Streak Time",
-          sub: `Currently ${durationSec}s Before Reset <span class="important-red">Lv.${comboState.durationLv}</span> — +0.5s Per Level`,
-          cost: durCost,
+          lv: comboState.durationLv,
+          maxLv: MAX_COMBO_DUR_LV,
+          sub: `Currently ${durationSec}s Before Reset <span class="important-red">Lv.${comboState.durationLv}/${MAX_COMBO_DUR_LV}</span> — +1s Per Level`,
+          cost: getComboDurationCost(),
           onBuy: () => { comboState.durationLv += 1; }
         },
         {
           id: "combo-max",
           title: "+Max Streak",
-          sub: `Currently Up To ${maxStreak} Combo <span class="important-red">Lv.${comboState.maxStreakLv}</span> — +5 Max Streak Per Level`,
-          cost: maxCost,
+          lv: comboState.maxStreakLv,
+          maxLv: MAX_COMBO_MAX_LV,
+          sub: `Currently Up To ${maxStreak} Combo <span class="important-red">Lv.${comboState.maxStreakLv}/${MAX_COMBO_MAX_LV}</span> — +1 Max Streak Per Level`,
+          cost: getComboMaxStreakCost(),
           onBuy: () => { comboState.maxStreakLv += 1; }
         },
         {
           id: "combo-pwr",
           title: "+Combo Power",
-          sub: `Currently +${powerPct}% Bonus Presses From Streak <span class="important-red">Lv.${comboState.powerLv}</span> — +10% Per Level`,
-          cost: pwrCost,
+          lv: comboState.powerLv,
+          maxLv: MAX_COMBO_PWR_LV,
+          sub: `Currently +${formatNum(bonusPerStreak)} Bonus Presses <span class="important-red">Lv.${comboState.powerLv}/${MAX_COMBO_PWR_LV}</span> — +1 Base Per Level`,
+          cost: getComboPowerCost(),
           onBuy: () => { comboState.powerLv += 1; }
         },
         {
           id: "combo-save",
           title: "Auto-Keep Streak",
-          sub: `Currently Slows Timer Drain By ${decaySavePct}% <span class="important-red">Lv.${comboState.decaySaveLv}</span> — +15% Per Level`,
-          cost: saveCost,
+          lv: comboState.decaySaveLv,
+          maxLv: MAX_COMBO_SAVE_LV,
+          sub: `Currently Slows Timer Drain By ${decaySavePct}% <span class="important-red">Lv.${comboState.decaySaveLv}/${MAX_COMBO_SAVE_LV}</span> — +1% Per Level`,
+          cost: getComboDecaySaveCost(),
           onBuy: () => { comboState.decaySaveLv += 1; }
         }
       ];
 
       const list = document.getElementById("combo-upgrades-list");
-      list.innerHTML = upgrades.map((u) => `
-        <button class="buy-btn" data-combo-buy="${u.id}" type="button" ${money < u.cost ? "disabled" : ""}>
-          <div>
-            <div>Buy <strong>${u.title}</strong></div>
-            <div class="sub">${u.sub}</div>
-          </div>
-          <div class="cost">${formatMoney(u.cost)}</div>
-        </button>
-      `).join("");
+      list.innerHTML = upgrades.map((u) => {
+        const maxed = u.lv >= u.maxLv;
+        return `
+          <button class="buy-btn" data-combo-buy="${u.id}" type="button" ${maxed || money < u.cost ? "disabled" : ""}>
+            <div>
+              <div>Buy <strong>${u.title}</strong></div>
+              <div class="sub">${u.sub}</div>
+            </div>
+            <div class="cost">${maxed ? "Max" : formatMoney(u.cost)}</div>
+          </button>
+        `;
+      }).join("");
 
       list.querySelectorAll("[data-combo-buy]").forEach((btn) => {
         btn.addEventListener("click", () => {
+          if (isPaused) return;
           resetIdleTimer();
           const id = btn.getAttribute("data-combo-buy");
           const item = upgrades.find((x) => x.id === id);
-          if (item && money >= item.cost) {
+          if (item && item.lv < item.maxLv && money >= item.cost) {
             money -= item.cost;
             item.onBuy();
             playBuyUpgradeSfx();
@@ -2536,16 +2663,18 @@
         const chancePct = ((getSpecialWeight(def) / totalWeight) * 100).toFixed(1);
         const ptCost = getSpecialPointUpgradeCost(def);
         const chanceCost = getSpecialChanceUpgradeCost(def);
+        const ptMaxed = st.pointsLv >= MAX_SPECIAL_PTS_LV;
+        const chanceMaxed = st.chanceLv >= MAX_SPECIAL_CHANCE_LV;
 
         return `
           <div class="btn-upgrade-card">
             <div>
               <div><strong style="color:${def.labelColor};">${def.name}</strong></div>
-              <div class="sub">+${formatNum(pts)} Presses <span class="important-red">Pts Lv.${st.pointsLv}</span> &bull; ${chancePct}% Chance <span class="important-red">Chance Lv.${st.chanceLv}</span></div>
+              <div class="sub">+${formatNum(pts)} Presses <span class="important-red">Pts Lv.${st.pointsLv}/${MAX_SPECIAL_PTS_LV}</span> &bull; ${chancePct}% Chance <span class="important-red">Chance Lv.${st.chanceLv}/${MAX_SPECIAL_CHANCE_LV}</span></div>
             </div>
             <div class="mini-actions">
-              <button class="mini-btn" data-sp-pt="${def.key}" ${money < ptCost ? "disabled" : ""}>+Points <span class="important-red">${formatMoney(ptCost)}</span></button>
-              <button class="mini-btn" data-sp-chance="${def.key}" ${money < chanceCost ? "disabled" : ""}>+Chance <span class="important-red">${formatMoney(chanceCost)}</span></button>
+              <button class="mini-btn" data-sp-pt="${def.key}" ${ptMaxed || money < ptCost ? "disabled" : ""}>${ptMaxed ? "Pts Max" : `+Points <span class="important-red">${formatMoney(ptCost)}</span>`}</button>
+              <button class="mini-btn" data-sp-chance="${def.key}" ${chanceMaxed || money < chanceCost ? "disabled" : ""}>${chanceMaxed ? "Chance Max" : `+Chance <span class="important-red">${formatMoney(chanceCost)}</span>`}</button>
             </div>
           </div>
         `;
@@ -2553,8 +2682,10 @@
 
       container.querySelectorAll("[data-sp-pt]").forEach((btn) => {
         btn.addEventListener("click", () => {
+          if (isPaused) return;
           resetIdleTimer();
           const def = SPECIAL_BUTTON_DEFS.find((d) => d.key === btn.getAttribute("data-sp-pt"));
+          if (specialButtonState[def.key].pointsLv >= MAX_SPECIAL_PTS_LV) return;
           const cost = getSpecialPointUpgradeCost(def);
           if (money >= cost) {
             money -= cost;
@@ -2568,8 +2699,10 @@
 
       container.querySelectorAll("[data-sp-chance]").forEach((btn) => {
         btn.addEventListener("click", () => {
+          if (isPaused) return;
           resetIdleTimer();
           const def = SPECIAL_BUTTON_DEFS.find((d) => d.key === btn.getAttribute("data-sp-chance"));
+          if (specialButtonState[def.key].chanceLv >= MAX_SPECIAL_CHANCE_LV) return;
           const cost = getSpecialChanceUpgradeCost(def);
           if (money >= cost) {
             money -= cost;
@@ -2597,6 +2730,9 @@
         const coolCost = getGunCoolCost(g);
         const intervalSec = (getGunIntervalMs(g) / 1000).toFixed(2);
         const heatDurSec = getGunHeatDurationSec(g).toFixed(1);
+        const spdMaxed = st.speedLv >= MAX_GUN_SPD_LV;
+        const pwrMaxed = st.powerLv >= MAX_GUN_PWR_LV;
+        const coolMaxed = st.coolLv >= MAX_GUN_COOL_LV;
         const buyLabel = st.owned
           ? `Owned <span class="important-red">1 Max</span>`
           : (ownedGunKey ? `Switch To This Gun <span class="important-red">${formatMoney(buyCost)}</span>` : `Buy <span class="important-red">${formatMoney(buyCost)}</span>`);
@@ -2605,12 +2741,12 @@
           <div class="btn-upgrade-card">
             <div style="width:100%;">
               <div><strong style="color:${g.beamColor};">${g.name}</strong> ${st.owned ? '<span class="important-red">Equipped Slot Owned</span>' : ""}</div>
-              <div class="sub"><span class="important-red">${g.desc}</span> &bull; Fire: ${intervalSec}s &bull; Heat Limit: ${heatDurSec}s <span class="important-red">Spd Lv.${st.speedLv}, Pwr Lv.${st.powerLv}, Cool Lv.${st.coolLv}</span></div>
+              <div class="sub"><span class="important-red">${g.desc}</span> &bull; Fire: ${intervalSec}s &bull; Heat Limit: ${heatDurSec}s <span class="important-red">Spd Lv.${st.speedLv}/${MAX_GUN_SPD_LV}, Pwr Lv.${st.powerLv}/${MAX_GUN_PWR_LV}, Cool Lv.${st.coolLv}/${MAX_GUN_COOL_LV}</span></div>
               <div class="mini-actions" style="margin-top:8px;">
                 <button class="mini-btn" data-gun-buy="${g.key}" ${st.owned || money < buyCost ? "disabled" : ""}>${buyLabel}</button>
-                <button class="mini-btn" data-gun-spd="${g.key}" ${!st.owned || money < spdCost ? "disabled" : ""}>+Faster <span class="important-red">${formatMoney(spdCost)}</span></button>
-                <button class="mini-btn" data-gun-pwr="${g.key}" ${!st.owned || money < pwrCost ? "disabled" : ""}>+Presses <span class="important-red">${formatMoney(pwrCost)}</span></button>
-                <button class="mini-btn" data-gun-cool="${g.key}" ${!st.owned || money < coolCost ? "disabled" : ""}>+Cooler <span class="important-red">${formatMoney(coolCost)}</span></button>
+                <button class="mini-btn" data-gun-spd="${g.key}" ${!st.owned || spdMaxed || money < spdCost ? "disabled" : ""}>${spdMaxed ? "Spd Max" : `+Faster <span class="important-red">${formatMoney(spdCost)}</span>`}</button>
+                <button class="mini-btn" data-gun-pwr="${g.key}" ${!st.owned || pwrMaxed || money < pwrCost ? "disabled" : ""}>${pwrMaxed ? "Pwr Max" : `+Presses <span class="important-red">${formatMoney(pwrCost)}</span>`}</button>
+                <button class="mini-btn" data-gun-cool="${g.key}" ${!st.owned || coolMaxed || money < coolCost ? "disabled" : ""}>${coolMaxed ? "Cool Max" : `+Cooler <span class="important-red">${formatMoney(coolCost)}</span>`}</button>
               </div>
             </div>
           </div>
@@ -2619,6 +2755,7 @@
 
       list.querySelectorAll("[data-gun-buy]").forEach((btn) => {
         btn.addEventListener("click", () => {
+          if (isPaused) return;
           resetIdleTimer();
           const g = GUN_DEFS.find((item) => item.key === btn.getAttribute("data-gun-buy"));
           const cost = getGunBuyCost(g);
@@ -2641,8 +2778,10 @@
 
       list.querySelectorAll("[data-gun-spd]").forEach((btn) => {
         btn.addEventListener("click", () => {
+          if (isPaused) return;
           resetIdleTimer();
           const g = GUN_DEFS.find((item) => item.key === btn.getAttribute("data-gun-spd"));
+          if (gunState[g.key].speedLv >= MAX_GUN_SPD_LV) return;
           const cost = getGunSpeedCost(g);
           if (gunState[g.key].owned && money >= cost) {
             money -= cost;
@@ -2656,8 +2795,10 @@
 
       list.querySelectorAll("[data-gun-pwr]").forEach((btn) => {
         btn.addEventListener("click", () => {
+          if (isPaused) return;
           resetIdleTimer();
           const g = GUN_DEFS.find((item) => item.key === btn.getAttribute("data-gun-pwr"));
+          if (gunState[g.key].powerLv >= MAX_GUN_PWR_LV) return;
           const cost = getGunPowerCost(g);
           if (gunState[g.key].owned && money >= cost) {
             money -= cost;
@@ -2671,8 +2812,10 @@
 
       list.querySelectorAll("[data-gun-cool]").forEach((btn) => {
         btn.addEventListener("click", () => {
+          if (isPaused) return;
           resetIdleTimer();
           const g = GUN_DEFS.find((item) => item.key === btn.getAttribute("data-gun-cool"));
+          if (gunState[g.key].coolLv >= MAX_GUN_COOL_LV) return;
           const cost = getGunCoolCost(g);
           if (gunState[g.key].owned && money >= cost) {
             money -= cost;
@@ -2685,35 +2828,78 @@
       });
     }
 
-    function renderSmackbotTab() {
-      document.getElementById("bots-summary").textContent =
-        SMACKBOT_DEFS.map((b) => `${b.name.split(" ")[0]}: ${botState[b.key].count}`).join(" | ");
-
-      const list = document.getElementById("smackbot-shop-list");
-      list.innerHTML = SMACKBOT_DEFS.map((b) => {
-        const count = botState[b.key].count;
-        const cost = getBotCost(b);
+    function renderPressbotTab() {
+      const list = document.getElementById("pressbot-shop-list");
+      list.innerHTML = PRESSBOT_DEFS.map((b) => {
+        const owned = botState[b.key].owned;
+        const cost = getBotBuyCost(b);
         return `
-          <button class="buy-btn" data-bot-buy="${b.key}" type="button" ${money < cost ? "disabled" : ""}>
+          <button class="buy-btn" data-bot-buy="${b.key}" type="button" ${owned || money < cost ? "disabled" : ""}>
             <div>
-              <div>Buy <strong>${b.name}</strong> <span class="important-red">#${count + 1}</span></div>
-              <div class="sub">${formatNum(b.basePower)} Base Presses Per Smack</div>
+              <div><strong>${b.name}</strong> <span class="important-red">${owned ? "Owned (Individual)" : "Individual Pressbot"}</span></div>
+              <div class="sub">Base Power: ${formatNum(b.basePower)} Presses Per Press</div>
             </div>
-            <div class="cost">${formatMoney(cost)}</div>
+            <div class="cost">${owned ? "Owned" : formatMoney(cost)}</div>
           </button>
         `;
       }).join("");
 
       list.querySelectorAll("[data-bot-buy]").forEach((btn) => {
         btn.addEventListener("click", () => {
+          if (isPaused) return;
           resetIdleTimer();
-          const b = SMACKBOT_DEFS.find((item) => item.key === btn.getAttribute("data-bot-buy"));
-          const cost = getBotCost(b);
+          const b = PRESSBOT_DEFS.find((item) => item.key === btn.getAttribute("data-bot-buy"));
+          if (botState[b.key].owned) return;
+          const cost = getBotBuyCost(b);
           if (money >= cost) {
             money -= cost;
-            botState[b.key].count += 1;
+            botState[b.key].owned = true;
             playBuyUpgradeSfx();
             animateAllActiveBots();
+            saveGame();
+            updateUI();
+          }
+        });
+      });
+    }
+
+    function renderPressbotUpgradesTab() {
+      const list = document.getElementById("pressbot-upgrades-list");
+      const ownedBots = PRESSBOT_DEFS.filter((b) => botState[b.key].owned);
+
+      if (ownedBots.length === 0) {
+        list.innerHTML = `<div class="sub">No Pressbots Owned Yet. Buy a Pressbot in <strong>Pressbots</strong> to unlock its upgrade here!</div>`;
+        return;
+      }
+
+      list.innerHTML = ownedBots.map((b) => {
+        const st = botState[b.key];
+        const maxed = st.upgradeLv >= b.maxLv;
+        const cost = getBotUpgradeCost(b);
+        const currentPower = getIndividualBotPower(b);
+        return `
+          <button class="buy-btn" data-bot-upg="${b.key}" type="button" ${maxed || money < cost ? "disabled" : ""}>
+            <div>
+              <div>Upgrade <strong>${b.name}</strong> <span class="important-red">Lv.${st.upgradeLv}/${b.maxLv}</span></div>
+              <div class="sub">Current Power: ${formatNum(currentPower)} Base Presses Per Press</div>
+            </div>
+            <div class="cost">${maxed ? "Max" : formatMoney(cost)}</div>
+          </button>
+        `;
+      }).join("");
+
+      list.querySelectorAll("[data-bot-upg]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (isPaused) return;
+          resetIdleTimer();
+          const b = PRESSBOT_DEFS.find((item) => item.key === btn.getAttribute("data-bot-upg"));
+          const st = botState[b.key];
+          if (!st.owned || st.upgradeLv >= b.maxLv) return;
+          const cost = getBotUpgradeCost(b);
+          if (money >= cost) {
+            money -= cost;
+            st.upgradeLv += 1;
+            playBuyUpgradeSfx();
             saveGame();
             updateUI();
           }
@@ -2724,9 +2910,7 @@
     function renderMultipliersTab() {
       const multBtn = document.getElementById("buy-mult-btn");
       document.getElementById("multiplier-status").innerHTML =
-        `Current Press-O-Matic Level: 1x <span class="important-red">Smack Multiplier: ${getHotTubSmackMultiplier()}x</span>`;
-      document.getElementById("multiplier-status").innerHTML =
-        `Current Press-O-Matic Level: ${pressOMaticLevel}x <span class="important-red">Smack Multiplier: ${getHotTubSmackMultiplier()}x</span>`;
+        `Current Press-O-Matic Level: ${pressOMaticLevel}x <span class="important-red">All-Action Multiplier: ${formatNum(getAllActionMultiplier())}x</span>`;
 
       if (pressOMaticLevel < 12) {
         const nextLevel = pressOMaticLevel + 1;
@@ -2746,7 +2930,7 @@
           <button class="buy-btn" data-tub-buy="${t.key}" type="button" ${owned || money < tubCost ? "disabled" : ""}>
             <div>
               <div>Buy <strong>${t.name}</strong></div>
-              <div class="sub">Multiplies All Your Smacks By <strong>${t.mult}x</strong></div>
+              <div class="sub"><strong>${t.mult}x</strong> Multiplier For Everything (Taps, Pressbots, Guns, Combos &amp; Colors)</div>
             </div>
             <div class="cost">${owned ? "Owned" : formatMoney(tubCost)}</div>
           </button>
@@ -2755,6 +2939,7 @@
 
       tubList.querySelectorAll("[data-tub-buy]").forEach((btn) => {
         btn.addEventListener("click", () => {
+          if (isPaused) return;
           resetIdleTimer();
           const t = HOTTUB_DEFS.find((item) => item.key === btn.getAttribute("data-tub-buy"));
           const tubCost = getPrice(t.cost);
@@ -2772,22 +2957,27 @@
       const engineBtn = document.getElementById("buy-engine-btn");
       if (!hasCarEngine) {
         engineBtn.disabled = money < engineCost;
-        engineBtn.innerHTML = `<div><div>Buy <strong>Car Engine</strong></div><div class="sub">2x Taps, Smacks &amp; Guns</div></div><div class="cost">${formatMoney(engineCost)}</div>`;
+        engineBtn.innerHTML = `<div><div>Buy <strong>Car Engine</strong></div><div class="sub">2x Everything (Taps, Pressbots, Guns, Combos &amp; Colors)</div></div><div class="cost">${formatMoney(engineCost)}</div>`;
       } else {
         engineBtn.disabled = true;
-        engineBtn.innerHTML = `<div><div><strong>Car Engine</strong> Owned</div><div class="sub">2x Boost Active</div></div><div class="cost">Owned</div>`;
+        engineBtn.innerHTML = `<div><div><strong>Car Engine</strong> Owned</div><div class="sub">2x Everything Active</div></div><div class="cost">Owned</div>`;
       }
     }
 
     function updateUI() {
+      const rageUnlocked = hasRageUpgrade || rebirthCount >= 2;
       const rageTabBtn = document.getElementById("rage-tab-btn");
-      rageTabBtn.classList.toggle("hidden-tab", !hasRageUpgrade);
+      rageTabBtn.classList.toggle("hidden-tab", !rageUnlocked);
       const activeTabBtn = document.querySelector(".nav-btn.active");
       if (activeTabBtn && activeTabBtn.classList.contains("hidden-tab")) {
         switchToTab("button-tab");
       }
 
       document.getElementById("mode-badge").textContent = `Mode: ${MODE_LABELS[gameMode] || "Normal Mode"}`;
+      const pauseBtn = document.getElementById("pause-game-btn");
+      if (pauseBtn) {
+        pauseBtn.textContent = isPaused ? "Resume" : "Pause";
+      }
       document.getElementById("continue-game-btn").disabled = !hasSavedGame || gameFinished;
 
       const pct = Math.min(100, (totalPresses / GOAL) * 100);
@@ -2797,8 +2987,8 @@
       document.getElementById("total-presses").textContent = formatNum(totalPresses);
       document.getElementById("total-smacks").textContent = formatNum(totalSmacks);
       document.getElementById("money").textContent = formatMoney(money);
-      document.getElementById("rebirth-count").textContent = formatNum(rebirthCount);
-      document.getElementById("pps").textContent = getAvgPressesPerSec().toFixed(1);
+      document.getElementById("rebirth-count").textContent = `${formatNum(rebirthCount)}/${MAX_REBIRTH}`;
+      document.getElementById("pps").textContent = formatNum(getAvgPressesPerSec());
 
       const maxStreak = getComboMaxStreak();
       const bonusPresses = getComboBonusPerStreak();
@@ -2828,7 +3018,7 @@
           heatStatus.innerHTML = `Gun Overheated! Reloading <span class="important-red">${(getGunReloadDurationMs() / 1000).toFixed(1)}s</span>...`;
           heatStatus.style.color = "var(--red-light)";
         } else {
-          heatStatus.innerHTML = `Gun Heat: ${Math.floor(gunHeat)}% <span class="important-red">Limit: ${getGunHeatDurationSec(eqGun).toFixed(1)}s</span> — ${isHoldingF ? "Firing!" : "Hold F"}`;
+          heatStatus.innerHTML = `Gun Heat: ${Math.floor(gunHeat)}% <span class="important-red">Limit: ${getGunHeatDurationSec(eqGun).toFixed(1)}s</span> — ${isPaused ? "Paused" : (isHoldingF ? "Firing!" : "Hold F")}`;
           heatStatus.style.color = "var(--cyan)";
         }
       } else {
@@ -2844,9 +3034,14 @@
       const redBtn = document.getElementById("red-button");
       const specialStatusEl = document.getElementById("special-color-status");
 
-      if (isLastPressWiped && totalPresses >= LAST_PRESS_TARGET) {
-        redBtn.classList.remove("special-colored");
-        redBtn.classList.remove("rage-active");
+      if (isPaused) {
+        redBtn.classList.remove("special-colored", "rage-active");
+        redBtn.style.background = "";
+        redBtn.style.color = "white";
+        redBtn.textContent = "Paused";
+        specialStatusEl.innerHTML = `Game Is <span class="important-red">Paused</span> — Click Resume To Keep Playing`;
+      } else if (isLastPressWiped && totalPresses >= LAST_PRESS_TARGET) {
+        redBtn.classList.remove("special-colored", "rage-active");
         redBtn.style.background = "";
         redBtn.style.color = "white";
         redBtn.textContent = "Final Press";
@@ -2868,7 +3063,7 @@
       }
 
       document.getElementById("power-info").textContent =
-        `Tap Power: ${formatNum(getTapPower())} | Smack Mult: ${getHotTubSmackMultiplier()}x` +
+        `Tap Power: ${formatNum(getTapPower())} | All Mult: ${formatNum(getAllActionMultiplier())}x` +
         (rageSecondsLeft > 0 ? ` | Rage ${rageSecondsLeft}s` : "");
 
       const afkEl = document.getElementById("afk-status");
@@ -2876,21 +3071,21 @@
         afkEl.innerHTML = `AFK Mode: Locked <span class="important-red">Unlock On Rebirth 1</span>`;
       } else if (afkActive) {
         afkEl.innerHTML = hasHoldUpgrade
-          ? `AFK Mode: Active! Rapid Clicking <span class="important-red">Hold Upgrade</span> + Smack Bots`
-          : `AFK Mode: Active! Clicking + Smack Bots <span class="important-red">While Idle</span>`;
+          ? `AFK Mode: Active! Rapid Clicking <span class="important-red">Hold Upgrade</span> + Pressbots`
+          : `AFK Mode: Active! Clicking + Pressbots <span class="important-red">While Idle</span>`;
       } else {
         afkEl.innerHTML = `AFK Mode: Do Nothing For <span class="important-red">${Math.max(0, 10 - idleSeconds)}s</span> To Activate`;
       }
 
       const rageBox = document.getElementById("rage-box");
-      rageBox.classList.toggle("visible", hasRageUpgrade);
-      if (hasRageUpgrade) {
+      rageBox.classList.toggle("visible", rageUnlocked);
+      if (rageUnlocked) {
         const rageFill = document.getElementById("rage-fill");
         const rageStatus = document.getElementById("rage-status");
         const durTotal = getRageDurationSec();
         if (rageSecondsLeft > 0) {
           rageFill.style.width = `${(rageSecondsLeft / durTotal) * 100}%`;
-          rageStatus.innerHTML = `Rage Mode Active: <span class="important-red">${getRageMultValue()}x Presses Per Click!</span> ${rageSecondsLeft}s Left`;
+          rageStatus.innerHTML = `Rage Mode Active: <span class="important-red">${getRageMultValue()}x All Presses!</span> ${rageSecondsLeft}s Left`;
         } else {
           rageFill.style.width = `${rageMeter}%`;
           rageStatus.textContent = `Rage Meter: ${rageMeter}% — Click Rapidly To Fill To 100%!`;
@@ -2903,31 +3098,37 @@
 
       const convertBtn = document.getElementById("convert-btn");
       const previewCash = getMoneyFromPresses(bankedPresses);
-      convertBtn.disabled = bankedPresses <= 0;
+      convertBtn.disabled = isPaused || bankedPresses <= 0;
       convertBtn.innerHTML = bankedPresses > 0
         ? `Convert Presses <span class="important-red">+${formatMoney(previewCash)}</span>`
         : `Convert Presses <span class="important-red">$0</span>`;
 
-      const nextRebirth = rebirthCount + 1;
-      const { pressesReq, moneyReq } = getRebirthRequirement(nextRebirth);
       const rebirthBtn = document.getElementById("rebirth-btn");
-      rebirthBtn.disabled = !(totalPresses >= pressesReq && money >= moneyReq);
-      rebirthBtn.innerHTML = `Rebirth ${nextRebirth} <span class="important-red">Starts W/ 1 Metal Smack Bot</span>`;
+      if (rebirthCount >= MAX_REBIRTH) {
+        rebirthBtn.disabled = true;
+        rebirthBtn.innerHTML = `Rebirths Maxed <span class="important-red">${MAX_REBIRTH}/${MAX_REBIRTH}</span>`;
+        document.getElementById("rebirth-req").textContent = "All Rebirth Levels Unlocked!";
+      } else {
+        const nextRebirth = rebirthCount + 1;
+        const { pressesReq, moneyReq } = getRebirthRequirement(nextRebirth);
+        rebirthBtn.disabled = isPaused || !(totalPresses >= pressesReq && money >= moneyReq);
+        rebirthBtn.innerHTML = `Rebirth ${nextRebirth} <span class="important-red">Starts W/ 1 Metal Pressbot</span>`;
 
-      document.getElementById("rebirth-req").textContent =
-        `Needs ${formatNum(pressesReq)} Presses & ${formatMoney(moneyReq)} -> ${getRebirthPerkSummary(nextRebirth)}`;
+        document.getElementById("rebirth-req").textContent =
+          `Needs ${formatNum(pressesReq)} Presses & ${formatMoney(moneyReq)} -> ${getRebirthPerkSummary(nextRebirth)}`;
+      }
 
       const perms = [];
       if (hasAfkUpgrade) perms.push("AFK Mode R1");
-      if (hasRageUpgrade) perms.push("Rage Mode R2");
+      if (rageUnlocked) perms.push("Rage Upgrades R2");
       if (rebirthCount >= 3) perms.push("Rebirth Surge 2x R3");
       if (rebirthCount >= 4) perms.push("Deep Pockets 1.5x Cash R4");
-      if (rebirthCount >= 5) perms.push("Turbo Smacks 2.5x R5");
+      if (rebirthCount >= 5) perms.push("Turbo Presses 2x R5");
       if (rebirthCount >= 6) perms.push("Cryo Guns 2x Heat R6");
       if (rebirthCount >= 7) perms.push("Combo Overdrive 2x R7");
-      if (rebirthCount >= 8) perms.push("Hyper Surge 5x R8");
-      if (rebirthCount >= 9) perms.push("Golden Vault 3x Cash R9");
-      if (rebirthCount >= 10) perms.push("Titan Ascendancy 10x Presses & 2x Cash R10");
+      if (rebirthCount >= 8) perms.push("Hyper Surge 4x R8");
+      if (rebirthCount >= 9) perms.push("Golden Vault 2x Cash R9");
+      if (rebirthCount >= 10) perms.push("Titan Ascendancy 6x Presses & 2x Cash R10");
       document.getElementById("perm-upgrades").textContent =
         `Permanent Upgrades: ${perms.length ? perms.join(", ") : "None Yet"}`;
 
@@ -2935,7 +3136,8 @@
       renderComboTab();
       renderGunTab();
       renderRageTab();
-      renderSmackbotTab();
+      renderPressbotTab();
+      renderPressbotUpgradesTab();
       renderMultipliersTab();
       if (document.getElementById("inventory-backdrop").classList.contains("open")) {
         renderInventoryModal();
@@ -2949,6 +3151,11 @@
       ensureAudioContext();
       playUiClickSfx();
       openTitleScreen(true);
+    });
+
+    document.getElementById("pause-game-btn").addEventListener("click", () => {
+      playUiClickSfx();
+      togglePauseState();
     });
 
     document.getElementById("open-title-menu-btn").addEventListener("click", () => {
@@ -2969,6 +3176,30 @@
     document.getElementById("close-milestones-btn").addEventListener("click", () => {
       playUiClickSfx();
       toggleMilestonesModal(false);
+    });
+
+    document.getElementById("open-settings-btn").addEventListener("click", () => {
+      playUiClickSfx();
+      toggleSettingsModal(true);
+    });
+
+    document.getElementById("close-settings-btn").addEventListener("click", () => {
+      playUiClickSfx();
+      toggleSettingsModal(false);
+    });
+
+    document.getElementById("sound-toggle-btn").addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      applySoundSetting();
+      if (soundEnabled) playUiClickSfx();
+      saveGame();
+    });
+
+    document.getElementById("visual-toggle-btn").addEventListener("click", () => {
+      calmVisualsEnabled = !calmVisualsEnabled;
+      applyVisualSetting();
+      playUiClickSfx();
+      saveGame();
     });
 
     document.getElementById("new-game-btn").addEventListener("click", () => {
@@ -2999,7 +3230,7 @@
 
     const redButton = document.getElementById("red-button");
     redButton.addEventListener("pointerdown", (e) => {
-      if (endingSequenceRunning || gameFinished) return;
+      if (endingSequenceRunning || gameFinished || isPaused) return;
       ensureAudioContext();
       e.preventDefault();
       pressButtonOnce();
@@ -3034,6 +3265,7 @@
     document.getElementById("rebirth-btn").addEventListener("click", performRebirth);
 
     document.getElementById("buy-hold-btn").addEventListener("click", () => {
+      if (isPaused) return;
       resetIdleTimer();
       const holdCost = getPrice(BASE_HOLD_UPGRADE_COST);
       if (!hasHoldUpgrade && money >= holdCost) {
@@ -3046,6 +3278,7 @@
     });
 
     document.getElementById("convert-btn").addEventListener("click", () => {
+      if (isPaused) return;
       resetIdleTimer();
       if (bankedPresses <= 0) return;
       money += getMoneyFromPresses(bankedPresses);
@@ -3056,6 +3289,7 @@
     });
 
     document.getElementById("buy-mult-btn").addEventListener("click", () => {
+      if (isPaused) return;
       resetIdleTimer();
       if (pressOMaticLevel >= 12) return;
       const nextLevel = pressOMaticLevel + 1;
@@ -3070,6 +3304,7 @@
     });
 
     document.getElementById("buy-engine-btn").addEventListener("click", () => {
+      if (isPaused) return;
       resetIdleTimer();
       const engineCost = getPrice(BASE_ENGINE_COST);
       if (!hasCarEngine && money >= engineCost) {
@@ -3082,11 +3317,11 @@
     });
 
     setInterval(() => {
-      if (endingSequenceRunning || gameFinished) return;
+      if (endingSequenceRunning || gameFinished || isPaused) return;
       if (!document.getElementById("title-screen").classList.contains("hidden")) return;
       if (comboState.streak <= 0) return;
 
-      const decaySaveFactor = Math.max(0.15, 1 - comboState.decaySaveLv * 0.15);
+      const decaySaveFactor = Math.max(0.8, 1 - Math.min(20, comboState.decaySaveLv) * 0.01);
       comboState.timeLeftSec -= 0.05 * decaySaveFactor;
       if (comboState.timeLeftSec <= 0) {
         comboState.streak = 0;
@@ -3102,7 +3337,7 @@
     }
 
     setInterval(() => {
-      if (endingSequenceRunning || gameFinished) return;
+      if (endingSequenceRunning || gameFinished || isPaused) return;
       if (!document.getElementById("title-screen").classList.contains("hidden")) return;
       const eqGun = getEquippedGunDef();
       if (!eqGun) return;
@@ -3137,7 +3372,7 @@
           const shotPresses = getHeldGunShotPresses();
           if (shotPresses > 0) {
             resetIdleTimer();
-            addPresses(shotPresses, 1);
+            addPresses(shotPresses, 1, true);
             flashLightBeam(eqGun.beamColor);
             playGunShotSfx(eqGun.key);
             updateUI();
@@ -3150,21 +3385,21 @@
     }, 40);
 
     setInterval(() => {
-      if (endingSequenceRunning || gameFinished) return;
+      if (endingSequenceRunning || gameFinished || isPaused) return;
       if (!document.getElementById("title-screen").classList.contains("hidden")) return;
       const batch = getSmackBatchPresses();
       if (batch > 0) {
-        const activeBotCount = SMACKBOT_DEFS.reduce((s, b) => s + botState[b.key].count, 0);
-        addPresses(batch, activeBotCount);
+        const activeBotCount = PRESSBOT_DEFS.filter((b) => botState[b.key].owned).length;
+        addPresses(batch, activeBotCount, true);
         triggerButtonVisualSmack();
         animateAllActiveBots();
-        playSmackBotSfx();
+        playPressbotSfx();
         updateUI();
       }
     }, SMACK_INTERVAL_MS);
 
     setInterval(() => {
-      if (endingSequenceRunning || gameFinished) return;
+      if (endingSequenceRunning || gameFinished || isPaused) return;
       if (!document.getElementById("title-screen").classList.contains("hidden")) return;
       if (Math.random() < 0.65) {
         trySpawnSpecialColor();
@@ -3172,31 +3407,32 @@
     }, 2500);
 
     setInterval(() => {
-      if (endingSequenceRunning || gameFinished) return;
+      if (endingSequenceRunning || gameFinished || isPaused) return;
       if (!document.getElementById("title-screen").classList.contains("hidden")) return;
       if (hasAfkUpgrade && afkActive && hasHoldUpgrade) {
-        addPresses(1 * getEngineMultiplier() * getRebirthPressMultiplier(), 1);
+        addPresses(getTapPower(), 1, true);
         triggerButtonVisualSmack();
         updateUI();
       }
     }, HOLD_REPEAT_MS);
 
     setInterval(() => {
-      if (endingSequenceRunning || gameFinished) return;
+      if (endingSequenceRunning || gameFinished || isPaused) return;
       if (!document.getElementById("title-screen").classList.contains("hidden")) return;
       idleSeconds += 1;
       if (hasAfkUpgrade && idleSeconds >= 10) {
         afkActive = true;
         if (!hasHoldUpgrade) {
-          addPresses(1 * getEngineMultiplier() * getRebirthPressMultiplier(), 1);
+          addPresses(getTapPower(), 1, true);
           triggerButtonVisualSmack();
         }
       }
 
       if (rageSecondsLeft > 0) {
         rageSecondsLeft -= 1;
-      } else if (hasRageUpgrade && rageMeter > 0) {
-        rageMeter = Math.max(0, rageMeter - 5);
+      } else if ((hasRageUpgrade || rebirthCount >= 2) && rageMeter > 0) {
+        const drainRate = 5 * (1 - getRageDrainSlowPct() / 100);
+        rageMeter = Math.max(0, rageMeter - drainRate);
       }
 
       saveGame();
@@ -3204,6 +3440,8 @@
     }, 1000);
 
     loadGame();
+    applySoundSetting();
+    applyVisualSetting();
     openTitleScreen(false);
     updateUI();
   </script>
