@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Christmas Day</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      text-align: center;
+      margin: 0;
+      padding: 15px;
+      background: linear-gradient(135deg, #ffd6e7, #fff0f6, #e0f7fa, #fff9db);
+    }
+    h1 { color: #c2185b; margin: 6px 0; }
+    button {
+      font-size: 15px;
+      padding: 8px 14px;
+      margin: 4px;
+      border: 2px solid #ff80ab;
+      border-radius: 12px;
+      background: #ffffff;
+      color: #880e4f;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover { background: #ffe4ec; }
+    .charts-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin: 8px auto;
+      max-width: 960px;
+    }
+    .chart-box {
+      background: #fff0f6;
+      border: 3px solid #ff80ab;
+      border-radius: 16px;
+      padding: 8px 12px;
+      max-width: 450px;
+    }
+    .category-title {
+      font-size: 12px;
+      font-weight: bold;
+      color: #ad1457;
+      margin-top: 6px;
+    }
+    .chart-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      justify-content: center;
+      margin-top: 4px;
+    }
+    .chart-item {
+      font-size: 12px;
+      padding: 4px 7px;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      background: #ffffff;
+      cursor: pointer;
+      color: #880e4f;
+      font-weight: bold;
+    }
+    .chart-item span { font-size: 18px; display: block; }
+    .chart-item.selected {
+      border-color: #c2185b;
+      background: #ffe4ec;
+    }
+    #game-room {
+      width: 560px;
+      max-width: 95vw;
+      height: 410px;
+      margin: 12px auto;
+      position: relative;
+      border-radius: 20px;
+      border: 4px solid #ff80ab;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .family-room {
+      background: linear-gradient(180deg, #ffe6f0 0%, #ffd1e6 65%, #f8bbd0 65%, #f48fb1 100%);
+    }
+    .bedroom {
+      background: linear-gradient(180deg, #fce4ec 0%, #f8bbd0 68%, #f3e5f5 68%, #e1bee7 100%);
+    }
+    .deco {
+      position: absolute;
+      user-select: none;
+      pointer-events: none;
+    }
+    .tree {
+      bottom: 35px;
+      left: 25px;
+      font-size: 240px;
+      line-height: 1;
+    }
+    .ornament {
+      position: absolute;
+      font-size: 24px;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    .character {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      transition: left 0.25s ease, top 0.25s ease;
+      pointer-events: none;
+      background: rgba(255, 255, 255, 0.92);
+      padding: 4px 9px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: bold;
+      color: #880e4f;
+      white-space: nowrap;
+      border: 2px solid #f48fb1;
+    }
+    .character span { font-size: 19px; }
+    #trace-box {
+      display: none;
+      width: 250px;
+      margin: 10px auto;
+      padding: 10px;
+      background: #fff0f6;
+      border: 3px dashed #ec407a;
+      border-radius: 16px;
+    }
+    canvas {
+      background: #ffffff;
+      border-radius: 12px;
+      border: 1px solid #f48fb1;
+      touch-action: none;
+    }
+  </style>
+</head>
+<body>
+  <h1>💖🌈 Christmas Day 💖🌈</h1>
+  <div>
+    <button onclick="setRoom('family')">Family Room 🛋️</button>
+    <button onclick="setRoom('bedroom')">Bedroom 🛏️</button>
+    <button onclick="resetTree()">Reset Tree 🎄</button>
+  </div>
+
+  <div class="charts-row">
+    <div class="chart-box">
+      <strong>Ornament Chart (Tap to Trace)</strong>
+      <div id="ornament-chart" class="chart-items"></div>
+      <div style="margin-top:4px;font-size:13px;">Active: <strong id="current-ornament">💖</strong></div>
+    </div>
+
+    <div class="chart-box">
+      <strong>Lily's Clothes (1 Dress, 1 Crown, 1 High Heel)</strong>
+      <div id="lily-clothes"></div>
+    </div>
+
+    <div class="chart-box">
+      <strong>Ivy's Clothes (1 Dress, 1 Crown, 1 High Heel)</strong>
+      <div id="ivy-clothes"></div>
+    </div>
+  </div>
+
+  <div id="trace-box">
+    <p style="margin:4px 0;">Trace the circle to switch to <strong id="target-ornament">🌈</strong>!</p>
+    <canvas id="trace-canvas" width="160" height="120"></canvas><br>
+    <button onclick="closeTrace()">Close</button>
+  </div>
+
+  <div id="game-room" class="family-room" onclick="handleRoomTap(event)"></div>
+
+  <script>
+    const ornaments = ['💖', '🌈', '⭐', '🎀', '🍬', '🔔'];
+
+    const dresses = [
+      { name: 'Pink Candy Dress', icon: '🍬👗' },
+      { name: 'Snowy White Dress', icon: '❄️👗' },
+      { name: 'Emerald Dress', icon: '💚👗' },
+      { name: 'Ruby Dress', icon: '❤️👗' }
+    ];
+
+    const crowns = [
+      { name: 'Diamond Crown', icon: '💎👑' },
+      { name: 'Snowy Crown', icon: '❄️👑' },
+      { name: 'Ruby Crown', icon: '❤️👑' }
+    ];
+
+    const heels = [
+      { name: 'Pink High Heels', icon: '🩷👠' },
+      { name: 'Diamond High Heels', icon: '💎👠' },
+      { name: 'Glass High Heels', icon: '✨👠' }
+    ];
+
+    let ornamentIndex = 0;
+    let pendingIndex = 1;
+
+    let lilySet = { dress: dresses[0], crown: crowns[0], heel: heels[0] };
+    let ivySet = { dress: dresses[1], crown: crowns[1], heel: heels[1] };
+
+    let room = 'family';
+    let lilyPos = { x: 335, y: 300 };
+    let ivyPos = { x: 435, y: 305 };
+
+    const starterOrnaments = [
+      { x: 145, y: 185, icon: '⭐' },
+      { x: 125, y: 225, icon: '💖' },
+      { x: 165, y: 230, icon: '🌈' },
+      { x: 105, y: 270, icon: '🎀' },
+      { x: 145, y: 265, icon: '🍬' },
+      { x: 185, y: 272, icon: '🔔' },
+      { x: 90,  y: 315, icon: '💖' },
+      { x: 130, y: 310, icon: '🌈' },
+      { x: 165, y: 318, icon: '🎀' },
+      { x: 205, y: 312, icon: '⭐' },
+      { x: 115, y: 345, icon: '🍬' },
+      { x: 175, y: 345, icon: '💖' }
+    ];
+
+    let placedOrnaments = starterOrnaments.map(o => ({ ...o }));
+
+    const chartEl = document.getElementById('ornament-chart');
+    const lilyClothesEl = document.getElementById('lily-clothes');
+    const ivyClothesEl = document.getElementById('ivy-clothes');
+    const roomEl = document.getElementById('game-room');
+    const traceBox = document.getElementById('trace-box');
+    const canvas = document.getElementById('trace-canvas');
+    const ctx = canvas.getContext('2d');
+    let drawing = false;
+    let tracedEnough = false;
+
+    function buildCharacterChart(container, targetSet) {
+      container.innerHTML = '';
+      const groups = [
+        { label: 'Dress', slot: 'dress', items: dresses },
+        { label: 'Crown', slot: 'crown', items: crowns },
+        { label: 'High Heel', slot: 'heel', items: heels }
+      ];
+
+      groups.forEach(group => {
+        const title = document.createElement('div');
+        title.className = 'category-title';
+        title.textContent = group.label;
+        container.appendChild(title);
+
+        const row = document.createElement('div');
+        row.className = 'chart-items';
+
+        group.items.forEach(item => {
+          const btn = document.createElement('button');
+          const isSelected = targetSet[group.slot].name === item.name;
+          btn.className = 'chart-item' + (isSelected ? ' selected' : '');
+          btn.innerHTML = `<span>${item.icon}</span>${item.name}`;
+          btn.onclick = () => {
+            targetSet[group.slot] = item;
+            renderCharts();
+            render();
+          };
+          row.appendChild(btn);
+        });
+
+        container.appendChild(row);
+      });
+    }
+
+    function renderCharts() {
+      chartEl.innerHTML = '';
+      ornaments.forEach((icon, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'chart-item' + (idx === ornamentIndex ? ' selected' : '');
+        btn.innerHTML = `<span>${icon}</span>`;
+        btn.onclick = () => startTraceFor(idx);
+        chartEl.appendChild(btn);
+      });
+      document.getElementById('current-ornament').textContent = ornaments[ornamentIndex];
+
+      buildCharacterChart(lilyClothesEl, lilySet);
+      buildCharacterChart(ivyClothesEl, ivySet);
+    }
+
+    function drawTraceGuide() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.save();
+      ctx.setLineDash([6, 6]);
+      ctx.strokeStyle = '#ec407a';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(80, 60, 35, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+      ctx.strokeStyle = '#ad1457';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+    }
+
+    function startTraceFor(idx) {
+      pendingIndex = idx;
+      tracedEnough = false;
+      document.getElementById('target-ornament').textContent = ornaments[pendingIndex];
+      traceBox.style.display = 'block';
+      drawTraceGuide();
+    }
+
+    function closeTrace() {
+      traceBox.style.display = 'none';
+    }
+
+    function getCanvasXY(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    canvas.addEventListener('mousedown', (e) => {
+      drawing = true;
+      const p = getCanvasXY(e);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+    });
+
+    canvas.addEventListener('mousemove', (e) => {
+      if (!drawing) return;
+      const p = getCanvasXY(e);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+      tracedEnough = true;
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (drawing && tracedEnough) {
+        ornamentIndex = pendingIndex;
+        renderCharts();
+        tracedEnough = false;
+        setTimeout(() => {
+          closeTrace();
+        }, 250);
+      }
+      drawing = false;
+    });
+
+    function setRoom(newRoom) {
+      room = newRoom;
+      roomEl.className = newRoom === 'family' ? 'family-room' : 'bedroom';
+      render();
+    }
+
+    function resetTree() {
+      placedOrnaments = [];
+      render();
+    }
+
+    function isOnTree(x, y) {
+      return room === 'family' && x < 265 && y > 140 && y < 380;
+    }
+
+    function handleRoomTap(e) {
+      const rect = roomEl.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+
+      if (isOnTree(x, y)) {
+        placedOrnaments.push({ x, y, icon: ornaments[ornamentIndex] });
+      } else {
+        lilyPos = { x: x - 35, y: y };
+        ivyPos = { x: x + 35, y: y + 6 };
+      }
+
+      render();
+    }
+
+    function render() {
+      roomEl.innerHTML = '';
+
+      const bgIcons = [
+        { icon: '🌈', x: 20, y: 15, size: '34px' },
+        { icon: '💖', x: 240, y: 20, size: '24px' },
+        { icon: '🌈', x: 450, y: 15, size: '34px' },
+        { icon: '💕', x: 185, y: 55, size: '22px' },
+        { icon: '💗', x: 505, y: 95, size: '24px' }
+      ];
+      bgIcons.forEach(d => {
+        roomEl.innerHTML += `<div class="deco" style="left:${d.x}px;top:${d.y}px;font-size:${d.size};">${d.icon}</div>`;
+      });
+
+      if (room === 'family') {
+        roomEl.innerHTML += `<div class="deco tree">🎄</div>`;
+        roomEl.innerHTML += `<div class="deco" style="left:295px;top:245px;font-size:56px;">🛋️</div>`;
+        roomEl.innerHTML += `<div class="deco" style="left:375px;top:135px;font-size:26px;">🧦🧦</div>`;
+        placedOrnaments.forEach(o => {
+          roomEl.innerHTML += `<div class="ornament" style="left:${o.x}px;top:${o.y}px;">${o.icon}</div>`;
+        });
+      } else {
+        roomEl.innerHTML += `<div class="deco" style="left:115px;top:240px;font-size:58px;">🛏️</div>`;
+        roomEl.innerHTML += `<div class="deco" style="left:235px;top:240px;font-size:58px;">🛏️</div>`;
+      }
+
+      const lilyWear = `${lilySet.crown.icon}${lilySet.dress.icon}${lilySet.heel.icon}`;
+      const ivyWear = `${ivySet.crown.icon}${ivySet.dress.icon}${ivySet.heel.icon}`;
+
+      roomEl.innerHTML += `<div class="character" style="left:${lilyPos.x}px;top:${lilyPos.y}px;"><span>👸🌸 ${lilyWear}</span> Princess Lily</div>`;
+      roomEl.innerHTML += `<div class="character" style="left:${ivyPos.x}px;top:${ivyPos.y}px;"><span>👑🌿 ${ivyWear}</span> Queen Ivy</div>`;
+    }
+
+    renderCharts();
+    render();
+  </script>
+</body>
+</html>
